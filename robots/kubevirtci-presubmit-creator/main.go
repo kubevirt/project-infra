@@ -20,6 +20,7 @@ import (
 	"os"
 	"time"
 
+	"kubevirt.io/project-infra/pkg/kubevirtci"
 	"kubevirt.io/project-infra/pkg/querier"
 
 	"github.com/google/go-github/github"
@@ -29,7 +30,6 @@ import (
 	"k8s.io/apimachinery/pkg/api/resource"
 	prowjobs "sigs.k8s.io/prow/pkg/apis/prowjobs/v1"
 	"sigs.k8s.io/prow/pkg/config"
-	"sigs.k8s.io/yaml"
 )
 
 const OrgAndRepoForJobConfig = "kubevirt/kubevirtci"
@@ -137,7 +137,7 @@ func main() {
 		os.Exit(0)
 	}
 
-	marshalledConfig, err := yaml.Marshal(newJobConfig)
+	marshalledConfig, err := kubevirtci.MarshalJobConfig(&newJobConfig)
 	if err != nil {
 		log.WithError(err).Error("Failed to marshall jobconfig")
 	}
