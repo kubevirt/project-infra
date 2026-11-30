@@ -744,3 +744,42 @@ presubmits:
             memory: 16Gi
         securityContext:
           privileged: true
+  - name: check-provision-fedora-with-test-tooling
+    always_run: false
+    clone_depth: 1
+    annotations:
+      testgrid-create-test-group: "false"
+    cluster: prow-workloads
+    decoration_config:
+      timeout: 1h
+    extra_refs:
+    - org: kubevirt
+      repo: project-infra
+      base_ref: main
+      clone_depth: 1
+    labels:
+      preset-docker-mirror-proxy: "true"
+      preset-podman-in-container-enabled: "true"
+    max_concurrency: 3
+    optional: true
+    run_if_changed: '^cluster-provision/images/vm-image-builder/(fedora-with-test-tooling/.*|(create-containerdisk|customize-image|common)\.sh)$'
+    spec:
+      nodeSelector:
+        type: bare-metal-external
+      containers:
+      - image: quay.io/kubevirtci/vm-image-builder:v20261128-b80cedc
+        command:
+        - /bin/bash
+        - -ce
+        - |
+          ../project-infra/images/vm-image-builder/bootstrap_libvirt_minimal.sh
+          export LIBVIRT_DEFAULT_URI=qemu:///system
+          exec /usr/local/bin/runner.sh /bin/bash -ce '
+            cd cluster-provision/images/vm-image-builder
+            CONSOLE=false ./create-containerdisk.sh fedora-with-test-tooling
+          '
+        securityContext:
+          privileged: true
+        resources:
+          requests:
+            memory: 8Gi
