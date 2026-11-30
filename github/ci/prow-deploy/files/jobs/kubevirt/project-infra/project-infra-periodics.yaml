@@ -1160,6 +1160,7 @@ periodics:
   - org: kubevirt
     repo: project-infra
     base_ref: main
+    clone_depth: 1
     workdir: true
   interval: 168h
   labels:
@@ -1172,7 +1173,7 @@ periodics:
     - image: quay.io/kubevirtci/golang:v20261127-b835ddf
       env:
         - name: KUBEVIRT_PROVIDER
-          value: k8s-1.36
+          value: k8s-1.37
         - name: GIMME_GO_VERSION
           value: "1.25.1"
         - name: GIT_AUTHOR_NAME
