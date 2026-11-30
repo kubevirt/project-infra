@@ -12,6 +12,7 @@ RUN dnf install -y \
     libvirt-daemon-driver-qemu \
     libvirt \
     iptables-nft \
+    osinfo-db-tools \
     qemu-img \
     qemu-kvm \
     qemu-system-aarch64 \
