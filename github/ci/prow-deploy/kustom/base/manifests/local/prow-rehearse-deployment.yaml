@@ -18,7 +18,7 @@ spec:
       terminationGracePeriodSeconds: 180
       containers:
         - name: rehearse
-          image: quay.io/kubevirtci/rehearse:202611231702-9ddae16
+          image: quay.io/kubevirtci/rehearse:202611301518-45196e7
           imagePullPolicy: IfNotPresent
           args:
             - --dry-run=false
