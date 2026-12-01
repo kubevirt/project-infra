@@ -958,7 +958,6 @@ triggers:
   - kubevirt/application-aware-quota
   - kubevirt/enhancements
   - kubevirt/irsa-mutation-webhook
-  - kubevirt/virt-import
   - kubevirt/controller-lifecycle-operator-sdk
   - kubevirt/kubevirt-migration-controller
   - kubevirt/kubevirt-migration-operator
@@ -974,6 +973,7 @@ triggers:
   - kubevirt/cluster-network-addons-operator
   - kubevirt/kubevirt-tekton-tasks
   - kubevirt/ssp-operator
+  - kubevirt/virt-import
   - kubevirt/virt-template
   - kubevirt/vm-console-proxy
   trusted_apps:
