@@ -180,8 +180,21 @@ postsubmits:
           - "/bin/sh"
           - "-ce"
           - |
+            # Publish both builders on main only.
+            case "${PULL_BASE_REF:-}" in
+                "")
+                    echo "ERROR: PULL_BASE_REF is not set or empty" >&2
+                    exit 1
+                    ;;
+                main)
+                    target=builder-push-all
+                    ;;
+                *)
+                    target=builder-push
+                    ;;
+            esac
             cat "$QUAY_PASSWORD" | docker login --username $(cat "$QUAY_USER") --password-stdin=true quay.io
-            CDI_CONTAINER_BUILDCMD=buildah make builder-push
+            CDI_CONTAINER_BUILDCMD=buildah make "${target}"
         # docker-in-docker needs privileged mode
         securityContext:
           privileged: true
