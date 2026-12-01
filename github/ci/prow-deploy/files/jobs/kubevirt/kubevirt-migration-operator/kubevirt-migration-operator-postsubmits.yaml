@@ -12,7 +12,7 @@ postsubmits:
       timeout: 1h
       grace_period: 5m
     labels:
-      preset-docker-mirror-proxy: "false"
+      preset-podman-in-container-enabled: "true"
       preset-quay-kubevirt-push: "true"
     spec:
       containers:
@@ -90,7 +90,7 @@ postsubmits:
       timeout: 3h
       grace_period: 15m
     labels:
-      preset-docker-mirror-proxy: "false"
+      preset-podman-in-container-enabled: "true"
       preset-quay-kubevirt-push: "true"
     spec:
       containers:
