@@ -20,7 +20,7 @@ spec:
       terminationGracePeriodSeconds: 180
       containers:
         - name: statusreconciler
-          image: us-docker.pkg.dev/k8s-infra-prow/images/status-reconciler:v20261126-6dceccd02
+          image: us-docker.pkg.dev/k8s-infra-prow/images/status-reconciler:v20261130-d4b241491
           args:
             - --dry-run=false
             - --continue-on-error=true
