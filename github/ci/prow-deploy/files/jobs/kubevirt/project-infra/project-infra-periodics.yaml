@@ -1287,7 +1287,7 @@ periodics:
   name: periodic-project-infra-prow-s390x-workloads-livez
   annotations:
     <<: *cluster_livez_annotations
-    testgrid-alert-email: kubevirt-ci-maintainers@redhat.com, isdl-ocp-virt-all-dg@ibm.com
+    testgrid-alert-email: kubevirt-ci-maintainers@redhat.com, vamsikrishna.siddu@ibm.com, jan.schintag@de.ibm.com, Chandra.Merla@ibm.com, Harshitha.MS@ibm.com, Laxmi.Adavalli@ibm.com, Simona-Gupta@ibm.com, Jathavedhan.M@ibm.com, vishnubijukumar@ibm.com, joseph.dao@ibm.com, david.sanchez-seco@ibm.com, alexander.mamani@ibm.com, Aditi.Sharma@ibm.com, Griedel@ibm.com, Dean.Doyle@ibm.com
   spec:
     containers:
     - <<: *cluster_livez_container
@@ -1298,7 +1298,7 @@ periodics:
   name: periodic-project-infra-prow-s390x-openshift-livez
   annotations:
     <<: *cluster_livez_annotations
-    testgrid-alert-email: kubevirt-ci-maintainers@redhat.com, isdl-ocp-virt-all-dg@ibm.com
+    testgrid-alert-email: kubevirt-ci-maintainers@redhat.com, vamsikrishna.siddu@ibm.com, jan.schintag@de.ibm.com, Chandra.Merla@ibm.com, Harshitha.MS@ibm.com, Laxmi.Adavalli@ibm.com, Simona-Gupta@ibm.com, Jathavedhan.M@ibm.com, vishnubijukumar@ibm.com, joseph.dao@ibm.com, david.sanchez-seco@ibm.com, alexander.mamani@ibm.com, Aditi.Sharma@ibm.com, Griedel@ibm.com, Dean.Doyle@ibm.com
   spec:
     containers:
     - <<: *cluster_livez_container
@@ -1309,7 +1309,7 @@ periodics:
   name: periodic-project-infra-prow-s390x-secure-execution-livez
   annotations:
     <<: *cluster_livez_annotations
-    testgrid-alert-email: kubevirt-ci-maintainers@redhat.com, isdl-ocp-virt-all-dg@ibm.com
+    testgrid-alert-email: kubevirt-ci-maintainers@redhat.com, vamsikrishna.siddu@ibm.com, jan.schintag@de.ibm.com, Chandra.Merla@ibm.com, Harshitha.MS@ibm.com, Laxmi.Adavalli@ibm.com, Simona-Gupta@ibm.com, Jathavedhan.M@ibm.com, vishnubijukumar@ibm.com, joseph.dao@ibm.com, david.sanchez-seco@ibm.com, alexander.mamani@ibm.com, Aditi.Sharma@ibm.com, Griedel@ibm.com, Dean.Doyle@ibm.com
   spec:
     containers:
     - <<: *cluster_livez_container
