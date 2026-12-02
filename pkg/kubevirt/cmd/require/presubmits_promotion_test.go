@@ -308,6 +308,36 @@ func TestExplicitVersionTrialCommandDoesNotRequireGitHubAccess(t *testing.T) {
 	}
 }
 
+func TestMonthlyRequirerSelectsRequiredStageAndRespectsHeldProposals(t *testing.T) {
+	jobConfig, err := config.ReadJobConfig("../../../../github/ci/prow-deploy/files/jobs/kubevirt/project-infra/project-infra-periodics.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	command := ""
+	for _, job := range jobConfig.Periodics {
+		if job.Name != "periodic-kubevirt-presubmit-requirer" {
+			continue
+		}
+		if job.Spec == nil || len(job.Spec.Containers) != 1 || len(job.Spec.Containers[0].Args) != 1 {
+			t.Fatal("monthly requirer must have one generator command")
+		}
+		command = job.Spec.Containers[0].Args[0]
+	}
+	if command == "" {
+		t.Fatal("monthly requirer definition is missing")
+	}
+	for purpose, invocation := range map[string]string{
+		"explicit required stage":       "require presubmits --stage=required",
+		"respect human holds":           "--missing-labels do-not-merge/hold",
+		"retire only after promotion":   "&& go run ./robots/kubevirt remove always_run",
+		"reuse the existing bot branch": "--branch require-kubevirt-presubmits",
+	} {
+		if !strings.Contains(command, invocation) {
+			t.Errorf("monthly requirer does not %s: missing %q", purpose, invocation)
+		}
+	}
+}
+
 type executionSettings struct {
 	AlwaysRun, Optional, RunBeforeMerge, SkipReport bool
 	Phase                                           string
