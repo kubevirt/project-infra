@@ -40,7 +40,7 @@ import (
 )
 
 const (
-	defaultMatchingLaneRegexString = `^pull-.*-sig-(compute(-serial|-migrations|-arm64)?|network|storage|operator)%s$`
+	defaultMatchingLaneRegexString = `^pull-.*-sig-(compute(-serial|-migrations|-arm64)?|network|storage|operator|monitoring)%s$`
 
 	shortAutoTest = "Quarantines flaky tests matching the required criteria"
 	longAutoTest  = shortAutoTest + `.
