@@ -17,6 +17,7 @@ package check
 import (
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -72,12 +73,54 @@ func runCheckPresubmits(cmd *cobra.Command, args []string) error {
 	var errs []string
 	errs = append(errs, validateSigComputeTargets(&jobConfig)...)
 	errs = append(errs, validateSigNetworkSkipSmokeEnv(&jobConfig)...)
+	errs = append(errs, validatePhaseScheduling(&jobConfig)...)
 
 	if len(errs) > 0 {
 		return fmt.Errorf("presubmit validation failed:\n%s", strings.Join(errs, "\n"))
 	}
 
 	return nil
+}
+
+func validatePhaseScheduling(jobConfig *config.JobConfig) []string {
+	jobs := jobConfig.PresubmitsStatic[prowjobconfigs.OrgAndRepoForJobConfig]
+	phases := make(map[int]int)
+	var firstPhase int
+	var errs []string
+	for index, job := range jobs {
+		value, annotated := job.Annotations["phased.kubevirt.io/phase"]
+		if !annotated {
+			continue
+		}
+		phase, err := strconv.Atoi(value)
+		if err != nil {
+			errs = append(errs, fmt.Sprintf("job %q has invalid phased.kubevirt.io/phase %q", job.Name, value))
+			continue
+		}
+		if len(phases) == 0 || phase < firstPhase {
+			firstPhase = phase
+		}
+		phases[index] = phase
+	}
+	for index, job := range jobs {
+		phase, annotated := phases[index]
+		if !annotated {
+			continue
+		}
+		if job.SkipReport {
+			errs = append(errs, fmt.Sprintf("job %q participates in phased execution but has skip_report: true", job.Name))
+		}
+		if phase <= firstPhase {
+			continue
+		}
+		if job.AlwaysRun {
+			errs = append(errs, fmt.Sprintf("job %q belongs to a later phase but has always_run: true", job.Name))
+		}
+		if !job.Optional && !job.RunBeforeMerge {
+			errs = append(errs, fmt.Sprintf("required later-phase job %q needs run_before_merge: true for Tide batches", job.Name))
+		}
+	}
+	return errs
 }
 
 func validateSigComputeTargets(jobConfig *config.JobConfig) []string {

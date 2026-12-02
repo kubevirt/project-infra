@@ -161,6 +161,14 @@ func updatePresubmitsAlwaysRunAndOptionalFields(jobConfig *config.JobConfig, rel
 			continue
 		}
 
+		// Scheduling belongs to phased or review gating, not the legacy rollout.
+		if _, phased := job.Annotations["phased.kubevirt.io/phase"]; phased {
+			continue
+		}
+		if !job.Optional && job.RunBeforeMerge && !job.AlwaysRun {
+			continue
+		}
+
 		// phase 1: always_run: false -> true
 		if !job.AlwaysRun {
 			job.AlwaysRun = true
@@ -198,6 +206,8 @@ func setPresubmitsToRunBeforeMergeOnly(jobConfig *config.JobConfig, releaseSemve
 		if _, exists := jobsToCheck[name]; !exists {
 			continue
 		}
+
+		delete(job.Annotations, "phased.kubevirt.io/phase")
 
 		if job.AlwaysRun {
 			job.AlwaysRun = false
