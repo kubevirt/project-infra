@@ -29,7 +29,6 @@ import (
 
 	"github.com/spf13/cobra"
 	"sigs.k8s.io/prow/pkg/config"
-	"sigs.k8s.io/yaml"
 )
 
 type removeAlwaysRunOptions struct {
@@ -131,7 +130,14 @@ func runAlwaysRunCommand(cmd *cobra.Command, args []string) error {
 		return nil
 	}
 
-	marshalledConfig, err := yaml.Marshal(&jobConfig)
+	source, err := os.ReadFile(removeAlwaysRunOpts.jobConfigPathKubevirtPresubmits)
+	if err != nil {
+		return err
+	}
+	marshalledConfig, err := prowjobconfigs.EditJobConfig(source, func(current *config.JobConfig) error {
+		*current = jobConfig
+		return nil
+	})
 	if err != nil {
 		return fmt.Errorf("failed to marshall jobconfig %s: %v", removeAlwaysRunOpts.jobConfigPathKubevirtPresubmits, err)
 	}

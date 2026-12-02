@@ -31,7 +31,6 @@ import (
 
 	"github.com/google/go-github/github"
 	"sigs.k8s.io/prow/pkg/config"
-	"sigs.k8s.io/yaml"
 )
 
 const (
@@ -158,7 +157,14 @@ func run(cmd *cobra.Command, args []string) error {
 			continue
 		}
 
-		marshalledConfig, err := yaml.Marshal(&jobConfig)
+		source, err := os.ReadFile(jobConfigPath)
+		if err != nil {
+			return err
+		}
+		marshalledConfig, err := prowjobconfigs.EditJobConfig(source, func(current *config.JobConfig) error {
+			*current = jobConfig
+			return nil
+		})
 		if err != nil {
 			return fmt.Errorf("failed to marshall jobconfig %s: %v", jobConfigPath, err)
 		}

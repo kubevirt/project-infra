@@ -20,13 +20,17 @@
 package copy
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/go-test/deep"
+	"github.com/spf13/cobra"
 	corev1 "k8s.io/api/core/v1"
 	"sigs.k8s.io/prow/pkg/config"
 
+	"kubevirt.io/project-infra/pkg/kubevirt/cmd/flags"
 	"kubevirt.io/project-infra/pkg/kubevirt/prowjobconfigs"
 )
 
@@ -111,5 +115,82 @@ func TestCopiedPresubmitsRemainStagedUntilExplicitActivation(t *testing.T) {
 	}
 	if diff := deep.Equal(jobConfig.PresubmitsStatic[prowjobconfigs.OrgAndRepoForJobConfig], beforeRepeat); len(diff) != 0 {
 		t.Errorf("copying the same provider again modified existing lanes: %v", diff)
+	}
+}
+
+func TestCopyCommandPreservesOriginalCommentsAndStagesTheNewProvider(t *testing.T) {
+	directory := t.TempDir()
+	presubmitsPath, periodicsPath := filepath.Join(directory, "presubmits.yaml"), filepath.Join(directory, "periodics.yaml")
+	presubmits := `# preserve original presubmit comments
+presubmits:
+  kubevirt/kubevirt:
+  - name: pull-kubevirt-e2e-k8s-1.37-sig-storage
+    annotations:
+      phased.kubevirt.io/phase: "1"
+    always_run: false
+    spec:
+      containers:
+      - image: example.invalid/runner # preserve source image explanation
+        env:
+        - name: TARGET
+          value: k8s-1.37-sig-storage
+`
+	periodics := `# preserve original periodic comments
+periodics:
+- name: periodic-kubevirt-e2e-k8s-1.37-sig-storage
+  cron: "0 1,7,13,19 * * *"
+  spec:
+    containers:
+    - image: example.invalid/runner
+      env:
+      - name: TARGET
+        value: k8s-1.37-sig-storage
+`
+	if err := os.WriteFile(presubmitsPath, []byte(presubmits), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(periodicsPath, []byte(periodics), 0600); err != nil {
+		t.Fatal(err)
+	}
+	previousFlags, previousOptions := flags.Options, copyJobsOpts
+	t.Cleanup(func() { flags.Options, copyJobsOpts = previousFlags, previousOptions })
+	flags.Options = flags.GlobalOptions{GitHubEndPoint: "http://127.0.0.1:1/"}
+	copyJobsOpts = copyJobOptions{
+		jobConfigPathKubevirtPresubmits: presubmitsPath,
+		jobConfigPathKubevirtPeriodics:  periodicsPath,
+		k8sReleaseSemver:                "1.38",
+	}
+
+	if err := run(&cobra.Command{}, nil); err != nil {
+		t.Fatal(err)
+	}
+
+	presubmitResult, err := os.ReadFile(presubmitsPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(presubmitResult), "# preserve original presubmit comments") ||
+		!strings.Contains(string(presubmitResult), "# preserve source image explanation") {
+		t.Error("copying presubmits discarded original comments")
+	}
+	parsed, err := config.ReadJobConfig(presubmitsPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(parsed.PresubmitsStatic[prowjobconfigs.OrgAndRepoForJobConfig]) != 2 {
+		t.Fatal("expected the original job and one staged copy")
+	}
+	newJob := parsed.PresubmitsStatic[prowjobconfigs.OrgAndRepoForJobConfig][1]
+	if newJob.Name != "pull-kubevirt-e2e-k8s-1.38-sig-storage" || !newJob.Optional ||
+		newJob.AlwaysRun || newJob.RunBeforeMerge || newJob.Annotations["phased.kubevirt.io/phase"] != "" {
+		t.Errorf("copied provider was not left staged: %+v", newJob)
+	}
+	periodicResult, err := os.ReadFile(periodicsPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(periodicResult), "# preserve original periodic comments") ||
+		!strings.Contains(string(periodicResult), "periodic-kubevirt-e2e-k8s-1.38-sig-storage") {
+		t.Error("copying periodics lost provenance or failed to add the new provider")
 	}
 }

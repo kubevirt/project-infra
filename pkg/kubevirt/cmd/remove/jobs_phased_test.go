@@ -26,6 +26,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/go-test/deep"
@@ -187,6 +188,7 @@ func TestDeactivationCommandAcceptsPhasedReplacementsBeforeRetiringTheFourthVers
 	if err != nil {
 		t.Fatal(err)
 	}
+	content = append([]byte("# preserve retirement provenance\n"), content...)
 	path := filepath.Join(t.TempDir(), "presubmits.yaml")
 	if err := os.WriteFile(path, content, 0600); err != nil {
 		t.Fatal(err)
@@ -231,6 +233,43 @@ func TestDeactivationCommandAcceptsPhasedReplacementsBeforeRetiringTheFourthVers
 	}
 	if diff := deep.Equal(result.PresubmitsStatic[prowjobconfigs.OrgAndRepoForJobConfig], want); len(diff) != 0 {
 		t.Errorf("the command must retain required latest coverage and deactivate only the fourth minor: %v", diff)
+	}
+	written, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(written), "# preserve retirement provenance") {
+		t.Error("deactivation discarded an unrelated YAML comment")
+	}
+}
+
+func TestWritingJobConfigurationPreservesUnrelatedComments(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "presubmits.yaml")
+	source := []byte("# retain this provenance\npresubmits:\n  kubevirt/kubevirt:\n  - name: retained\n    always_run: false # defer execution\n")
+	if err := os.WriteFile(path, source, 0600); err != nil {
+		t.Fatal(err)
+	}
+	jobConfig, err := config.ReadJobConfig(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	jobConfig.PresubmitsStatic[prowjobconfigs.OrgAndRepoForJobConfig][0].Optional = true
+	previousFlags := flags.Options
+	t.Cleanup(func() { flags.Options = previousFlags })
+	flags.Options = flags.GlobalOptions{}
+
+	if err := writeJobConfig(&jobConfig, path); err != nil {
+		t.Fatal(err)
+	}
+
+	result, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, text := range []string{"# retain this provenance", "always_run: false # defer execution", "optional: true"} {
+		if !strings.Contains(string(result), text) {
+			t.Errorf("written configuration lost %q:\n%s", text, result)
+		}
 	}
 }
 

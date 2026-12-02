@@ -31,7 +31,6 @@ import (
 	"github.com/google/go-github/github"
 	"github.com/spf13/cobra"
 	"sigs.k8s.io/prow/pkg/config"
-	"sigs.k8s.io/yaml"
 )
 
 type removeJobsOptions struct {
@@ -220,7 +219,14 @@ func deleteSigPeriodicJobsForRelease(jobConfig *config.JobConfig, release *queri
 }
 
 func writeJobConfig(jobConfigToWrite *config.JobConfig, jobConfigPath string) error {
-	marshalledConfig, err := yaml.Marshal(jobConfigToWrite)
+	source, err := os.ReadFile(jobConfigPath)
+	if err != nil {
+		return err
+	}
+	marshalledConfig, err := prowjobconfigs.EditJobConfig(source, func(current *config.JobConfig) error {
+		*current = *jobConfigToWrite
+		return nil
+	})
 	if err != nil {
 		return fmt.Errorf("failed to marshall jobconfig %s: %v", jobConfigPath, err)
 	}

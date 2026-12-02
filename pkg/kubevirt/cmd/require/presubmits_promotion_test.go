@@ -250,6 +250,7 @@ func TestExplicitVersionTrialCommandDoesNotRequireGitHubAccess(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	content = append([]byte("# preserve promotion provenance\n"), content...)
 	path := filepath.Join(t.TempDir(), "presubmits.yaml")
 	if err := os.WriteFile(path, content, 0600); err != nil {
 		t.Fatal(err)
@@ -272,6 +273,13 @@ func TestExplicitVersionTrialCommandDoesNotRequireGitHubAccess(t *testing.T) {
 	compute := promotionLane(t, &result, "pull-kubevirt-e2e-k8s-1.38-sig-compute")
 	if !compute.Optional || compute.AlwaysRun || compute.Annotations[phaseAnnotation] != "1" {
 		t.Errorf("offline command did not activate the requested trial: %+v", compute)
+	}
+	written, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(written), "# preserve promotion provenance") {
+		t.Error("promotion command discarded an unrelated YAML comment")
 	}
 }
 
