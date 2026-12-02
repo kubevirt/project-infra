@@ -93,6 +93,7 @@ var _ = Describe("phase scheduling validation", func() {
 		content, err := yaml.Marshal(&jobConfig)
 		Expect(err).NotTo(HaveOccurred())
 		Expect(os.WriteFile(path, content, 0600)).To(Succeed())
+		Expect(ValidatePresubmits(&jobConfig)).To(Succeed())
 		Expect(runCheckPresubmits(&cobra.Command{}, nil)).To(Succeed(), "current configuration is the valid baseline")
 		found := false
 		for index := range jobConfig.PresubmitsStatic[prowjobconfigs.OrgAndRepoForJobConfig] {

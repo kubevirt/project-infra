@@ -70,11 +70,16 @@ func runCheckPresubmits(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("failed to read jobconfig %s: %v", checkPresubmitsOpts.jobConfigPathKubevirtPresubmits, err)
 	}
 
-	var errs []string
-	errs = append(errs, validateSigComputeTargets(&jobConfig)...)
-	errs = append(errs, validateSigNetworkSkipSmokeEnv(&jobConfig)...)
-	errs = append(errs, validatePhaseScheduling(&jobConfig)...)
+	return ValidatePresubmits(&jobConfig)
+}
 
+// ValidatePresubmits checks the same invariants used by the presubmit checker.
+// Generators can call it before publishing a candidate configuration.
+func ValidatePresubmits(jobConfig *config.JobConfig) error {
+	var errs []string
+	errs = append(errs, validateSigComputeTargets(jobConfig)...)
+	errs = append(errs, validateSigNetworkSkipSmokeEnv(jobConfig)...)
+	errs = append(errs, validatePhaseScheduling(jobConfig)...)
 	if len(errs) > 0 {
 		return fmt.Errorf("presubmit validation failed:\n%s", strings.Join(errs, "\n"))
 	}

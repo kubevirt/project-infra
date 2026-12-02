@@ -50,31 +50,24 @@ func TestRequirePresubmitsPreservesActiveScheduling(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			release := newMinorSemver("1", "37")
-			job := config.Presubmit{
-				JobBase:        config.JobBase{Name: "pull-kubevirt-e2e-k8s-1.37-" + tc.sig},
-				AlwaysRun:      false,
-				Optional:       false,
-				RunBeforeMerge: true,
-				Reporter:       config.Reporter{SkipReport: false},
-			}
+			jobConfig := withStaged138AndRequired137()
+			job := promotionLane(t, &jobConfig, "pull-kubevirt-e2e-k8s-1.37-"+tc.sig)
+			job.Annotations = nil
 			if tc.phase != "" {
-				job.Annotations = map[string]string{"phased.kubevirt.io/phase": tc.phase}
+				job.Annotations = map[string]string{phaseAnnotation: tc.phase}
 			}
-			want := job.DeepCopy()
-			jobConfig := config.JobConfig{
-				PresubmitsStatic: map[string][]config.Presubmit{
-					prowjobconfigs.OrgAndRepoForJobConfig: {job},
-				},
-			}
+			before := promotionSnapshot(t, jobConfig)
 
 			for attempt := 1; attempt <= 2; attempt++ {
-				updated, _ := updatePresubmitsAlwaysRunAndOptionalFields(&jobConfig, release)
+				updated, err := reconcilePresubmits(&jobConfig, release, "")
+				if err != nil {
+					t.Fatal(err)
+				}
 				if updated {
 					t.Errorf("attempt %d: already-active job was marked updated", attempt)
 				}
-				got := &jobConfig.PresubmitsStatic[prowjobconfigs.OrgAndRepoForJobConfig][0]
-				if diff := deep.Equal(got, want); len(diff) != 0 {
-					t.Errorf("attempt %d: scheduling changed: %v", attempt, diff)
+				if promotionSnapshot(t, jobConfig) != before {
+					t.Errorf("attempt %d: scheduling of the active cohort changed", attempt)
 				}
 			}
 		})
@@ -112,16 +105,19 @@ func TestRequirePresubmitsLeavesCurrentPhasedConfigurationUnchanged(t *testing.T
 	flags.Options = flags.GlobalOptions{GitHubEndPoint: server.URL + "/"}
 	requirePresubmitsOpts = requirePresubmitsOptions{jobConfigPathKubevirtPresubmits: path}
 
-	for attempt := 1; attempt <= 2; attempt++ {
-		if err := run(&cobra.Command{}, nil); err != nil {
-			t.Fatalf("attempt %d: require presubmits: %v", attempt, err)
-		}
-		after, err := os.ReadFile(path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if !bytes.Equal(after, before) {
-			t.Errorf("attempt %d: requiring the existing phased configuration rewrote the file", attempt)
+	for _, stage := range []string{"", "required", "trial"} {
+		requirePresubmitsOpts.stage = stage
+		for attempt := 1; attempt <= 2; attempt++ {
+			if err := run(&cobra.Command{}, nil); err != nil {
+				t.Fatalf("stage %q, attempt %d: require presubmits: %v", stage, attempt, err)
+			}
+			after, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !bytes.Equal(after, before) {
+				t.Errorf("stage %q, attempt %d: requiring the existing phased configuration rewrote the file", stage, attempt)
+			}
 		}
 	}
 }
@@ -144,7 +140,7 @@ func TestDemotingPresubmitsTransfersOwnershipToReviewGating(t *testing.T) {
 		delete(expected.Annotations, "phased.kubevirt.io/phase")
 		want = append(want, *expected)
 	}
-	current := createPresubmitJobForRelease(newMinorSemver("1", "37"), "sig-storage", false, false, false)
+	current := config.Presubmit{JobBase: config.JobBase{Name: "pull-kubevirt-e2e-k8s-1.37-sig-storage"}}
 	current.Annotations = map[string]string{"phased.kubevirt.io/phase": "1"}
 	current.RunBeforeMerge = true
 	jobs = append(jobs, current)
