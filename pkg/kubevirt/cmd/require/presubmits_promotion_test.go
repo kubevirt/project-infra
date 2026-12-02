@@ -244,6 +244,31 @@ func TestRequiredPromotionRejectsATrialThatStoppedReporting(t *testing.T) {
 	}
 }
 
+func TestAuditingRequiredCoverageRejectsNonreportingOrUnscheduledFullNetwork(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		change func(*config.Presubmit)
+	}{
+		{name: "nonreporting full network", change: func(job *config.Presubmit) { job.SkipReport = true }},
+		{name: "full network missing batch selection", change: func(job *config.Presubmit) { job.RunBeforeMerge = false }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			jobConfig := withStaged138AndRequired137()
+			if _, err := reconcilePresubmits(&jobConfig, newMinorSemver("1", "37"), ""); err != nil {
+				t.Fatalf("eligible required baseline rejected: %v", err)
+			}
+			tc.change(promotionLane(t, &jobConfig, "pull-kubevirt-e2e-k8s-1.37-sig-network"))
+			before := promotionSnapshot(t, jobConfig)
+
+			updated, err := reconcilePresubmits(&jobConfig, newMinorSemver("1", "37"), "")
+
+			if err == nil || updated || promotionSnapshot(t, jobConfig) != before {
+				t.Errorf("unsafe required coverage was accepted or modified: updated=%v, error=%v", updated, err)
+			}
+		})
+	}
+}
+
 func TestExplicitVersionTrialCommandDoesNotRequireGitHubAccess(t *testing.T) {
 	jobConfig := withStaged138AndRequired137()
 	content, err := yaml.Marshal(&jobConfig)

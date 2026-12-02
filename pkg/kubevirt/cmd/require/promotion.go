@@ -59,6 +59,12 @@ func reconcilePresubmits(jobConfig *config.JobConfig, release *querier.SemVer, s
 		if !fullyRequired {
 			return false, fmt.Errorf("target cohort for %s needs an explicit --stage=trial or --stage=required", release)
 		}
+		for _, index := range targets {
+			job := jobs[index]
+			if !job.ContextRequired() || (!job.AlwaysRun && !job.RunBeforeMerge) {
+				return false, fmt.Errorf("job %s lacks required reporting or batch coverage", job.Name)
+			}
+		}
 		return false, check.ValidatePresubmits(jobConfig)
 	}
 	if stage == "required" && !fullyRequired {
