@@ -205,7 +205,7 @@ func copyPresubmitJobsForNewProvider(jobConfig *config.JobConfig, targetProvider
 		allPresubmitJobs[job.Name] = job
 	}
 
-	for _, sigName := range prowjobconfigs.SigNames {
+	for _, sigName := range prowjobconfigs.PresubmitSigNames {
 		targetJobName := prowjobconfigs.CreatePresubmitJobName(targetProviderReleaseSemver, sigName)
 		sourceJobName := prowjobconfigs.CreatePresubmitJobName(sourceProviderReleaseSemver, sigName)
 
@@ -227,6 +227,7 @@ func copyPresubmitJobsForNewProvider(jobConfig *config.JobConfig, targetProvider
 		for k, v := range oldJob.Annotations {
 			newJob.Annotations[k] = v
 		}
+		delete(newJob.Annotations, "phased.kubevirt.io/phase")
 		newJob.Cluster = oldJob.Cluster
 		newJob.Decorate = oldJob.Decorate
 		newJob.DecorationConfig = oldJob.DecorationConfig.DeepCopy()
