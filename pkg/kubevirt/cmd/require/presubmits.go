@@ -52,7 +52,7 @@ func (o requirePresubmitsOptions) Validate() error {
 	return nil
 }
 
-const shortUsage = "kubevirt require presubmits moves presubmit job definitions for kubevirt to being required to merge"
+const shortUsage = "kubevirt require presubmits reconciles explicit rollout stages for kubevirt presubmit jobs"
 
 var requirePresubmitsCommand = &cobra.Command{
 	Use:   "presubmits",
@@ -79,7 +79,7 @@ func RequirePresubmitsCommand() *cobra.Command {
 }
 
 func init() {
-	requirePresubmitsCommand.PersistentFlags().StringVar(&requirePresubmitsOpts.jobConfigPathKubevirtPresubmits, "job-config-path-kubevirt-presubmits", "github/ci/prow-deploy/files/jobs/kubevirt/kubevirt/kubevirt-presubmits.yaml", "The directory of the kubevirt presubmit job definitions")
+	requirePresubmitsCommand.PersistentFlags().StringVar(&requirePresubmitsOpts.jobConfigPathKubevirtPresubmits, "job-config-path-kubevirt-presubmits", "github/ci/prow-deploy/files/jobs/kubevirt/kubevirt/kubevirt-presubmits.yaml", "The file containing the kubevirt presubmit job definitions")
 	requirePresubmitsCommand.PersistentFlags().StringVar(&requirePresubmitsOpts.stage, "stage", "", "Desired rollout stage: trial or required; omitted only validates required coverage")
 	requirePresubmitsCommand.PersistentFlags().StringVar(&requirePresubmitsOpts.k8sReleaseSemver, "k8s-release-semver", "", "Explicit Kubernetes major.minor version; defaults to latest stable")
 }
