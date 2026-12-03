@@ -73,6 +73,13 @@ secretGenerator:
       - secrets/creds/quay.io/containerdisks+prow-push/password
     type: Opaque
 
+  - name: quay-nmstate-push
+    namespace: kubevirt-prow-jobs
+    files:
+      - secrets/creds/quay.io/nmstate+knmstate/username
+      - secrets/creds/quay.io/nmstate+knmstate/password
+    type: Opaque
+
   - name: commenter-oauth-token
     namespace: kubevirt-prow-jobs
     # githubCommenterToken

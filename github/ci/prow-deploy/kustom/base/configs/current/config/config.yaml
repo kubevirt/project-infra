@@ -929,6 +929,22 @@ presets:
     mountPath: /etc/quay-containerdisks-push
     readOnly: true
 - labels:
+    preset-quay-nmstate-push: "true"
+  env:
+  - name: QUAY_USER
+    value: /etc/quay-nmstate-push/username
+  - name: QUAY_PASSWORD
+    value: /etc/quay-nmstate-push/password
+  volumes:
+  - name: quay-nmstate-push
+    secret:
+      defaultMode: 0400
+      secretName: quay-nmstate-push
+  volumeMounts:
+  - name: quay-nmstate-push
+    mountPath: /etc/quay-nmstate-push
+    readOnly: true
+- labels:
     preset-kubevirtci-check-provision-env: "true"
   env:
   - name: KUBEVIRT_PSA
