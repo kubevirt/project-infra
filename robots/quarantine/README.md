@@ -89,16 +89,16 @@ go run ./robots/quarantine auto \
   --pr-description-output-file=/tmp/pr-description.md
 ```
 
-| Flag | Default | Notes |
-| --- | --- | --- |
-| `--days-in-the-past` | `14` | |
-| `--max-tests-to-quarantine` | `1` | `0` means no ceiling. |
-| `--release-lane-suffix` | empty | Sprintf’d into `--matching-lane-regex` (main branch vs e.g. `-1.7`). |
-| `--matching-lane-regex` | `^pull-.*-sig-(compute(-serial\|-migrations\|-arm64)?\|network\|storage\|operator)%s$` | Must contain a `%s` for the suffix. |
-| `--max-failure-age` / `--min-recent-failures` / `--min-failure-interval` | `72h` / `2` / `24h` | Hard filter on impacts (not display-only). |
-| `--job-config-path` / `--job-config-org-repo` | same defaults as `report` | Required-job set. |
-| `--labels-yaml` | `github/ci/prow-deploy/kustom/base/configs/current/labels/labels.yaml` | Maps Ginkgo `sig-*` / `wg-*` labels to `/sig …` and `/wg …` in the PR body (aliases in `cmd/labels.go`). No matching label → `/sig compute`. |
-| `--pr-description-output-file` | temp `pr-description-*.md` | Overwrite is allowed. Template: `cmd/auto-quarantine-pr-description.gomd`. |
+| Flag                                                                     | Default                                                                                            | Notes                                                                                                                                        |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--days-in-the-past`                                                     | `14`                                                                                               |                                                                                                                                              |
+| `--max-tests-to-quarantine`                                              | `1`                                                                                                | `0` means no ceiling.                                                                                                                        |
+| `--release-lane-suffix`                                                  | empty                                                                                              | Sprintf’d into `--matching-lane-regex` (main branch vs e.g. `-1.7`).                                                                         |
+| `--matching-lane-regex`                                                  | `^pull-.*-sig-(compute(-serial\|-migrations\|-arm64)?\|network\|storage\|operator\|monitoring)%s$` | Must contain a `%s` for the suffix.                                                                                                          |
+| `--max-failure-age` / `--min-recent-failures` / `--min-failure-interval` | `72h` / `2` / `24h`                                                                                | Hard filter on impacts (not display-only).                                                                                                   |
+| `--job-config-path` / `--job-config-org-repo`                            | same defaults as `report`                                                                          | Required-job set.                                                                                                                            |
+| `--labels-yaml`                                                          | `github/ci/prow-deploy/kustom/base/configs/current/labels/labels.yaml`                             | Maps Ginkgo `sig-*` / `wg-*` labels to `/sig …` and `/wg …` in the PR body (aliases in `cmd/labels.go`). No matching label → `/sig compute`. |
+| `--pr-description-output-file`                                           | temp `pr-description-*.md`                                                                         | Overwrite is allowed. Template: `cmd/auto-quarantine-pr-description.gomd`.                                                                   |
 
 If nothing qualifies, it logs `no tests to quarantine` and returns without editing tests or writing the PR description (`git-pr.sh` then no-ops).
 
