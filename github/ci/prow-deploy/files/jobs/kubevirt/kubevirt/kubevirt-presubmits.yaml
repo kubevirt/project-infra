@@ -655,6 +655,7 @@ presubmits:
         image: quay.io/kubevirtci/bootstrap:v20261127-b835ddf
         resources:
           requests:
+            cpu: "4"
             memory: 8Gi
         securityContext:
           privileged: true
