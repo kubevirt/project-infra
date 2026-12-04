@@ -196,3 +196,71 @@ postsubmits:
           resources:
             requests:
               memory: "8Gi"
+    - name: publish-fedora-with-test-tooling
+      branches:
+      - main
+      clone_depth: 1
+      always_run: false
+      run_if_changed: '^cluster-provision/images/vm-image-builder/(fedora-with-test-tooling/.*|(create-containerdisk|customize-image|common|publish-multiarch-containerdisk)\.sh)$'
+      annotations:
+        testgrid-create-test-group: "false"
+      decoration_config:
+        timeout: 6h
+      max_concurrency: 1
+      extra_refs:
+      - org: kubevirt
+        repo: project-infra
+        base_ref: main
+        clone_depth: 1
+      - org: kubevirt
+        repo: kubevirt
+        base_ref: main
+        clone_depth: 1
+      labels:
+        preset-docker-mirror-proxy: "true"
+        preset-github-credentials: "true"
+        preset-podman-in-container-enabled: "true"
+        preset-quay-kubevirtci-push: "true"
+      cluster: prow-workloads
+      spec:
+        nodeSelector:
+          type: bare-metal-external
+        containers:
+        - image: quay.io/kubevirtci/pr-creator:v20261128-b80cedc
+          command:
+          - /bin/bash
+          - -ce
+          - |
+            dnf install -y \
+              cloud-utils dnsmasq edk2-aarch64 genisoimage iptables-nft \
+              libguestfs libguestfs-tools-c libvirt libvirt-client \
+              libvirt-daemon libvirt-daemon-config-network \
+              libvirt-daemon-driver-qemu qemu-img qemu-kvm \
+              qemu-system-aarch64 qemu-system-s390x virt-install
+            dnf clean all
+            cp ../project-infra/images/vm-image-builder/qemu.conf /etc/libvirt/qemu.conf
+            ../project-infra/images/vm-image-builder/bootstrap_libvirt_minimal.sh
+            export LIBVIRT_DEFAULT_URI=qemu:///system
+            TAG="v$(date +%Y%m%d)-$(git rev-parse --short=7 HEAD)"
+            export TAG
+            exec /usr/local/bin/runner.sh /bin/bash -ce '
+              cat "$QUAY_PASSWORD" | podman login --username $(<$QUAY_USER) --password-stdin quay.io
+              cd cluster-provision/images/vm-image-builder
+              KUBEVIRTCI_TAG="$TAG" CONSOLE=false \
+                ./publish-multiarch-containerdisk.sh fedora-with-test-tooling quay.io kubevirtci
+              cd - >/dev/null
+              git-pr.sh \
+                --command "../project-infra/hack/bump-fedora-with-test-tooling-digests.sh $TAG ../kubevirt/MODULE.bazel" \
+                --repo-path ../kubevirt \
+                --repo kubevirt \
+                --branch bump-fedora-with-test-tooling \
+                --target main \
+                --labels skip-review \
+                --missing-labels lgtm,approved,do-not-merge/hold \
+                --summary "tests: bump fedora-with-test-tooling digests to $TAG"
+            '
+          securityContext:
+            privileged: true
+          resources:
+            requests:
+              memory: 16Gi
