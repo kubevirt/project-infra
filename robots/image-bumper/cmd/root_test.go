@@ -71,6 +71,31 @@ func TestLatestTagCommand(t *testing.T) {
 	}
 }
 
+func TestBumpFileCommandUpdatesShellPin(t *testing.T) {
+	binDir := t.TempDir()
+	writeTestFile(t, filepath.Join(binDir, "skopeo"), fakeSkopeo, 0755)
+	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	t.Setenv("TEST_IMAGE_TAGS", `{"Tags":["v20260708-fc5fb56","v202611280053-b80cedc"]}`)
+	path := filepath.Join(t.TempDir(), "repeated_test.sh")
+	const input = "GINKGO_TESTS_IMAGE=\"${GINKGO_TESTS_IMAGE-quay.io/kubevirtci/ginkgo-tests:v20260708-fc5fb56}\"\n"
+	writeTestFile(t, path, input, 0644)
+
+	cmd := newBumpFileCommand()
+	cmd.SetArgs([]string{path})
+	cmd.SilenceUsage = true
+	if err := cmd.Execute(); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "GINKGO_TESTS_IMAGE=\"${GINKGO_TESTS_IMAGE-quay.io/kubevirtci/ginkgo-tests:v202611280053-b80cedc}\"\n"
+	if string(got) != want {
+		t.Fatalf("got %q want %q", got, want)
+	}
+}
+
 func TestExecuteRegistersLatestTagCommand(t *testing.T) {
 	oldArgs := os.Args
 	t.Cleanup(func() { os.Args = oldArgs })
