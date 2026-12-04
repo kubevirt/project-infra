@@ -16,6 +16,29 @@
 
 secrets_repo_dir=$(mktemp -d)
 
+generate_consolidated_kubeconfig(){
+    local secrets_repo_dir="$1"
+    local kubeconfig_output_path="$2"
+
+    local prow_build_clusters kubeconfig_list
+
+    prow_build_clusters=(
+        kubevirt-prow-control-plane
+        amd-workloads
+        prow-arm64-workloads
+        prow-hyperv-workloads
+        prow-s390x-workloads
+        prow-workloads
+    )
+
+    kubeconfig_list=$(
+        printf "${secrets_repo_dir}/secrets/kubeconfigs/%s:" "${prow_build_clusters[@]}"
+    )
+
+    KUBECONFIG="${kubeconfig_list}" kubectl config view --flatten --raw > "${kubeconfig_output_path}"
+
+}
+
 decrypt_secrets(){
     git clone --depth 1 https://kubevirt-bot@github.com/kubevirt/secrets "${secrets_repo_dir}"
     gpg --allow-secret-key-import --import /etc/pgp/token

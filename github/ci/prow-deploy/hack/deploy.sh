@@ -27,7 +27,7 @@ main(){
 
     local secrets_dir="${base_dir}/kustom/overlays/${DEPLOY_ENVIRONMENT}/secrets"
     mkdir -p "${secrets_dir}"
-    generate_consolidated_kubeconfig
+    generate_consolidated_kubeconfig "${secrets_repo_dir}" "${secrets_dir}/kubeconfig"
     populate_prow_secrets \
         "${secrets_dir}" \
         "${base_dir}/kustom/components/docker-mirror-proxy/base/secrets" \
@@ -43,26 +43,6 @@ main(){
 localhost ansible_connection=local
 EOF
     ANSIBLE_ROLES_PATH="${base_dir%/*}" ansible-playbook -i inventory prow-deploy.yaml
-}
-
-generate_consolidated_kubeconfig(){
-    local prow_build_clusters kubeconfig_list
-
-    prow_build_clusters=(
-        kubevirt-prow-control-plane
-        amd-workloads
-        prow-arm64-workloads
-        prow-hyperv-workloads
-        prow-s390x-workloads
-        prow-workloads
-    )
-
-    kubeconfig_list=$(
-        printf "${secrets_repo_dir}/secrets/kubeconfigs/%s:" "${prow_build_clusters[@]}"
-    )
-
-    KUBECONFIG="${kubeconfig_list}" kubectl config view --flatten --raw > "${secrets_dir}/kubeconfig"
-
 }
 
 main "${@}"
