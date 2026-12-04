@@ -1,0 +1,33 @@
+ARG CI_HEALTH_REVISION=df7dea3453c9fc43e1d91faee285e2656aafd493
+FROM docker.io/library/golang:1.26.4 AS builder
+ARG CI_HEALTH_REVISION
+RUN git init /ci-health && \
+    git -C /ci-health remote add origin https://github.com/kubevirt/ci-health.git && \
+    git -C /ci-health sparse-checkout set --no-cone \
+      /cmd/ /pkg/ /.claude/skills/ /docs/ /go.mod /go.sum /LICENSE /README.md && \
+    git -C /ci-health fetch --depth=1 origin "${CI_HEALTH_REVISION}" && \
+    git -C /ci-health checkout --detach FETCH_HEAD
+WORKDIR /ci-health
+RUN CGO_ENABLED=0 go build -mod=mod -trimpath -o /out/ci-failures ./cmd/ci-failures
+
+FROM registry.fedoraproject.org/fedora:44
+ARG CI_HEALTH_REVISION
+RUN dnf install --assumeyes --setopt=install_weak_deps=False \
+      ca-certificates curl gh git-core gzip jq ripgrep tar && \
+    dnf clean all && \
+    curl --fail --location --retry 3 \
+      --output /tmp/opencode.tar.gz \
+      https://github.com/anomalyco/opencode/releases/download/v2.3.0/opencode-linux-x64.tar.gz && \
+    echo 'fc0f81522aceeabac47693d88389efa2bc517ce74c2c38fd6967819fcc6e4d3b  /tmp/opencode.tar.gz' \
+      | sha256sum --check && \
+    tar -xzf /tmp/opencode.tar.gz -C /usr/local/bin opencode && \
+    rm /tmp/opencode.tar.gz
+
+COPY --from=builder /out/ci-failures /usr/local/bin/
+COPY --from=builder --chown=1000:1000 /ci-health /workspace/ci-health
+COPY opencode.json /etc/opencode/opencode.json
+COPY run.sh /usr/local/bin/ci-health-analyzer
+ENV HOME=/tmp/ci-health-home CI_HEALTH_REVISION=${CI_HEALTH_REVISION}
+WORKDIR /workspace/ci-health
+USER 1000:1000
+ENTRYPOINT ["/bin/bash", "/usr/local/bin/ci-health-analyzer"]

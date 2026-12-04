@@ -1022,6 +1022,14 @@ presets:
   env:
   - name: GOMAXPROCS
     value: "16"
+- labels:
+    preset-enmaas-credentials: "true"
+  env:
+    - name: ENMAAS_KEY
+      valueFrom:
+        secretKeyRef:
+          name: "enmaas-key"
+          key: "enmaas-key"
 
 # default preset with no labels, settings common to all jobs
 - env:
