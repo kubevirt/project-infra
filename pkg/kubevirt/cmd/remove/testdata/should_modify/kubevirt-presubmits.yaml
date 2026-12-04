@@ -1512,3 +1512,7 @@ presubmits:
           privileged: true
       nodeSelector:
         type: bare-metal-external
+  - name: pull-kubevirt-e2e-k8s-1.22-sig-compute-serial
+    always_run: true
+  - name: pull-kubevirt-e2e-k8s-1.22-sig-network-smoke
+    always_run: true

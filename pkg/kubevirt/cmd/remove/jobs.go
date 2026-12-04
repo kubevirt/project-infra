@@ -18,6 +18,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 
 	"kubevirt.io/project-infra/pkg/kubevirt/cmd/flags"
@@ -30,7 +31,6 @@ import (
 	"github.com/google/go-github/github"
 	"github.com/spf13/cobra"
 	"sigs.k8s.io/prow/pkg/config"
-	"sigs.k8s.io/yaml"
 )
 
 type removeJobsOptions struct {
@@ -174,7 +174,7 @@ func removeOldJobsIfNewOnesExist(releases []*github.RepositoryRelease) error {
 
 func deleteSigPresubmitJobsForRelease(jobConfig *config.JobConfig, targetRelease *querier.SemVer) (updated bool) {
 	toDeleteJobNames := map[string]struct{}{}
-	for _, sigName := range prowjobconfigs.SigNames {
+	for _, sigName := range prowjobconfigs.PresubmitSigNames {
 		toDeleteJobNames[prowjobconfigs.CreatePresubmitJobName(targetRelease, sigName)] = struct{}{}
 	}
 
@@ -219,7 +219,14 @@ func deleteSigPeriodicJobsForRelease(jobConfig *config.JobConfig, release *queri
 }
 
 func writeJobConfig(jobConfigToWrite *config.JobConfig, jobConfigPath string) error {
-	marshalledConfig, err := yaml.Marshal(jobConfigToWrite)
+	source, err := os.ReadFile(jobConfigPath)
+	if err != nil {
+		return err
+	}
+	marshalledConfig, err := prowjobconfigs.EditJobConfig(source, func(current *config.JobConfig) error {
+		*current = *jobConfigToWrite
+		return nil
+	})
 	if err != nil {
 		return fmt.Errorf("failed to marshall jobconfig %s: %v", jobConfigPath, err)
 	}
@@ -278,21 +285,35 @@ func ensureSigJobsAreRequired(jobConfigKubevirtPresubmits config.JobConfig, rele
 	result = ALL_JOBS_ARE_REQUIRED
 	messages := []string{}
 	requiredJobNames := map[string]struct{}{}
-	for _, sigName := range prowjobconfigs.SigNames {
+	for _, sigName := range prowjobconfigs.PresubmitSigNames {
 		requiredJobNames[prowjobconfigs.CreatePresubmitJobName(release, sigName)] = struct{}{}
 	}
+	seen := map[string]bool{}
 	for _, presubmit := range jobConfigKubevirtPresubmits.PresubmitsStatic[prowjobconfigs.OrgAndRepoForJobConfig] {
+		if seen[presubmit.Name] {
+			messages = append(messages, fmt.Sprintf("duplicate replacement job %s", presubmit.Name))
+			result = NOT_ALL_JOBS_ARE_REQUIRED
+			continue
+		}
 		if _, exists := requiredJobNames[presubmit.Name]; !exists {
 			continue
 		}
 		delete(requiredJobNames, presubmit.Name)
-		if !presubmit.AlwaysRun {
-			messages = append(messages, fmt.Sprintf("job %s is not running always", presubmit.Name))
+		seen[presubmit.Name] = true
+		if !presubmit.AlwaysRun && !presubmit.RunBeforeMerge {
+			messages = append(messages, fmt.Sprintf("job %s has no required execution path or batch selection", presubmit.Name))
 			result = NOT_ALL_JOBS_ARE_REQUIRED
 		}
-		if presubmit.Optional {
-			messages = append(messages, fmt.Sprintf("job %s is optional", presubmit.Name))
+		if !presubmit.ContextRequired() {
+			messages = append(messages, fmt.Sprintf("job %s is optional or does not report statuses", presubmit.Name))
 			result = NOT_ALL_JOBS_ARE_REQUIRED
+		}
+		if value, annotated := presubmit.Annotations["phased.kubevirt.io/phase"]; annotated {
+			phase, err := strconv.Atoi(value)
+			if err != nil || (phase > 0 && (presubmit.AlwaysRun || !presubmit.RunBeforeMerge)) {
+				messages = append(messages, fmt.Sprintf("job %s has invalid phase scheduling", presubmit.Name))
+				result = NOT_ALL_JOBS_ARE_REQUIRED
+			}
 		}
 	}
 	if len(requiredJobNames) > 0 {
