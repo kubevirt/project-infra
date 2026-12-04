@@ -54,7 +54,6 @@ postsubmits:
       preset-podman-in-container-enabled: "true"
       preset-docker-mirror-proxy: "false"
       preset-github-credentials: "true"
-      preset-kubevirtci-quay-credential: "false"
     spec:
       containers:
       - image: quay.io/kubevirtci/golang:v20261127-b835ddf
