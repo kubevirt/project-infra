@@ -16,7 +16,7 @@ postsubmits:
         preset-podman-in-container-enabled: "true"
         preset-docker-mirror-proxy: "true"
         preset-github-credentials: "true"
-        preset-kubevirtci-quay-credential: "true"
+        preset-quay-nmstate-push: "true"
       branches:
         - main
       cluster: kubevirt-prow-control-plane
@@ -55,7 +55,7 @@ postsubmits:
         preset-podman-in-container-enabled: "true"
         preset-docker-mirror-proxy: "true"
         preset-github-credentials: "true"
-        preset-kubevirtci-quay-credential: "true"
+        preset-quay-nmstate-push: "true"
       branches:
         - ^v\d+\.\d+\.\d+$
       cluster: kubevirt-prow-control-plane
