@@ -1382,7 +1382,7 @@ periodics:
     preset-bazel-cache: "true"
     preset-docker-mirror-proxy: "true"
     preset-github-credentials: "true"
-    preset-quay-kubevirt-push: "true"
+    preset-quay-kubevirtci-push: "true"
     preset-pgp-bot-key: "true"
     preset-podman-in-container-enabled: "true"
     preset-shared-images: "true"
