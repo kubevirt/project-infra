@@ -1,22 +1,11 @@
 FROM quay.io/kubevirtci/golang:v20261127-b835ddf as builder
 
-ENV GIMME_GO_VERSION=1.25.1
-
-WORKDIR /workspace
-
+# cgo headers for the podman library tree (gpgme, device-mapper, btrfs);
+# the golang image does not ship them
 RUN dnf install -y gpgme-devel device-mapper-devel btrfs-progs-devel
 
-ENV GOPROXY=https://proxy.golang.org
-
-COPY go.mod go.mod
-
-COPY go.sum go.sum
-
-RUN /usr/local/bin/runner.sh /bin/sh -c "go mod download"
-
-COPY --exclude=podman/ ./ ./
-
-RUN /usr/local/bin/runner.sh /bin/sh -c "go build ."
+RUN cd /project-infra/ && \
+    /usr/local/bin/runner.sh /bin/sh -ce "env GOPROXY=off go build -o /shared-images-controller ./images/shared-images-controller"
 
 FROM quay.io/kubevirtci/bootstrap:v20261127-b835ddf
 
@@ -28,6 +17,6 @@ COPY --chown=root:root podman/ /etc/containers/
 
 ENV PODMAN_IN_CONTAINER_ENABLED=true
 
-COPY --from=builder /workspace/shared-images-controller .
+COPY --from=builder /shared-images-controller .
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
