@@ -614,7 +614,7 @@ presubmits:
       preset-podman-in-container-enabled: "true"
       preset-podman-shared-images: "true"
       preset-shared-images: "true"
-      preset-quay-kubevirt-push: "true"
+      preset-quay-kubevirtci-push: "true"
     max_concurrency: 1
     spec:
       containers:
@@ -801,7 +801,7 @@ presubmits:
       preset-podman-in-container-enabled: "true"
       preset-podman-shared-images: "true"
       preset-shared-images: "true"
-      preset-quay-kubevirt-push: "true"
+      preset-quay-kubevirtci-push: "true"
     max_concurrency: 1
     spec:
       containers:
@@ -842,7 +842,7 @@ presubmits:
       preset-podman-in-container-enabled: "true"
       preset-podman-shared-images: "true"
       preset-shared-images: "true"
-      preset-quay-kubevirt-push: "true"
+      preset-quay-kubevirtci-push: "true"
     max_concurrency: 1
     spec:
       containers:
@@ -883,7 +883,7 @@ presubmits:
       preset-podman-in-container-enabled: "true"
       preset-podman-shared-images: "true"
       preset-shared-images: "true"
-      preset-quay-kubevirt-push: "true"
+      preset-quay-kubevirtci-push: "true"
     max_concurrency: 1
     spec:
       containers:
