@@ -638,32 +638,14 @@ postsubmits:
         containers:
         - command:
             - "/usr/local/bin/runner.sh"
-            - "/bin/bash"
-            - "-ce"
-            - |
-              source ./hack/manage-secrets.sh
-              decrypt_secrets
-              install -Dm400 "${secrets_repo_dir}"/secrets/kubeconfigs/kubevirt-prow-control-plane ~/.kube/config
-
-              environment='kubevirt-prow-control-plane'
-              overlaySecretsDirectory="github/ci/services/grafana/deploy/overlays/kubevirt-prow-control-plane/secrets/grafana"
-              install -m400 "${secrets_repo_dir}"/secrets/grafana/user "${overlaySecretsDirectory}"/admin-user
-              install -m400 "${secrets_repo_dir}"/secrets/grafana/password "${overlaySecretsDirectory}"/admin-password
-              install -m400 "${secrets_repo_dir}"/secrets/grafana/prometheus-token "${overlaySecretsDirectory}"/prom_bearer_token
-              install -m400 "${secrets_repo_dir}"/secrets/grafana/client-id "${overlaySecretsDirectory}"/client-id
-              install -m400 "${secrets_repo_dir}"/secrets/grafana/client-secret "${overlaySecretsDirectory}"/client-secret
-              cleanup_secrets
-
-              ./github/ci/services/grafana/hack/deploy.sh "${environment}"
-          env:
-          - name: GIMME_GO_VERSION
-            value: "1.25.1"
-          image: quay.io/kubevirtci/golang:v20261127-b835ddf
+            - "./github/ci/services/grafana/hack/deploy.sh"
+            - "kubevirt-prow-control-plane"
+          image: quay.io/kubevirtci/bootstrap:v20261127-b835ddf
           resources:
             requests:
-              memory: "8Gi"
+              memory: "512Mi"
             limits:
-              memory: "8Gi"
+              memory: "1Gi"
     - name: post-project-infra-update-testgrid-config
       run_if_changed: '^github/ci/prow-deploy/files/jobs/.*$|^github/ci/testgrid/gen-config\.yaml$|^github/ci/testgrid/default\.yaml$'
       branches:

@@ -51,6 +51,25 @@ populate_prow_secrets(){
     find "${secrets_dir}/${prow_secrets}" "${secrets_dir}"/{slack,creds,tokens} "${mirror_secrets_dir}" -type f -exec chmod 400 {} +
 }
 
+populate_grafana_secrets(){
+    local secrets_dir="${1:?}"
+    local credentials_dir="${2:?}"
+    local grafana_dir="${secrets_dir}/grafana"
+
+    mkdir -p "${secrets_dir}"
+    chmod 700 "${secrets_dir}"
+
+    rm -rf -- "${grafana_dir}"
+    cp -R "${credentials_dir}" "${grafana_dir}"
+
+    mv "${grafana_dir}/user" "${grafana_dir}/admin-user"
+    mv "${grafana_dir}/password" "${grafana_dir}/admin-password"
+    mv "${grafana_dir}/prometheus-token" "${grafana_dir}/prom_bearer_token"
+
+    find "${grafana_dir}" -type d -exec chmod 700 {} +
+    find "${grafana_dir}" -type f -exec chmod 400 {} +
+}
+
 cleanup_secrets(){
     if [ -d "${secrets_repo_dir}" ]; then
         rm -rf "${secrets_repo_dir}"
