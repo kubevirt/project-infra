@@ -624,7 +624,7 @@ presubmits:
           value: "10"
         - name: BUILD_ARCH
           value: crossbuild-ppc64le
-        image: quay.io/kubevirtci/bootstrap:v20261012-6b466e3
+        image: quay.io/kubevirtci/bootstrap:v20261127-b835ddf
         resources:
           requests:
             memory: 8Gi
