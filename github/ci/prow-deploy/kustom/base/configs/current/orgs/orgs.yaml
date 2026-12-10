@@ -1003,6 +1003,7 @@ orgs:
         description: "Maintainers of vhostuser-network-binding-plugin repository"
         maintainers:
           - amorenoz
+          - mcoquelin
         privacy: closed
         repos:
           vhostuser-network-binding-plugin: admin
