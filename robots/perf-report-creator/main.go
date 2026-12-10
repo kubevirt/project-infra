@@ -138,9 +138,8 @@ func runResults(r resultOpts) error {
 	var storageClient *storage.Client
 	var err error
 
-	creds, err := credentials.DetectDefault(&credentials.DetectOptions{
-		CredentialsFile: r.credentialsFile,
-		Scopes:          []string{"https://www.googleapis.com/auth/cloud-platform"},
+	creds, err := credentials.NewCredentialsFromFile(credentials.ServiceAccount, r.credentialsFile, &credentials.DetectOptions{
+		Scopes: []string{"https://www.googleapis.com/auth/cloud-platform"},
 	})
 	if err != nil {
 		return fmt.Errorf("Failed to load default credentials: %v", err)
