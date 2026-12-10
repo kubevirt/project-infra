@@ -125,4 +125,4 @@ require (
 
 replace kubevirt.io/project-infra => github.com/kubevirt/project-infra v0.0.0-20260114110801-16ce7a10fbd6
 
-go 1.26.0
+go 1.27.0

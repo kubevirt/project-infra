@@ -1,6 +1,6 @@
 FROM quay.io/kubevirtci/golang:v20261127-b835ddf as builder
 
-ENV GIMME_GO_VERSION=1.25.1
+ENV GIMME_GO_VERSION=1.27.5
 
 WORKDIR /workspace
 

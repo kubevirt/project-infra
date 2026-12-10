@@ -44,7 +44,7 @@ presubmits:
           go test ./robots/... ./pkg/...
         env:
         - name: GIMME_GO_VERSION
-          value: "1.25.1"
+          value: "1.27.5"
         - name: GOFLAGS
           value: "-mod=vendor"
         resources:
@@ -69,7 +69,7 @@ presubmits:
            --dry-run=false
         env:
         - name: GIMME_GO_VERSION
-          value: "1.26.4"
+          value: "1.27.5"
         - name: GOFLAGS
           value: "-mod=vendor"
         resources:
@@ -92,7 +92,7 @@ presubmits:
           go test ./releng/...
         env:
         - name: GIMME_GO_VERSION
-          value: "1.25.1"
+          value: "1.27.5"
         resources:
           requests:
             memory: "4Gi"
@@ -132,9 +132,9 @@ presubmits:
           make lint
         env:
         - name: GIMME_GO_VERSION
-          value: "1.26.4"
+          value: "1.27.5"
         - name: GOLANGCI_LINT_VERSION
-          value: "v2.12.2"
+          value: "v2.16.0"
         image: quay.io/kubevirtci/golang:v20261127-b835ddf
         resources:
           requests:
@@ -725,7 +725,7 @@ presubmits:
               go test ./github/ci/services/ci-search/e2e/...
           env:
           - name: GIMME_GO_VERSION
-            value: "1.25.1"
+            value: "1.27.5"
           resources:
             requests:
               memory: "16Gi"
@@ -765,7 +765,7 @@ presubmits:
               ./github/ci/services/grafana/hack/test.sh
           env:
           - name: GIMME_GO_VERSION
-            value: "1.25.1"
+            value: "1.27.5"
           image: quay.io/kubevirtci/golang:v20261127-b835ddf
           resources:
             requests:
@@ -889,7 +889,7 @@ presubmits:
       - image: quay.io/kubevirtci/golang:v20261127-b835ddf
         env:
         - name: GIMME_GO_VERSION
-          value: "1.25.1"
+          value: "1.27.5"
         command:
         - "/usr/local/bin/runner.sh"
         - "/bin/sh"

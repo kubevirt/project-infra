@@ -6,7 +6,7 @@ ARG TARGETARCH
 ENV GOPROXY=https://proxy.golang.org|direct \
     GOFLAGS="-mod=vendor -ldflags=-extldflags=\"-static\"" \
     CGO_ENABLED=0
-ENV GIMME_GO_VERSION=1.25.1
+ENV GIMME_GO_VERSION=1.27.5
 
 RUN set -x && \
     git clone --depth 1 --revision 03e5768a447b55381f7517a9d27bb51831893d31 https://github.com/kubernetes/test-infra.git && \
