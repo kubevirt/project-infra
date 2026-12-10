@@ -782,7 +782,7 @@ postsubmits:
         - image: quay.io/kubevirtci/golang:v20261216-e71e158
           env:
           - name: GIMME_GO_VERSION
-            value: "1.25.1"
+            value: "1.27.5"
           command:
           - /usr/local/bin/runner.sh
           - /bin/sh

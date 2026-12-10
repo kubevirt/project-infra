@@ -200,7 +200,7 @@ periodics:
         rm_gcs_file kubevirt-prow "$GCS_FILE_PATH"
       env:
       - name: GIMME_GO_VERSION
-        value: "1.26.0"
+        value: "1.27.5"
       securityContext:
         privileged: true
       resources:
