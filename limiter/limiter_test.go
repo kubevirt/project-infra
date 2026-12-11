@@ -23,9 +23,8 @@ func Test(t *testing.T) {
 		t.Skipf("credentials file %s not found", credentialsPath)
 	}
 
-	creds, err := credentials.DetectDefault(&credentials.DetectOptions{
-		CredentialsFile: credentialsPath,
-		Scopes:          []string{"https://www.googleapis.com/auth/cloud-platform"},
+	creds, err := credentials.NewCredentialsFromFile(credentials.ServiceAccount, credentialsPath, &credentials.DetectOptions{
+		Scopes: []string{"https://www.googleapis.com/auth/cloud-platform"},
 	})
 	if err != nil {
 		t.Fatalf("failed to load default credentials: %v", err)

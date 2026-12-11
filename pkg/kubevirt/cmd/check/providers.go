@@ -17,6 +17,7 @@ package check
 import (
 	"context"
 	"fmt"
+	"maps"
 	"os"
 	"regexp"
 
@@ -153,9 +154,7 @@ func run(cmd *cobra.Command, args []string) error {
 		providersUsed.Supported[providerName] = allProviderNamesToJobNames[providerName]
 		delete(allProviderNamesToJobNames, providerName)
 	}
-	for unsupportedProviderName, jobNames := range allProviderNamesToJobNames {
-		providersUsed.Unsupported[unsupportedProviderName] = jobNames
-	}
+	maps.Copy(providersUsed.Unsupported, allProviderNamesToJobNames)
 
 	marshalled, err := yaml.Marshal(providersUsed)
 	if err != nil {

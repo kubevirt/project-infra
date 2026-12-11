@@ -48,11 +48,11 @@ func (q *Query) Query(ctx context.Context, startOfReport time.Time, endOfReport 
 	var changes []api.Change
 	for nextPage := 1; nextPage > 0; {
 		pullRequests, response, err := q.c.PullRequests.List(ctx, q.org, q.repo, &github.PullRequestListOptions{
-			Base:        q.baseBranch,
-			State:       "closed",
-			Sort:        "updated",
-			Direction:   "desc",
-			ListOptions: github.ListOptions{Page: nextPage},
+			Base:      q.baseBranch,
+			State:     "closed",
+			Sort:      "updated",
+			Direction: "desc",
+			Page:      nextPage,
 		})
 		if err != nil {
 			return nil, fmt.Errorf("failed to fetch PRs for page %d: %v.", nextPage, err)

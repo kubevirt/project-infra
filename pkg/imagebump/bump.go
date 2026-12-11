@@ -213,7 +213,7 @@ func gitLsFiles(repoRoot string, keep func(string) bool) ([]string, error) {
 		return nil, fmt.Errorf("git ls-files: %w", err)
 	}
 	var paths []string
-	for _, line := range strings.Split(string(out), "\n") {
+	for line := range strings.SplitSeq(string(out), "\n") {
 		line = strings.TrimSpace(line)
 		if line == "" || !keep(line) {
 			continue

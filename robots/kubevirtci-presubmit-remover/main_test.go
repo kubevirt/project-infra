@@ -43,9 +43,7 @@ func TestDeletePresubmitJobForRelease(t *testing.T) {
 					PresubmitsStatic: map[string][]config.Presubmit{
 						OrgAndRepoForJobConfig: {
 							{
-								JobBase: config.JobBase{
-									Name: createKubevirtciPresubmitJobName(newMinorSemver("1", "42")),
-								},
+								Name: createKubevirtciPresubmitJobName(newMinorSemver("1", "42")),
 							},
 						},
 					},
@@ -56,9 +54,7 @@ func TestDeletePresubmitJobForRelease(t *testing.T) {
 				PresubmitsStatic: map[string][]config.Presubmit{
 					OrgAndRepoForJobConfig: {
 						{
-							JobBase: config.JobBase{
-								Name: createKubevirtciPresubmitJobName(newMinorSemver("1", "42")),
-							},
+							Name: createKubevirtciPresubmitJobName(newMinorSemver("1", "42")),
 						},
 					},
 				},
@@ -72,9 +68,7 @@ func TestDeletePresubmitJobForRelease(t *testing.T) {
 					PresubmitsStatic: map[string][]config.Presubmit{
 						OrgAndRepoForJobConfig: {
 							{
-								JobBase: config.JobBase{
-									Name: createKubevirtciPresubmitJobName(newMinorSemver("1", "37")),
-								},
+								Name: createKubevirtciPresubmitJobName(newMinorSemver("1", "37")),
 							},
 						},
 					},
@@ -95,9 +89,7 @@ func TestDeletePresubmitJobForRelease(t *testing.T) {
 					PresubmitsStatic: map[string][]config.Presubmit{
 						OrgAndRepoForJobConfig: {
 							{
-								JobBase: config.JobBase{
-									Name: createKubevirtciPresubmitJobName(newSemver("1", "37", "0")),
-								},
+								Name: createKubevirtciPresubmitJobName(newSemver("1", "37", "0")),
 							},
 						},
 					},

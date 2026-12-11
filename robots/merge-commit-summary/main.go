@@ -277,7 +277,7 @@ func filterForLastCommit(org string, repo string, prNumber string, latestCommit 
 		if err != nil {
 			return nil, fmt.Errorf("failed to read finished JSON for %s -- %s", job.JobName, err)
 		}
-		var data map[string]interface{}
+		var data map[string]any
 		err = json.Unmarshal(finishedJSONData, &data)
 		if err != nil {
 			return nil, fmt.Errorf("failed to unmarshall finished JSON for %s -- %s", job.JobName, err)

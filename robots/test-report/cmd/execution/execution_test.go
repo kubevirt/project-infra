@@ -32,8 +32,8 @@ func Test_writeHTMLReportToOutput(t *testing.T) {
 	type args struct {
 		htmlReportOutputWriter       io.Writer
 		testNames                    []string
-		filteredTestNames            map[string]interface{}
-		skippedTests                 map[string]interface{}
+		filteredTestNames            map[string]any
+		skippedTests                 map[string]any
 		lookedAtJobs                 []string
 		testNamesToJobNamesToSkipped map[string]map[string]int
 		err                          error
@@ -48,8 +48,8 @@ func Test_writeHTMLReportToOutput(t *testing.T) {
 			args: args{
 				htmlReportOutputWriter: os.Stdout,
 				testNames:              []string{"a", "b", "c", "d"},
-				filteredTestNames:      map[string]interface{}{"la": struct{}{}, "le": struct{}{}, "lu": struct{}{}},
-				skippedTests: map[string]interface{}{
+				filteredTestNames:      map[string]any{"la": struct{}{}, "le": struct{}{}, "lu": struct{}{}},
+				skippedTests: map[string]any{
 					"a": struct{}{}},
 				lookedAtJobs: []string{"job1", "job2", "job3"},
 				testNamesToJobNamesToSkipped: map[string]map[string]int{

@@ -231,8 +231,8 @@ func (r *releaseData) generateReleaseNotes() error {
 
 	releaseNotes := []string{}
 
-	fullLogLines := strings.Split(fullLogStr, "\n")
-	for _, line := range fullLogLines {
+	fullLogLines := strings.SplitSeq(fullLogStr, "\n")
+	for line := range fullLogLines {
 		if strings.Contains(line, "Merge pull request #") {
 			pr := strings.Split(line, " ")
 
@@ -549,7 +549,7 @@ func (r *releaseData) forkProwJobs() error {
 			}
 		}()
 		tempPresubmitsConfigPath := filepath.Join(temp, "presubmits.yaml")
-		cmd := exec.Command("/usr/bin/config-forker", "--job-config", fullJobConfig, "--go-version", "1.24", "--version", version, "--output", tempPresubmitsConfigPath)
+		cmd := exec.Command("/usr/bin/config-forker", "--job-config", fullJobConfig, "--go-version", "1.27.5", "--version", version, "--output", tempPresubmitsConfigPath)
 		bytes, err := cmd.CombinedOutput()
 		if err != nil {
 			log.Printf("ERROR: config-forker command output: %s : %s ", string(bytes), err)
@@ -1264,16 +1264,12 @@ func (r *releaseData) getBlockers(branch string) (*blockerListCacheEntry, error)
 		// filtering by labels here gives inconsistent results
 		// with the github api, so we double check that the blocker
 		// label exists as well.
-		Labels: []string{blockerLabel},
-		ListOptions: github.ListOptions{
-			PerPage: 10000,
-		},
+		Labels:  []string{blockerLabel},
+		PerPage: 10000,
 	}
 	prListOptions := &github.PullRequestListOptions{
-		Base: branch,
-		ListOptions: github.ListOptions{
-			PerPage: 10000,
-		},
+		Base:    branch,
+		PerPage: 10000,
 	}
 
 	prListOptions.State = "all"
@@ -1341,9 +1337,7 @@ func (r *releaseData) getBranches() ([]*github.Branch, error) {
 	// a branch does not exist
 	var allBranches []*github.Branch
 	opt := &github.BranchListOptions{
-		ListOptions: github.ListOptions{
-			PerPage: 100,
-		},
+		PerPage: 100,
 	}
 	for {
 		branches, resp, err := r.githubClient.Repositories.ListBranches(context.Background(), r.org, r.repo, opt)

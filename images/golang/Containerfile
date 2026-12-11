@@ -1,7 +1,7 @@
 ARG ARCH
 FROM bootstrap-$ARCH
 
-ENV GIMME_GO_VERSION=1.26.4
+ENV GIMME_GO_VERSION=1.27.5
 
 COPY entrypoint.sh /usr/local/bin/
 COPY golang.sh /etc/setup.mixin.d/

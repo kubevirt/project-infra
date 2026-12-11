@@ -44,7 +44,7 @@ func LatestRelease(releases []*github.RepositoryRelease) *github.RepositoryRelea
 func LastPatchOf(major uint, minor uint, releases []*github.RepositoryRelease) *github.RepositoryRelease {
 	validReleases := ValidReleases(releases)
 
-	for i := 0; i < len(validReleases); i++ {
+	for i := range validReleases {
 		matches := SemVerRegex.FindStringSubmatch(*validReleases[i].TagName)
 		releaseMajor, err := strconv.Atoi(matches[1])
 		if err != nil {
@@ -78,7 +78,7 @@ func LastThreeMinor(major uint, releases []*github.RepositoryRelease) (minors []
 
 	var lastMinor string
 
-	for i := 0; i < len(validReleases); i++ {
+	for i := range validReleases {
 		matches := SemVerRegex.FindStringSubmatch(*validReleases[i].TagName)
 		releaseMajor, err := strconv.Atoi(matches[1])
 		if err != nil {

@@ -65,7 +65,7 @@ func ReadGcsObjectAttrs(ctx context.Context, client *storage.Client, bucket, obj
 	return
 }
 
-func WriteTemplateToOutput(tpl string, parameters interface{}, writer io.Writer) error {
+func WriteTemplateToOutput(tpl string, parameters any, writer io.Writer) error {
 	t, err := template.New("report").Parse(tpl)
 	if err != nil {
 		return fmt.Errorf("failed to load template: %v", err)

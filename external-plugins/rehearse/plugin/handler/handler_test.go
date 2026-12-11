@@ -54,14 +54,12 @@ var _ = Describe("Events", func() {
 				PresubmitsStatic: map[string][]config.Presubmit{
 					"foo/bar": {
 						{
-							JobBase: config.JobBase{
-								Name: "a-presubmit",
-								Spec: &v1.PodSpec{
-									Containers: []v1.Container{
-										{
-											Image:   "foo/var",
-											Command: []string{"/bin/foo"},
-										},
+							Name: "a-presubmit",
+							Spec: &v1.PodSpec{
+								Containers: []v1.Container{
+									{
+										Image:   "foo/var",
+										Command: []string{"/bin/foo"},
 									},
 								},
 							},
@@ -99,14 +97,12 @@ var _ = Describe("Events", func() {
 				PostsubmitsStatic: map[string][]config.Postsubmit{
 					"foo/bar": {
 						{
-							JobBase: config.JobBase{
-								Name: "a-postsubmit",
-								Spec: &v1.PodSpec{
-									Containers: []v1.Container{
-										{
-											Image:   "foo/var",
-											Command: []string{"/bin/foo"},
-										},
+							Name: "a-postsubmit",
+							Spec: &v1.PodSpec{
+								Containers: []v1.Container{
+									{
+										Image:   "foo/var",
+										Command: []string{"/bin/foo"},
 									},
 								},
 							},
@@ -115,14 +111,12 @@ var _ = Describe("Events", func() {
 				},
 				Periodics: []config.Periodic{
 					{
-						JobBase: config.JobBase{
-							Name: "a-periodic",
-							Spec: &v1.PodSpec{
-								Containers: []v1.Container{
-									{
-										Image:   "foo/var",
-										Command: []string{"/bin/foo"},
-									},
+						Name: "a-periodic",
+						Spec: &v1.PodSpec{
+							Containers: []v1.Container{
+								{
+									Image:   "foo/var",
+									Command: []string{"/bin/foo"},
 								},
 							},
 						},
@@ -256,10 +250,8 @@ var _ = Describe("PR filtering", func() {
 		BeforeEach(func() {
 			handler = &GitHubEventsHandler{}
 			headConfigPresubmit = config.Presubmit{
-				JobBase: config.JobBase{
-					Name: "testJob",
-					Spec: newPodSpec(),
-				},
+				Name:                "testJob",
+				Spec:                newPodSpec(),
 				AlwaysRun:           false,
 				Optional:            false,
 				Trigger:             "",
@@ -270,25 +262,21 @@ var _ = Describe("PR filtering", func() {
 				JenkinsSpec:         nil,
 			}
 			headConfig = &config.Config{
-				JobConfig: config.JobConfig{
-					Presets: nil,
-					PresubmitsStatic: map[string][]config.Presubmit{
-						"kubevirt/kubevirt": {
-							headConfigPresubmit,
-						},
+				Presets: nil,
+				PresubmitsStatic: map[string][]config.Presubmit{
+					"kubevirt/kubevirt": {
+						headConfigPresubmit,
 					},
-					PostsubmitsStatic: nil,
-					Periodics:         nil,
-					AllRepos:          nil,
-					ProwYAMLGetter:    nil,
-					DecorateAllJobs:   false,
 				},
+				PostsubmitsStatic: nil,
+				Periodics:         nil,
+				AllRepos:          nil,
+				ProwYAMLGetter:    nil,
+				DecorateAllJobs:   false,
 			}
 			baseConfigPresubmit = config.Presubmit{
-				JobBase: config.JobBase{
-					Name: "testJob",
-					Spec: newPodSpec(),
-				},
+				Name:                "testJob",
+				Spec:                newPodSpec(),
 				AlwaysRun:           false,
 				Optional:            false,
 				Trigger:             "",
@@ -299,19 +287,17 @@ var _ = Describe("PR filtering", func() {
 				JenkinsSpec:         nil,
 			}
 			baseConfig = &config.Config{
-				JobConfig: config.JobConfig{
-					Presets: nil,
-					PresubmitsStatic: map[string][]config.Presubmit{
-						"kubevirt/kubevirt": {
-							baseConfigPresubmit,
-						},
+				Presets: nil,
+				PresubmitsStatic: map[string][]config.Presubmit{
+					"kubevirt/kubevirt": {
+						baseConfigPresubmit,
 					},
-					PostsubmitsStatic: nil,
-					Periodics:         nil,
-					AllRepos:          nil,
-					ProwYAMLGetter:    nil,
-					DecorateAllJobs:   false,
 				},
+				PostsubmitsStatic: nil,
+				Periodics:         nil,
+				AllRepos:          nil,
+				ProwYAMLGetter:    nil,
+				DecorateAllJobs:   false,
 			}
 			pr = &github.PullRequest{
 				Number: 17,
@@ -375,29 +361,21 @@ var _ = Describe("PR filtering", func() {
 		BeforeEach(func() {
 			handler = &GitHubEventsHandler{}
 			headConfig = &config.Config{
-				JobConfig: config.JobConfig{
-					PostsubmitsStatic: map[string][]config.Postsubmit{
-						"kubevirt/kubevirt": {
-							{
-								JobBase: config.JobBase{
-									Name: "testPostsubmitJob",
-									Spec: newPodSpec(),
-								},
-							},
+				PostsubmitsStatic: map[string][]config.Postsubmit{
+					"kubevirt/kubevirt": {
+						{
+							Name: "testPostsubmitJob",
+							Spec: newPodSpec(),
 						},
 					},
 				},
 			}
 			baseConfig = &config.Config{
-				JobConfig: config.JobConfig{
-					PostsubmitsStatic: map[string][]config.Postsubmit{
-						"kubevirt/kubevirt": {
-							{
-								JobBase: config.JobBase{
-									Name: "testPostsubmitJob",
-									Spec: newPodSpec(),
-								},
-							},
+				PostsubmitsStatic: map[string][]config.Postsubmit{
+					"kubevirt/kubevirt": {
+						{
+							Name: "testPostsubmitJob",
+							Spec: newPodSpec(),
 						},
 					},
 				},
@@ -456,10 +434,8 @@ var _ = Describe("PR filtering", func() {
 
 		It("creates a single rehearsal for a same-repo postsubmit with multiple branches", func() {
 			job := config.Postsubmit{
-				JobBase: config.JobBase{
-					Name: "testPostsubmitJob",
-					Spec: newPodSpec(),
-				},
+				Name: "testPostsubmitJob",
+				Spec: newPodSpec(),
 			}
 			headConfig.PostsubmitsStatic = map[string][]config.Postsubmit{
 				"kubevirt/project-infra": {job},
@@ -505,28 +481,20 @@ var _ = Describe("PR filtering", func() {
 		BeforeEach(func() {
 			handler = &GitHubEventsHandler{}
 			headConfig = &config.Config{
-				JobConfig: config.JobConfig{
-					Periodics: []config.Periodic{
-						{
-							JobBase: config.JobBase{
-								Name: "testPeriodicJob",
-								Spec: newPodSpec(),
-							},
-							Cron: "0 0 * * *",
-						},
+				Periodics: []config.Periodic{
+					{
+						Name: "testPeriodicJob",
+						Spec: newPodSpec(),
+						Cron: "0 0 * * *",
 					},
 				},
 			}
 			baseConfig = &config.Config{
-				JobConfig: config.JobConfig{
-					Periodics: []config.Periodic{
-						{
-							JobBase: config.JobBase{
-								Name: "testPeriodicJob",
-								Spec: newPodSpec(),
-							},
-							Cron: "0 0 * * *",
-						},
+				Periodics: []config.Periodic{
+					{
+						Name: "testPeriodicJob",
+						Spec: newPodSpec(),
+						Cron: "0 0 * * *",
 					},
 				},
 			}
@@ -607,10 +575,8 @@ var _ = Describe("PR filtering", func() {
 
 		It("generates a prowjob for new periodic", func() {
 			headConfig.Periodics = append(headConfig.Periodics, config.Periodic{
-				JobBase: config.JobBase{
-					Name: "newPeriodicJob",
-					Spec: newPodSpec(),
-				},
+				Name: "newPeriodicJob",
+				Spec: newPodSpec(),
 				Cron: "0 0 * * *",
 			})
 			periodics := handler.generatePeriodics(headConfig, baseConfig, pr, "42")

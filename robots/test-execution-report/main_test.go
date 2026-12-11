@@ -116,7 +116,7 @@ var _ = Describe("fetchPresubmitResults", func() {
 					Expect(err).NotTo(HaveOccurred())
 				}
 				pageEnd := min(pageStart+2, len(prefixes))
-				response := map[string]interface{}{"prefixes": prefixes[pageStart:pageEnd]}
+				response := map[string]any{"prefixes": prefixes[pageStart:pageEnd]}
 				if pageEnd < len(prefixes) {
 					response["nextPageToken"] = strconv.Itoa(pageEnd)
 				}
