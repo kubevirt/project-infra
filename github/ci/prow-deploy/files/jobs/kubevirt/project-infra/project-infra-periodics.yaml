@@ -612,6 +612,46 @@ periodics:
         resources:
           requests:
             memory: "200Mi"
+- name: periodic-project-infra-bump-golang-version
+  interval: 48h
+  max_concurrency: 1
+  annotations:
+    testgrid-create-test-group: "false"
+  labels:
+    preset-github-credentials: "true"
+  decoration_config:
+    timeout: 1h
+    grace_period: 5m
+  extra_refs:
+  - org: kubevirt
+    repo: project-infra
+    base_ref: main
+    workdir: true
+  - org: kubevirt
+    repo: kubevirt
+    base_ref: main
+    clone_depth: 1
+  cluster: kubevirt-prow-control-plane
+  spec:
+    securityContext:
+      runAsUser: 0
+    containers:
+      - image: quay.io/kubevirtci/pr-creator:v20261128-b80cedc
+        command:
+        - /usr/local/bin/runner.sh
+        - /bin/bash
+        - -ce
+        args:
+          - |
+            git-pr.sh \
+              --command "./hack/bump-golang-version.sh ../kubevirt/hack/builder/Dockerfile ./images/golang/Containerfile" \
+              --repo project-infra \
+              --branch golang-version-bump \
+              --target main \
+              --summary "Bump the golang image go version to match the KubeVirt builder image"
+        resources:
+          requests:
+            memory: "200Mi"
 - name: periodic-kubevirtci-cluster-unsupported-version-remover
   cron: "30 3 * * *"
   max_concurrency: 1
