@@ -40,7 +40,6 @@ orgs:
       - aqilbeig
       - arnongilboa
       - ashokpariya0
-      - assafad
       - avlitman
       - awels
       - azhivovk
@@ -94,7 +93,6 @@ orgs:
       - maiqueb
       - MarSik
       - mcoquelin
-      - mfranczy
       - mhenriks
       - michalskrivanek
       - mnecas
@@ -754,7 +752,6 @@ orgs:
         maintainers:
           - davidvossel
           - rmohr
-          - mfranczy
           - qinqon
         repos:
           cloud-provider-kubevirt: admin
