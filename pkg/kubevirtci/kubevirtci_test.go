@@ -402,13 +402,13 @@ func TestDropUnsupportedProviders(t *testing.T) {
 				clusterUpDir: "cluster-up/cluster",
 				supportedReleases: []*github.RepositoryRelease{
 					{
-						TagName: strPointer("v1.19.3"),
+						TagName: new("v1.19.3"),
 					},
 					{
-						TagName: strPointer("v1.20.2"),
+						TagName: new("v1.20.2"),
 					},
 					{
-						TagName: strPointer("v1.21.1"),
+						TagName: new("v1.21.1"),
 					},
 				},
 			},
@@ -439,10 +439,10 @@ func TestDropUnsupportedProviders(t *testing.T) {
 				clusterUpDir: "cluster-up/cluster",
 				supportedReleases: []*github.RepositoryRelease{
 					{
-						TagName: strPointer("v1.20.2"),
+						TagName: new("v1.20.2"),
 					},
 					{
-						TagName: strPointer("v1.21.1"),
+						TagName: new("v1.21.1"),
 					},
 				},
 			},
@@ -475,10 +475,10 @@ func TestDropUnsupportedProviders(t *testing.T) {
 				clusterUpDir: "cluster-up/cluster",
 				supportedReleases: []*github.RepositoryRelease{
 					{
-						TagName: strPointer("v1.20.2"),
+						TagName: new("v1.20.2"),
 					},
 					{
-						TagName: strPointer("v1.21.1"),
+						TagName: new("v1.21.1"),
 					},
 				},
 			},
@@ -560,6 +560,7 @@ func panicOnErr(err error) {
 	}
 }
 
+//go:fix inline
 func strPointer(input string) *string {
-	return &input
+	return new(input)
 }

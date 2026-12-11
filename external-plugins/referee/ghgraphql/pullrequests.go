@@ -45,7 +45,7 @@ func (g gitHubGraphQLClient) fetchPRs(org string, repo string) ([]PullRequest, e
 			} `graphql:"pullRequests(first: 100, baseRefName: \"main\", labels: [\"lgtm\", \"approved\"], states: [OPEN])"`
 		} `graphql:"repository(owner: $org, name: $repo)"`
 	}
-	variables := map[string]interface{}{
+	variables := map[string]any{
 		"org":  githubv4.String(org),
 		"repo": githubv4.String(repo),
 	}

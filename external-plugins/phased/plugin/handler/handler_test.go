@@ -12,7 +12,7 @@ import (
 
 func presubmit(name string, phase string) config.Presubmit {
 	ps := config.Presubmit{
-		JobBase: config.JobBase{Name: name},
+		Name: name,
 	}
 	if phase != "" {
 		ps.JobBase.Annotations = map[string]string{PhaseAnnotationKey: phase}
@@ -97,10 +97,8 @@ var _ = Describe("groupJobsByPhase", func() {
 		presubmits := []config.Presubmit{
 			presubmit("build", "0"),
 			{
-				JobBase: config.JobBase{
-					Name:        "bad-phase",
-					Annotations: map[string]string{PhaseAnnotationKey: "notanumber"},
-				},
+				Name:        "bad-phase",
+				Annotations: map[string]string{PhaseAnnotationKey: "notanumber"},
 			},
 		}
 		phases, sorted := groupJobsByPhase(presubmits)

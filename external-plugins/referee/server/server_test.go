@@ -81,7 +81,7 @@ var _ = Describe("", func() {
 		var mockGitHubClient *fakeGitHubClient
 		var mockGitHubGraphQLClient *fakeGitHubGraphQLClient
 		BeforeEach(func() {
-			entry := logrus.StandardLogger().WithFields(map[string]interface{}{"type": "testlogger"})
+			entry := logrus.StandardLogger().WithFields(map[string]any{"type": "testlogger"})
 			mockGitHubClient = newFakeGitHubClient()
 			mockGitHubGraphQLClient = newFakeGitHubGraphQLClient()
 			server = Server{

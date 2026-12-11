@@ -199,19 +199,17 @@ func Test_deletePeriodicJobsForRelease(t *testing.T) {
 				jobConfig: &config.JobConfig{
 					Periodics: []config.Periodic{
 						{
-							JobBase: config.JobBase{
-								Labels: map[string]string{},
-								ReporterConfig: &v1.ReporterConfig{
-									Slack: &v1.SlackReporterConfig{
-										JobStatesToReport: []v1.ProwJobState{},
-									},
+							Labels: map[string]string{},
+							ReporterConfig: &v1.ReporterConfig{
+								Slack: &v1.SlackReporterConfig{
+									JobStatesToReport: []v1.ProwJobState{},
 								},
-								Name: prowjobconfigs.CreatePeriodicJobName(newMinorSemver("1", "20"), "sig-network"),
-								Spec: &corev1.PodSpec{
-									Containers: []corev1.Container{
-										{
-											Env: []corev1.EnvVar{},
-										},
+							},
+							Name: prowjobconfigs.CreatePeriodicJobName(newMinorSemver("1", "20"), "sig-network"),
+							Spec: &corev1.PodSpec{
+								Containers: []corev1.Container{
+									{
+										Env: []corev1.EnvVar{},
 									},
 								},
 							},
@@ -231,19 +229,17 @@ func Test_deletePeriodicJobsForRelease(t *testing.T) {
 				jobConfig: &config.JobConfig{
 					Periodics: []config.Periodic{
 						{
-							JobBase: config.JobBase{
-								Labels: map[string]string{},
-								ReporterConfig: &v1.ReporterConfig{
-									Slack: &v1.SlackReporterConfig{
-										JobStatesToReport: []v1.ProwJobState{},
-									},
+							Labels: map[string]string{},
+							ReporterConfig: &v1.ReporterConfig{
+								Slack: &v1.SlackReporterConfig{
+									JobStatesToReport: []v1.ProwJobState{},
 								},
-								Name: prowjobconfigs.CreatePeriodicJobName(newMinorSemver("1", "20"), "sig-network"),
-								Spec: &corev1.PodSpec{
-									Containers: []corev1.Container{
-										{
-											Env: []corev1.EnvVar{},
-										},
+							},
+							Name: prowjobconfigs.CreatePeriodicJobName(newMinorSemver("1", "20"), "sig-network"),
+							Spec: &corev1.PodSpec{
+								Containers: []corev1.Container{
+									{
+										Env: []corev1.EnvVar{},
 									},
 								},
 							},
@@ -252,19 +248,17 @@ func Test_deletePeriodicJobsForRelease(t *testing.T) {
 							Tags:     nil,
 						},
 						{
-							JobBase: config.JobBase{
-								Labels: map[string]string{},
-								ReporterConfig: &v1.ReporterConfig{
-									Slack: &v1.SlackReporterConfig{
-										JobStatesToReport: []v1.ProwJobState{},
-									},
+							Labels: map[string]string{},
+							ReporterConfig: &v1.ReporterConfig{
+								Slack: &v1.SlackReporterConfig{
+									JobStatesToReport: []v1.ProwJobState{},
 								},
-								Name: prowjobconfigs.CreatePeriodicJobName(newMinorSemver("1", "19"), "sig-network"),
-								Spec: &corev1.PodSpec{
-									Containers: []corev1.Container{
-										{
-											Env: []corev1.EnvVar{},
-										},
+							},
+							Name: prowjobconfigs.CreatePeriodicJobName(newMinorSemver("1", "19"), "sig-network"),
+							Spec: &corev1.PodSpec{
+								Containers: []corev1.Container{
+									{
+										Env: []corev1.EnvVar{},
 									},
 								},
 							},
@@ -280,19 +274,17 @@ func Test_deletePeriodicJobsForRelease(t *testing.T) {
 			wantJobConfig: &config.JobConfig{
 				Periodics: []config.Periodic{
 					{
-						JobBase: config.JobBase{
-							Labels: map[string]string{},
-							ReporterConfig: &v1.ReporterConfig{
-								Slack: &v1.SlackReporterConfig{
-									JobStatesToReport: []v1.ProwJobState{},
-								},
+						Labels: map[string]string{},
+						ReporterConfig: &v1.ReporterConfig{
+							Slack: &v1.SlackReporterConfig{
+								JobStatesToReport: []v1.ProwJobState{},
 							},
-							Name: prowjobconfigs.CreatePeriodicJobName(newMinorSemver("1", "20"), "sig-network"),
-							Spec: &corev1.PodSpec{
-								Containers: []corev1.Container{
-									{
-										Env: []corev1.EnvVar{},
-									},
+						},
+						Name: prowjobconfigs.CreatePeriodicJobName(newMinorSemver("1", "20"), "sig-network"),
+						Spec: &corev1.PodSpec{
+							Containers: []corev1.Container{
+								{
+									Env: []corev1.EnvVar{},
 								},
 							},
 						},
@@ -334,19 +326,17 @@ func Test_deletePresubmitJobsForRelease(t *testing.T) {
 					PresubmitsStatic: map[string][]config.Presubmit{
 						prowjobconfigs.OrgAndRepoForJobConfig: {
 							{
-								JobBase: config.JobBase{
-									Labels: map[string]string{},
-									ReporterConfig: &v1.ReporterConfig{
-										Slack: &v1.SlackReporterConfig{
-											JobStatesToReport: []v1.ProwJobState{},
-										},
+								Labels: map[string]string{},
+								ReporterConfig: &v1.ReporterConfig{
+									Slack: &v1.SlackReporterConfig{
+										JobStatesToReport: []v1.ProwJobState{},
 									},
-									Name: prowjobconfigs.CreatePresubmitJobName(newMinorSemver("1", "20"), "sig-network"),
-									Spec: &corev1.PodSpec{
-										Containers: []corev1.Container{
-											{
-												Env: []corev1.EnvVar{},
-											},
+								},
+								Name: prowjobconfigs.CreatePresubmitJobName(newMinorSemver("1", "20"), "sig-network"),
+								Spec: &corev1.PodSpec{
+									Containers: []corev1.Container{
+										{
+											Env: []corev1.EnvVar{},
 										},
 									},
 								},
@@ -365,37 +355,33 @@ func Test_deletePresubmitJobsForRelease(t *testing.T) {
 					PresubmitsStatic: map[string][]config.Presubmit{
 						prowjobconfigs.OrgAndRepoForJobConfig: {
 							{
-								JobBase: config.JobBase{
-									Labels: map[string]string{},
-									ReporterConfig: &v1.ReporterConfig{
-										Slack: &v1.SlackReporterConfig{
-											JobStatesToReport: []v1.ProwJobState{},
-										},
+								Labels: map[string]string{},
+								ReporterConfig: &v1.ReporterConfig{
+									Slack: &v1.SlackReporterConfig{
+										JobStatesToReport: []v1.ProwJobState{},
 									},
-									Name: prowjobconfigs.CreatePresubmitJobName(newMinorSemver("1", "20"), "sig-network"),
-									Spec: &corev1.PodSpec{
-										Containers: []corev1.Container{
-											{
-												Env: []corev1.EnvVar{},
-											},
+								},
+								Name: prowjobconfigs.CreatePresubmitJobName(newMinorSemver("1", "20"), "sig-network"),
+								Spec: &corev1.PodSpec{
+									Containers: []corev1.Container{
+										{
+											Env: []corev1.EnvVar{},
 										},
 									},
 								},
 							},
 							{
-								JobBase: config.JobBase{
-									Labels: map[string]string{},
-									ReporterConfig: &v1.ReporterConfig{
-										Slack: &v1.SlackReporterConfig{
-											JobStatesToReport: []v1.ProwJobState{},
-										},
+								Labels: map[string]string{},
+								ReporterConfig: &v1.ReporterConfig{
+									Slack: &v1.SlackReporterConfig{
+										JobStatesToReport: []v1.ProwJobState{},
 									},
-									Name: prowjobconfigs.CreatePresubmitJobName(newMinorSemver("1", "19"), "sig-network"),
-									Spec: &corev1.PodSpec{
-										Containers: []corev1.Container{
-											{
-												Env: []corev1.EnvVar{},
-											},
+								},
+								Name: prowjobconfigs.CreatePresubmitJobName(newMinorSemver("1", "19"), "sig-network"),
+								Spec: &corev1.PodSpec{
+									Containers: []corev1.Container{
+										{
+											Env: []corev1.EnvVar{},
 										},
 									},
 								},
@@ -410,19 +396,17 @@ func Test_deletePresubmitJobsForRelease(t *testing.T) {
 				PresubmitsStatic: map[string][]config.Presubmit{
 					prowjobconfigs.OrgAndRepoForJobConfig: {
 						{
-							JobBase: config.JobBase{
-								Labels: map[string]string{},
-								ReporterConfig: &v1.ReporterConfig{
-									Slack: &v1.SlackReporterConfig{
-										JobStatesToReport: []v1.ProwJobState{},
-									},
+							Labels: map[string]string{},
+							ReporterConfig: &v1.ReporterConfig{
+								Slack: &v1.SlackReporterConfig{
+									JobStatesToReport: []v1.ProwJobState{},
 								},
-								Name: prowjobconfigs.CreatePresubmitJobName(newMinorSemver("1", "20"), "sig-network"),
-								Spec: &corev1.PodSpec{
-									Containers: []corev1.Container{
-										{
-											Env: []corev1.EnvVar{},
-										},
+							},
+							Name: prowjobconfigs.CreatePresubmitJobName(newMinorSemver("1", "20"), "sig-network"),
+							Spec: &corev1.PodSpec{
+								Containers: []corev1.Container{
+									{
+										Env: []corev1.EnvVar{},
 									},
 								},
 							},
@@ -555,14 +539,10 @@ func newMinorSemver(major, minor string) *querier.SemVer {
 
 func createPresubmitJobForRelease(semver *querier.SemVer, sigName string, alwaysRun, optional, skipReport bool) config.Presubmit {
 	return config.Presubmit{
-		AlwaysRun: alwaysRun,
-		Optional:  optional,
-		JobBase: config.JobBase{
-			Name: prowjobconfigs.CreatePresubmitJobName(semver, sigName),
-		},
-		Reporter: config.Reporter{
-			SkipReport: skipReport,
-		},
+		AlwaysRun:  alwaysRun,
+		Optional:   optional,
+		Name:       prowjobconfigs.CreatePresubmitJobName(semver, sigName),
+		SkipReport: skipReport,
 	}
 }
 

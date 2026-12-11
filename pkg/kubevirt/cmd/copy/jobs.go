@@ -17,6 +17,7 @@ package copy
 import (
 	"context"
 	"fmt"
+	"maps"
 	"os"
 	"strconv"
 	"strings"
@@ -222,19 +223,15 @@ func copyPresubmitJobsForNewProvider(jobConfig *config.JobConfig, targetProvider
 		log.Log().WithField("targetJobName", targetJobName).WithField("sourceJobName", sourceJobName).Info("Copying source to target job")
 
 		oldJob := allPresubmitJobs[sourceJobName]
-		newJob := config.Presubmit{}
-		newJob.Annotations = make(map[string]string)
-		for k, v := range oldJob.Annotations {
-			newJob.Annotations[k] = v
-		}
+		newJob := config.Presubmit{
+			Annotations: make(map[string]string)}
+		maps.Copy(newJob.Annotations, oldJob.Annotations)
 		newJob.Cluster = oldJob.Cluster
 		newJob.Decorate = oldJob.Decorate
 		newJob.DecorationConfig = oldJob.DecorationConfig.DeepCopy()
 		copy(newJob.ExtraRefs, oldJob.ExtraRefs)
 		newJob.Labels = make(map[string]string)
-		for k, v := range oldJob.Labels {
-			newJob.Labels[k] = v
-		}
+		maps.Copy(newJob.Labels, oldJob.Labels)
 		newJob.MaxConcurrency = oldJob.MaxConcurrency
 		newJob.Spec = oldJob.Spec.DeepCopy()
 		newJob.Brancher.SkipBranches = oldJob.Brancher.SkipBranches
@@ -284,20 +281,16 @@ func copyPeriodicJobsForNewProvider(jobConfig *config.JobConfig, targetProviderR
 		log.Log().WithField("targetJobName", targetJobName).WithField("sourceJobName", sourceJobName).Info("Copying source to target job")
 
 		oldJob := allPeriodicJobs[sourceJobName]
-		newJob := config.Periodic{}
-		newJob.Annotations = make(map[string]string)
-		for k, v := range oldJob.Annotations {
-			newJob.Annotations[k] = v
-		}
+		newJob := config.Periodic{
+			Annotations: make(map[string]string)}
+		maps.Copy(newJob.Annotations, oldJob.Annotations)
 		newJob.Cluster = oldJob.Cluster
 		newJob.Cron = prowjobconfigs.AdvanceCronExpression(oldJob.Cron)
 		newJob.Decorate = oldJob.Decorate
 		newJob.DecorationConfig = oldJob.DecorationConfig.DeepCopy()
 		copy(newJob.ExtraRefs, oldJob.ExtraRefs)
 		newJob.Labels = make(map[string]string)
-		for k, v := range oldJob.Labels {
-			newJob.Labels[k] = v
-		}
+		maps.Copy(newJob.Labels, oldJob.Labels)
 		newJob.MaxConcurrency = oldJob.MaxConcurrency
 		newJob.ReporterConfig = oldJob.ReporterConfig.DeepCopy()
 		newJob.Spec = oldJob.Spec.DeepCopy()

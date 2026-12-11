@@ -161,7 +161,7 @@ var _ = Describe("circuitbreaker.go", func() {
 			var wg sync.WaitGroup
 			wg.Add(numberOfThreads - 1)
 			var targetFuncs []*MockRetryableFunc
-			for i := 0; i < numberOfThreads; i++ {
+			for i := range numberOfThreads {
 				targetFunc := &MockRetryableFunc{errors: []error{fmt.Errorf("test")}}
 				retryableFunc := circuitBreaker.WrapRetryableFunc(targetFunc.target())
 				if i > 0 {
@@ -176,7 +176,7 @@ var _ = Describe("circuitbreaker.go", func() {
 			}
 			wg.Wait()
 			totalCalls := 0
-			for i := 0; i < numberOfThreads; i++ {
+			for i := range numberOfThreads {
 				totalCalls += targetFuncs[i].calls
 			}
 			Expect(totalCalls).To(BeEquivalentTo(1))
@@ -186,7 +186,7 @@ var _ = Describe("circuitbreaker.go", func() {
 			var wg sync.WaitGroup
 			wg.Add(numberOfThreads)
 			var targetFuncs []*MockRetryableFunc
-			for i := 0; i < numberOfThreads; i++ {
+			for i := range numberOfThreads {
 				targetFunc := &MockRetryableFunc{errors: []error{fmt.Errorf("test")}}
 				retryableFunc := circuitBreaker.WrapRetryableFunc(targetFunc.target())
 				go func(retryableFunc func() error, index int) {
@@ -197,7 +197,7 @@ var _ = Describe("circuitbreaker.go", func() {
 			}
 			wg.Wait()
 			totalCalls := 0
-			for i := 0; i < numberOfThreads; i++ {
+			for i := range numberOfThreads {
 				totalCalls += targetFuncs[i].calls
 			}
 			Expect(totalCalls).To(BeNumerically(">=", 1))
@@ -207,7 +207,7 @@ var _ = Describe("circuitbreaker.go", func() {
 			var wg sync.WaitGroup
 			wg.Add(numberOfThreads)
 			var targetFuncs []*MockRetryableFunc
-			for i := 0; i < numberOfThreads; i++ {
+			for i := range numberOfThreads {
 				targetFunc := &MockRetryableFunc{errors: []error{nil}}
 				targetFuncs = append(targetFuncs, targetFunc)
 				go func(index int, targetFunc *MockRetryableFunc) {
@@ -217,7 +217,7 @@ var _ = Describe("circuitbreaker.go", func() {
 			}
 			wg.Wait()
 			totalCalls := 0
-			for i := 0; i < numberOfThreads; i++ {
+			for i := range numberOfThreads {
 				totalCalls += targetFuncs[i].calls
 			}
 			Expect(totalCalls).To(BeEquivalentTo(4))
@@ -251,7 +251,7 @@ var _ = Describe("circuitbreaker.go", func() {
 
 			// this should result in all functions being called
 			totalCalls := 0
-			for i := 0; i < numberOfThreads; i++ {
+			for i := range numberOfThreads {
 				totalCalls += targetFuncs[i].calls
 			}
 			Expect(totalCalls).To(BeEquivalentTo(4))

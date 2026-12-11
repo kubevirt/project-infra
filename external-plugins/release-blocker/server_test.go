@@ -225,20 +225,18 @@ func TestHandleIssueEvent(t *testing.T) {
 		}
 
 		issue := issueEvent{
-			IssueEvent: github.IssueEvent{
-				Action: tc.eventAction,
-				Repo: github.Repo{
-					Owner: github.User{
-						Login: org,
-					},
-					Name: org,
+			Action: tc.eventAction,
+			Repo: github.Repo{
+				Owner: github.User{
+					Login: org,
 				},
-				Issue: github.Issue{
-					Number: 1,
-				},
-				Label: github.Label{
-					Name: tc.eventLabel,
-				},
+				Name: org,
+			},
+			Issue: github.Issue{
+				Number: 1,
+			},
+			Label: github.Label{
+				Name: tc.eventLabel,
 			},
 			Sender: github.User{
 				Login: tc.user,

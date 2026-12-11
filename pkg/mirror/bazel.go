@@ -74,11 +74,8 @@ func (a *BazelArtifact) RemoveURLs(notFoundUrls []string) {
 	if urls == nil {
 		urlAttr := a.rule.AttrString("url")
 		if urlAttr != "" {
-			for _, notFoundUrl := range notFoundUrls {
-				if urlAttr == notFoundUrl {
-					a.rule.DelAttr("url")
-					break
-				}
+			if slices.Contains(notFoundUrls, urlAttr) {
+				a.rule.DelAttr("url")
 			}
 		}
 		return
