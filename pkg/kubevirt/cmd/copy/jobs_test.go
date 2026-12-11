@@ -298,7 +298,7 @@ func Test_copyPeriodicJobsForNewProvider(t *testing.T) {
 					{
 						JobBase: config.JobBase{
 							Annotations: map[string]string{},
-							Labels:      map[string]string{},
+							Labels:      prowjobconfigs.ApplySelectionLabels(map[string]string{}, prowjobconfigs.CreatePeriodicJobName(semver("1", "22", "0"), "sig-network")),
 							Name:        prowjobconfigs.CreatePeriodicJobName(semver("1", "22", "0"), "sig-network"),
 							Spec: &corev1.PodSpec{
 								Containers: []corev1.Container{
@@ -403,9 +403,9 @@ func Test_copyPeriodicJobsForNewProvider(t *testing.T) {
 							Annotations: map[string]string{
 								"your-annotation": "value-goes-here",
 							},
-							Labels: map[string]string{
+							Labels: prowjobconfigs.ApplySelectionLabels(map[string]string{
 								"your-label": "value-goes-here",
-							},
+							}, prowjobconfigs.CreatePeriodicJobName(semver("1", "22", "0"), "sig-network")),
 							Name: prowjobconfigs.CreatePeriodicJobName(semver("1", "22", "0"), "sig-network"),
 							Spec: &corev1.PodSpec{
 								Containers: []corev1.Container{
@@ -506,7 +506,7 @@ func Test_copyPeriodicJobsForNewProvider(t *testing.T) {
 					{
 						JobBase: config.JobBase{
 							Annotations: map[string]string{},
-							Labels:      map[string]string{},
+							Labels:      prowjobconfigs.ApplySelectionLabels(map[string]string{}, prowjobconfigs.CreatePeriodicJobName(semver("1", "22", "0"), "sig-network")),
 							Name:        prowjobconfigs.CreatePeriodicJobName(semver("1", "22", "0"), "sig-network"),
 							Spec: &corev1.PodSpec{
 								Containers: []corev1.Container{
@@ -712,7 +712,7 @@ func Test_copyPresubmitJobsForNewProvider(t *testing.T) {
 				PresubmitsStatic: map[string][]config.Presubmit{
 					prowjobconfigs.OrgAndRepoForJobConfig: {
 						createPresubmitJobForRelease(newMinorSemver("1", "37"), "sig-network", true, false, false, createJobBrancher([]string{"Release-\\d+\\.\\d+"}, nil)),
-						createPresubmitJobForRelease(newMinorSemver("1", "42"), "sig-network", false, true, false, createJobBrancher([]string{"Release-\\d+\\.\\d+"}, nil)),
+						withSelectionLabels(createPresubmitJobForRelease(newMinorSemver("1", "42"), "sig-network", false, true, false, createJobBrancher([]string{"Release-\\d+\\.\\d+"}, nil))),
 					},
 				},
 			},
@@ -735,7 +735,7 @@ func Test_copyPresubmitJobsForNewProvider(t *testing.T) {
 				PresubmitsStatic: map[string][]config.Presubmit{
 					prowjobconfigs.OrgAndRepoForJobConfig: {
 						createPresubmitJobForRelease(newMinorSemver("1", "37"), "sig-network", true, false, false, createJobBrancher(nil, []string{"Release-\\d+\\.\\d+"})),
-						createPresubmitJobForRelease(newMinorSemver("1", "42"), "sig-network", false, true, false, createJobBrancher(nil, []string{"Release-\\d+\\.\\d+"})),
+						withSelectionLabels(createPresubmitJobForRelease(newMinorSemver("1", "42"), "sig-network", false, true, false, createJobBrancher(nil, []string{"Release-\\d+\\.\\d+"}))),
 					},
 				},
 			},
@@ -784,6 +784,90 @@ func newMinorSemver(major, minor string) *querier.SemVer {
 		Minor: minor,
 		Patch: "0",
 	}
+}
+
+func TestCopiedJobsGetSelectionLabelsForNewK8sVersion(t *testing.T) {
+	sourceVersion := newMinorSemver("1", "37")
+	targetVersion := newMinorSemver("1", "42")
+
+	source := createPresubmitJobForRelease(sourceVersion, "sig-network", true, false, false, createJobBrancher(nil, nil))
+	source.Labels = prowjobconfigs.ApplySelectionLabels(source.Labels, source.Name)
+	presubmits := &config.JobConfig{
+		PresubmitsStatic: map[string][]config.Presubmit{
+			prowjobconfigs.OrgAndRepoForJobConfig: {source},
+		},
+	}
+	if !copyPresubmitJobsForNewProvider(presubmits, targetVersion, sourceVersion) {
+		t.Fatal("expected a presubmit to be copied")
+	}
+	targetPresubmit := prowjobconfigs.CreatePresubmitJobName(targetVersion, "sig-network")
+	assertSelectionLabels(t, targetPresubmit, findPresubmit(t, presubmits, targetPresubmit).Labels)
+	if got := source.Labels[prowjobconfigs.LabelK8sVersion]; got != "1.37" {
+		t.Fatalf("source presubmit k8s version label = %q, want 1.37", got)
+	}
+
+	sourcePeriodicName := prowjobconfigs.CreatePeriodicJobName(sourceVersion, "sig-compute")
+	periodics := &config.JobConfig{
+		Periodics: []config.Periodic{{
+			JobBase: config.JobBase{
+				Name: sourcePeriodicName,
+				Labels: prowjobconfigs.ApplySelectionLabels(map[string]string{
+					"preset-shared-images": "true",
+				}, sourcePeriodicName),
+				Spec: &corev1.PodSpec{
+					Containers: []corev1.Container{{
+						Env: []corev1.EnvVar{{Name: "TARGET", Value: "k8s-1.37-sig-compute"}},
+					}},
+				},
+			},
+			Cron: "0 1,7,13,19 * * *",
+		}},
+	}
+	if !copyPeriodicJobsForNewProvider(periodics, targetVersion, sourceVersion) {
+		t.Fatal("expected a periodic to be copied")
+	}
+	targetPeriodic := prowjobconfigs.CreatePeriodicJobName(targetVersion, "sig-compute")
+	assertSelectionLabels(t, targetPeriodic, findPeriodic(t, periodics, targetPeriodic).Labels)
+	if got := periodics.Periodics[0].Labels[prowjobconfigs.LabelK8sVersion]; got != "1.37" {
+		t.Fatalf("source periodic k8s version label = %q, want 1.37", got)
+	}
+}
+
+func assertSelectionLabels(t *testing.T, jobName string, labels map[string]string) {
+	t.Helper()
+	if errs := prowjobconfigs.SelectionLabelErrors(jobName, labels); len(errs) > 0 {
+		t.Fatalf("selection labels: %v", errs)
+	}
+	if labels["preset-docker-mirror-proxy"] != "true" && labels["preset-shared-images"] != "true" {
+		t.Fatalf("job %q lost its preset labels: %v", jobName, labels)
+	}
+}
+
+func findPresubmit(t *testing.T, jobConfig *config.JobConfig, name string) config.Presubmit {
+	t.Helper()
+	for _, job := range jobConfig.PresubmitsStatic[prowjobconfigs.OrgAndRepoForJobConfig] {
+		if job.Name == name {
+			return job
+		}
+	}
+	t.Fatalf("presubmit %q not found", name)
+	return config.Presubmit{}
+}
+
+func findPeriodic(t *testing.T, jobConfig *config.JobConfig, name string) config.Periodic {
+	t.Helper()
+	for _, job := range jobConfig.Periodics {
+		if job.Name == name {
+			return job
+		}
+	}
+	t.Fatalf("periodic %q not found", name)
+	return config.Periodic{}
+}
+
+func withSelectionLabels(job config.Presubmit) config.Presubmit {
+	job.Labels = prowjobconfigs.ApplySelectionLabels(job.Labels, job.Name)
+	return job
 }
 
 func createPresubmitJobForRelease(semver *querier.SemVer, sigName string, alwaysRun, optional, skipReport bool, brancher config.Brancher) config.Presubmit {
