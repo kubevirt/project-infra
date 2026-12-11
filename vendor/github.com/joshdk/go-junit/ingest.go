@@ -6,6 +6,7 @@ package junit
 
 import (
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -24,12 +25,16 @@ func findSuites(nodes []xmlNode, suites chan Suite) {
 
 func ingestSuite(root xmlNode) Suite {
 	suite := Suite{
-		Name:    root.Attr("name"),
-		Package: root.Attr("package"),
+		Name:       root.Attr("name"),
+		Package:    root.Attr("package"),
+		Properties: root.Attrs,
 	}
 
 	for _, node := range root.Nodes {
 		switch node.XMLName.Local {
+		case "testsuite":
+			testsuite := ingestSuite(node)
+			suite.Suites = append(suite.Suites, testsuite)
 		case "testcase":
 			testcase := ingestTestcase(node)
 			suite.Tests = append(suite.Tests, testcase)
@@ -51,8 +56,7 @@ func ingestProperties(root xmlNode) map[string]string {
 	props := make(map[string]string, len(root.Nodes))
 
 	for _, node := range root.Nodes {
-		switch node.XMLName.Local {
-		case "property":
+		if node.XMLName.Local == "property" {
 			name := node.Attr("name")
 			value := node.Attr("value")
 			props[name] = value
@@ -75,12 +79,19 @@ func ingestTestcase(root xmlNode) Test {
 		switch node.XMLName.Local {
 		case "skipped":
 			test.Status = StatusSkipped
+			test.Message = node.Attr("message")
 		case "failure":
-			test.Error = ingestError(node)
 			test.Status = StatusFailed
-		case "error":
+			test.Message = node.Attr("message")
 			test.Error = ingestError(node)
+		case "error":
 			test.Status = StatusError
+			test.Message = node.Attr("message")
+			test.Error = ingestError(node)
+		case "system-out":
+			test.SystemOut = string(node.Content)
+		case "system-err":
+			test.SystemErr = string(node.Content)
 		}
 	}
 
@@ -96,6 +107,9 @@ func ingestError(root xmlNode) Error {
 }
 
 func duration(t string) time.Duration {
+	// Remove commas for larger durations
+	t = strings.ReplaceAll(t, ",", "")
+
 	// Check if there was a valid decimal value
 	if s, err := strconv.ParseFloat(t, 64); err == nil {
 		return time.Duration(s*1000000) * time.Microsecond
