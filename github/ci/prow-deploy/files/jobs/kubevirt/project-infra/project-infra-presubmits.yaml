@@ -900,3 +900,74 @@ presubmits:
         resources:
           requests:
             memory: "100Mi"
+  - name: pull-project-infra-dra-gpu-resourceslice
+    # Exploration lane: on a node with a physical NVIDIA GPU, bring up a DRA
+    # enabled cluster with kubevirtci's `make cluster-up` (kind-1.36 provider),
+    # install nvidia-dra-driver-gpu and dump the ResourceSlices it publishes
+    # (see hack/dra-gpu-resourceslice.sh). Scheduled like the vGPU lanes: GPU
+    # nodes are shared, so never co-schedule with another GPU job. Trigger with:
+    #   /test pull-project-infra-dra-gpu-resourceslice
+    always_run: false
+    optional: true
+    cluster: prow-workloads
+    max_concurrency: 1
+    decoration_config:
+      timeout: 1h
+      grace_period: 10m
+    # Checked out next to project-infra (../kubevirtci), the script runs
+    # `make cluster-up` from there.
+    extra_refs:
+    - org: kubevirt
+      repo: kubevirtci
+      base_ref: main
+      clone_depth: 1
+    labels:
+      preset-docker-mirror-proxy: "true"
+      preset-podman-in-container-enabled: "true"
+      vgpu: "true"
+    spec:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchExpressions:
+              - key: vgpu
+                operator: In
+                values:
+                - "true"
+            topologyKey: kubernetes.io/hostname
+      nodeSelector:
+        hardwareSupport: gpu
+      priorityClassName: vgpu
+      containers:
+      - image: quay.io/kubevirtci/bootstrap:v20261127-b835ddf
+        command:
+        - /usr/local/bin/runner.sh
+        - /bin/bash
+        - -ce
+        - ./hack/dra-gpu-resourceslice.sh
+        env:
+        - name: LOCAL_CLUSTER
+          value: "true"
+        resources:
+          requests:
+            memory: 16Gi
+        securityContext:
+          privileged: true
+        volumeMounts:
+        - mountPath: /sys/fs/cgroup
+          name: cgroup
+        # Node root fs: provides the NVIDIA driver userspace libraries that are
+        # injected into the kind node by the NVIDIA container runtime.
+        - mountPath: /host
+          name: host-root
+          readOnly: true
+      volumes:
+      - hostPath:
+          path: /sys/fs/cgroup
+          type: Directory
+        name: cgroup
+      - hostPath:
+          path: /
+          type: Directory
+        name: host-root
