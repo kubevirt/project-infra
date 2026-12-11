@@ -299,76 +299,69 @@ func (h *GitHubEventsHandler) generateCoverageJob(
 	}
 
 	presubmit := config.Presubmit{
-		JobBase: config.JobBase{
-			Name:    "coverage-auto",
-			Agent:   string(prowapi.KubernetesAgent),
-			Cluster: cfg.Cluster,
-			Labels: map[string]string{
-				"coverage-plugin": "true",
-			},
-			Spec: &corev1.PodSpec{
-				Containers: []corev1.Container{
-					{
-						Image: cfg.Image,
-						Command: []string{
-							"/usr/local/bin/entrypoint.sh",
-							"/bin/sh",
-							"-ce",
-						},
-						Args: []string{
-							fmt.Sprintf("/usr/local/bin/coverage-report.sh %s", cfg.TestPackages),
-						},
-						Env: envVars,
-						VolumeMounts: []corev1.VolumeMount{
-							{
-								Name:      "github-token",
-								MountPath: "/etc/github-commenter",
-								ReadOnly:  true,
-							},
-						},
+		Name:    "coverage-auto",
+		Agent:   string(prowapi.KubernetesAgent),
+		Cluster: cfg.Cluster,
+		Labels: map[string]string{
+			"coverage-plugin": "true",
+		},
+		Spec: &corev1.PodSpec{
+			Containers: []corev1.Container{
+				{
+					Image: cfg.Image,
+					Command: []string{
+						"/usr/local/bin/entrypoint.sh",
+						"/bin/sh",
+						"-ce",
 					},
-				},
-				Volumes: []corev1.Volume{
-					{
-						Name: "github-token",
-						VolumeSource: corev1.VolumeSource{
-							Secret: &corev1.SecretVolumeSource{
-								SecretName: cfg.GitHubTokenSecret,
-							},
+					Args: []string{
+						fmt.Sprintf("/usr/local/bin/coverage-report.sh %s", cfg.TestPackages),
+					},
+					Env: envVars,
+					VolumeMounts: []corev1.VolumeMount{
+						{
+							Name:      "github-token",
+							MountPath: "/etc/github-commenter",
+							ReadOnly:  true,
 						},
 					},
 				},
 			},
-			Namespace: &cfg.Namespace,
-			UtilityConfig: config.UtilityConfig{
-				Decorate: &decorate,
-				DecorationConfig: &prowapi.DecorationConfig{
-					Timeout:     &prowapi.Duration{Duration: time.Duration(cfg.TimeoutMinutes) * time.Minute},
-					GracePeriod: &prowapi.Duration{Duration: time.Duration(cfg.GracePeriodSeconds) * time.Second},
-					UtilityImages: &prowapi.UtilityImages{
-						CloneRefs:  cfg.UtilityImages.CloneRefs,
-						InitUpload: cfg.UtilityImages.InitUpload,
-						Entrypoint: cfg.UtilityImages.Entrypoint,
-						Sidecar:    cfg.UtilityImages.Sidecar,
+			Volumes: []corev1.Volume{
+				{
+					Name: "github-token",
+					Secret: &corev1.SecretVolumeSource{
+						SecretName: cfg.GitHubTokenSecret,
 					},
-					GCSConfiguration: &prowapi.GCSConfiguration{
-						Bucket:       cfg.GCS.Bucket,
-						PathStrategy: pathStrategy,
-					},
-					GCSCredentialsSecret: pStr(cfg.GCS.CredentialsSecret),
 				},
 			},
 		},
-		Reporter: config.Reporter{
-			Context:    "coverage-auto",
-			SkipReport: true,
+		Namespace: &cfg.Namespace,
+		Decorate:  &decorate,
+		DecorationConfig: &prowapi.DecorationConfig{
+			Timeout:     &prowapi.Duration{Duration: time.Duration(cfg.TimeoutMinutes) * time.Minute},
+			GracePeriod: &prowapi.Duration{Duration: time.Duration(cfg.GracePeriodSeconds) * time.Second},
+			UtilityImages: &prowapi.UtilityImages{
+				CloneRefs:  cfg.UtilityImages.CloneRefs,
+				InitUpload: cfg.UtilityImages.InitUpload,
+				Entrypoint: cfg.UtilityImages.Entrypoint,
+				Sidecar:    cfg.UtilityImages.Sidecar,
+			},
+			GCSConfiguration: &prowapi.GCSConfiguration{
+				Bucket:       cfg.GCS.Bucket,
+				PathStrategy: pathStrategy,
+			},
+			GCSCredentialsSecret: new(cfg.GCS.CredentialsSecret),
 		},
+		Context:    "coverage-auto",
+		SkipReport: true,
 	}
 	return pjutil.NewPresubmit(*pr, pr.Base.SHA, presubmit, eventGUID, nil)
 }
 
+//go:fix inline
 func pStr(s string) *string {
-	return &s
+	return new(s)
 }
 
 // getPullRequestChanges returns the files changed in the given pull request.

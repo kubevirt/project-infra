@@ -47,10 +47,10 @@ func Test_CreateReportData(t *testing.T) {
 				},
 			},
 			want: NewData(
-				[]string{"testName"},                           // testNames
-				map[string]interface{}{},                       // filteredTestNames
-				map[string]interface{}{"testName": struct{}{}}, // skippedTests
-				[]string{"jobName"},                            // lookedAtJobs
+				[]string{"testName"},                   // testNames
+				map[string]any{},                       // filteredTestNames
+				map[string]any{"testName": struct{}{}}, // skippedTests
+				[]string{"jobName"},                    // lookedAtJobs
 				map[string]map[string]int{
 					"testName": {
 						"jobName": TestExecution_NoData,
@@ -69,10 +69,10 @@ func Test_CreateReportData(t *testing.T) {
 				},
 			},
 			want: NewData(
-				[]string{"testName"},     // testNames
-				map[string]interface{}{}, // filteredTestNames
-				map[string]interface{}{}, // skippedTests
-				[]string{"jobName"},      // lookedAtJobs
+				[]string{"testName"}, // testNames
+				map[string]any{},     // filteredTestNames
+				map[string]any{},     // skippedTests
+				[]string{"jobName"},  // lookedAtJobs
 				map[string]map[string]int{
 					"testName": {
 						"jobName": TestExecution_Run,
@@ -91,10 +91,10 @@ func Test_CreateReportData(t *testing.T) {
 				},
 			},
 			want: NewData(
-				[]string{"testName"},                           // testNames
-				map[string]interface{}{},                       // filteredTestNames
-				map[string]interface{}{"testName": struct{}{}}, // skippedTests
-				[]string{"jobName"},                            // lookedAtJobs
+				[]string{"testName"},                   // testNames
+				map[string]any{},                       // filteredTestNames
+				map[string]any{"testName": struct{}{}}, // skippedTests
+				[]string{"jobName"},                    // lookedAtJobs
 				map[string]map[string]int{
 					"testName": {
 						"jobName": TestExecution_Skipped,
@@ -126,8 +126,8 @@ func Test_CreateReportData(t *testing.T) {
 			*/
 			want: NewData(
 				[]string{"testName"},                                       // testNames
-				map[string]interface{}{},                                   // filteredTestNames
-				map[string]interface{}{"testName": struct{}{}},             // skippedTests
+				map[string]any{},                                           // filteredTestNames
+				map[string]any{"testName": struct{}{}},                     // skippedTests
 				[]string{"test-version-1.2-lane", "test-version-2.3-lane"}, // lookedAtJobs
 				map[string]map[string]int{
 					"testName": {
@@ -160,9 +160,9 @@ func Test_CreateReportData(t *testing.T) {
 				* rewrite of map to include the dont_run aka TestExecution_Unsupported
 			*/
 			want: NewData(
-				[]string{"testName"},     // testNames
-				map[string]interface{}{}, // filteredTestNames
-				map[string]interface{}{}, // skippedTests
+				[]string{"testName"}, // testNames
+				map[string]any{},     // filteredTestNames
+				map[string]any{},     // skippedTests
 				[]string{"test-version-1.2-lane", "test-version-2.3-lane"}, // lookedAtJobs
 				map[string]map[string]int{
 					"testName": {
@@ -196,8 +196,8 @@ func Test_CreateReportData(t *testing.T) {
 			*/
 			want: NewData(
 				[]string{"testName"},                                       // testNames
-				map[string]interface{}{"testName": struct{}{}},             // filteredTestNames
-				map[string]interface{}{"testName": struct{}{}},             // skippedTests
+				map[string]any{"testName": struct{}{}},                     // filteredTestNames
+				map[string]any{"testName": struct{}{}},                     // skippedTests
 				[]string{"test-version-1.2-lane", "test-version-2.3-lane"}, // lookedAtJobs
 				map[string]map[string]int{
 					"testName": {
@@ -232,9 +232,9 @@ func Test_CreateReportData(t *testing.T) {
 				* rewrite of map to include the dont_run aka TestExecution_Unsupported
 			*/
 			want: NewData(
-				[]string{"testName"},     // testNames
-				map[string]interface{}{}, // filteredTestNames
-				map[string]interface{}{}, // skippedTests
+				[]string{"testName"}, // testNames
+				map[string]any{},     // filteredTestNames
+				map[string]any{},     // skippedTests
 				[]string{"test-version-1.2-lane", "test-version-2.3-lane", "test-version-3.4-lane"}, // lookedAtJobs
 				map[string]map[string]int{
 					"testName": {

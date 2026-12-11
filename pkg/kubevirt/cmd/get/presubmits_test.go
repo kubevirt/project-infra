@@ -78,20 +78,20 @@ var _ = Describe("presubmits", func() {
 				true,
 			),
 			Entry("abc < bac",
-				config.Presubmit{JobBase: config.JobBase{Name: "abc"}},
-				config.Presubmit{JobBase: config.JobBase{Name: "bac"}},
+				config.Presubmit{Name: "abc"},
+				config.Presubmit{Name: "bac"},
 				true,
 			),
 			Entry("bac >= abc",
-				config.Presubmit{JobBase: config.JobBase{Name: "bac"}},
-				config.Presubmit{JobBase: config.JobBase{Name: "abc"}},
+				config.Presubmit{Name: "bac"},
+				config.Presubmit{Name: "abc"},
 				false,
 			),
 		)
 
 		DescribeTable("sorts entries as expected",
 			func(expected presubmits) {
-				for k := 0; k < 10; k++ {
+				for range 10 {
 					toSort := shuffle(expected)
 					sort.Sort(toSort)
 					actualNames := names(toSort)
@@ -208,7 +208,7 @@ func runIfChanged(regex string) presubmitConfig {
 }
 
 func newPresubmit(configs ...presubmitConfig) config.Presubmit {
-	result := &config.Presubmit{JobBase: config.JobBase{Name: ""}, AlwaysRun: false, RunBeforeMerge: false, RegexpChangeMatcher: config.RegexpChangeMatcher{RunIfChanged: "", SkipIfOnlyChanged: ""}, Optional: false}
+	result := &config.Presubmit{Name: "", AlwaysRun: false, RunBeforeMerge: false, RunIfChanged: "", SkipIfOnlyChanged: "", Optional: false}
 	for _, c := range configs {
 		c(result)
 	}

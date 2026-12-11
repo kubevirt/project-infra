@@ -73,7 +73,7 @@ func findTestFile(command *osexec.Cmd) (string, error) {
 		return "", fmt.Errorf("couldn't find test file with %v in directory %q: %v", command.String(), command.Dir, err)
 	}
 	fileNames := make(map[string]struct{})
-	for _, line := range strings.Split(string(output), "\n") {
+	for line := range strings.SplitSeq(string(output), "\n") {
 		if line == "" {
 			continue
 		}
