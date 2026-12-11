@@ -231,8 +231,8 @@ func (r *releaseData) generateReleaseNotes() error {
 
 	releaseNotes := []string{}
 
-	fullLogLines := strings.Split(fullLogStr, "\n")
-	for _, line := range fullLogLines {
+	fullLogLines := strings.SplitSeq(fullLogStr, "\n")
+	for line := range fullLogLines {
 		if strings.Contains(line, "Merge pull request #") {
 			pr := strings.Split(line, " ")
 
@@ -1264,16 +1264,12 @@ func (r *releaseData) getBlockers(branch string) (*blockerListCacheEntry, error)
 		// filtering by labels here gives inconsistent results
 		// with the github api, so we double check that the blocker
 		// label exists as well.
-		Labels: []string{blockerLabel},
-		ListOptions: github.ListOptions{
-			PerPage: 10000,
-		},
+		Labels:  []string{blockerLabel},
+		PerPage: 10000,
 	}
 	prListOptions := &github.PullRequestListOptions{
-		Base: branch,
-		ListOptions: github.ListOptions{
-			PerPage: 10000,
-		},
+		Base:    branch,
+		PerPage: 10000,
 	}
 
 	prListOptions.State = "all"
@@ -1341,9 +1337,7 @@ func (r *releaseData) getBranches() ([]*github.Branch, error) {
 	// a branch does not exist
 	var allBranches []*github.Branch
 	opt := &github.BranchListOptions{
-		ListOptions: github.ListOptions{
-			PerPage: 100,
-		},
+		PerPage: 100,
 	}
 	for {
 		branches, resp, err := r.githubClient.Repositories.ListBranches(context.Background(), r.org, r.repo, opt)

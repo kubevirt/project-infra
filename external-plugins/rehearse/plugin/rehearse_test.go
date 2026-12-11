@@ -53,36 +53,30 @@ var _ = Describe("Rehearse", func() {
 				var baseref string
 				By("Generating a base commit with a job", func() {
 					baseConfig, err := json.Marshal(&config.Config{
-						JobConfig: config.JobConfig{
-							PresubmitsStatic: map[string][]config.Presubmit{
-								"foo/bar": {
-									{
-										JobBase: config.JobBase{
-											Name: "modified-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "some-image",
-													},
-												},
+						PresubmitsStatic: map[string][]config.Presubmit{
+							"foo/bar": {
+								{
+									Name: "modified-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "some-image",
 											},
 										},
 									},
-									{
-										JobBase: config.JobBase{
-											Name: "existing-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "other-image",
-													},
-												},
+								},
+								{
+									Name: "existing-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "other-image",
 											},
 										},
 									},
@@ -102,36 +96,30 @@ var _ = Describe("Rehearse", func() {
 				var headref string
 				By("Generating a head commit with a modified job", func() {
 					headConfig, err := json.Marshal(&config.Config{
-						JobConfig: config.JobConfig{
-							PresubmitsStatic: map[string][]config.Presubmit{
-								"foo/bar": {
-									{
-										JobBase: config.JobBase{
-											Name: "modified-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "modified-image",
-													},
-												},
+						PresubmitsStatic: map[string][]config.Presubmit{
+							"foo/bar": {
+								{
+									Name: "modified-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "modified-image",
 											},
 										},
 									},
-									{
-										JobBase: config.JobBase{
-											Name: "existing-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "other-image",
-													},
-												},
+								},
+								{
+									Name: "existing-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "other-image",
 											},
 										},
 									},
@@ -236,36 +224,30 @@ var _ = Describe("Rehearse", func() {
 				var baseref string
 				By("Generating a base commit with a job", func() {
 					baseConfig, err := json.Marshal(&config.Config{
-						JobConfig: config.JobConfig{
-							PresubmitsStatic: map[string][]config.Presubmit{
-								"foo/bar": {
-									{
-										JobBase: config.JobBase{
-											Name: "modified-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "some-image",
-													},
-												},
+						PresubmitsStatic: map[string][]config.Presubmit{
+							"foo/bar": {
+								{
+									Name: "modified-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "some-image",
 											},
 										},
 									},
-									{
-										JobBase: config.JobBase{
-											Name: "existing-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "other-image",
-													},
-												},
+								},
+								{
+									Name: "existing-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "other-image",
 											},
 										},
 									},
@@ -373,36 +355,30 @@ var _ = Describe("Rehearse", func() {
 				var baseref string
 				By("Generating a base commit with a job", func() {
 					baseConfig, err := json.Marshal(&config.Config{
-						JobConfig: config.JobConfig{
-							PresubmitsStatic: map[string][]config.Presubmit{
-								"foo/bar": {
-									{
-										JobBase: config.JobBase{
-											Name: "modified-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "some-image",
-													},
-												},
+						PresubmitsStatic: map[string][]config.Presubmit{
+							"foo/bar": {
+								{
+									Name: "modified-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "some-image",
 											},
 										},
 									},
-									{
-										JobBase: config.JobBase{
-											Name: "existing-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "other-image",
-													},
-												},
+								},
+								{
+									Name: "existing-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "other-image",
 											},
 										},
 									},
@@ -422,21 +398,17 @@ var _ = Describe("Rehearse", func() {
 				var headref string
 				By("Generating a head commit that removes a job", func() {
 					headConfig, err := json.Marshal(&config.Config{
-						JobConfig: config.JobConfig{
-							PresubmitsStatic: map[string][]config.Presubmit{
-								"foo/bar": {
-									{
-										JobBase: config.JobBase{
-											Name: "existing-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "other-image",
-													},
-												},
+						PresubmitsStatic: map[string][]config.Presubmit{
+							"foo/bar": {
+								{
+									Name: "existing-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "other-image",
 											},
 										},
 									},
@@ -534,36 +506,30 @@ var _ = Describe("Rehearse", func() {
 				var baseref string
 				By("Generating a base commit with a job", func() {
 					baseConfig, err := json.Marshal(&config.Config{
-						JobConfig: config.JobConfig{
-							PresubmitsStatic: map[string][]config.Presubmit{
-								"foo/bar": {
-									{
-										JobBase: config.JobBase{
-											Name: "modified-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "some-image",
-													},
-												},
+						PresubmitsStatic: map[string][]config.Presubmit{
+							"foo/bar": {
+								{
+									Name: "modified-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "some-image",
 											},
 										},
 									},
-									{
-										JobBase: config.JobBase{
-											Name: "existing-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "other-image",
-													},
-												},
+								},
+								{
+									Name: "existing-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "other-image",
 											},
 										},
 									},
@@ -583,36 +549,30 @@ var _ = Describe("Rehearse", func() {
 				var headref string
 				By("Generating a head commit with a modified job", func() {
 					headConfig, err := json.Marshal(&config.Config{
-						JobConfig: config.JobConfig{
-							PresubmitsStatic: map[string][]config.Presubmit{
-								"foo/bar": {
-									{
-										JobBase: config.JobBase{
-											Name: "modified-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "modified-image",
-													},
-												},
+						PresubmitsStatic: map[string][]config.Presubmit{
+							"foo/bar": {
+								{
+									Name: "modified-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "modified-image",
 											},
 										},
 									},
-									{
-										JobBase: config.JobBase{
-											Name: "existing-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "other-image",
-													},
-												},
+								},
+								{
+									Name: "existing-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "other-image",
 											},
 										},
 									},
@@ -715,36 +675,30 @@ var _ = Describe("Rehearse", func() {
 				var baseref string
 				By("Generating a base commit with a job", func() {
 					baseConfig, err := json.Marshal(&config.Config{
-						JobConfig: config.JobConfig{
-							PresubmitsStatic: map[string][]config.Presubmit{
-								"foo/bar": {
-									{
-										JobBase: config.JobBase{
-											Name: "modified-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "some-image",
-													},
-												},
+						PresubmitsStatic: map[string][]config.Presubmit{
+							"foo/bar": {
+								{
+									Name: "modified-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "some-image",
 											},
 										},
 									},
-									{
-										JobBase: config.JobBase{
-											Name: "existing-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "other-image",
-													},
-												},
+								},
+								{
+									Name: "existing-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "other-image",
 											},
 										},
 									},
@@ -764,36 +718,30 @@ var _ = Describe("Rehearse", func() {
 				var headref string
 				By("Generating a head commit with a modified job", func() {
 					headConfig, err := json.Marshal(&config.Config{
-						JobConfig: config.JobConfig{
-							PresubmitsStatic: map[string][]config.Presubmit{
-								"foo/bar": {
-									{
-										JobBase: config.JobBase{
-											Name: "modified-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "modified-image",
-													},
-												},
+						PresubmitsStatic: map[string][]config.Presubmit{
+							"foo/bar": {
+								{
+									Name: "modified-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "modified-image",
 											},
 										},
 									},
-									{
-										JobBase: config.JobBase{
-											Name: "existing-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "other-image",
-													},
-												},
+								},
+								{
+									Name: "existing-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "other-image",
 											},
 										},
 									},
@@ -932,36 +880,30 @@ var _ = Describe("Rehearse", func() {
 				var baseref string
 				By("Generating a base commit with a job", func() {
 					baseConfig, err := json.Marshal(&config.Config{
-						JobConfig: config.JobConfig{
-							PresubmitsStatic: map[string][]config.Presubmit{
-								"foo/bar": {
-									{
-										JobBase: config.JobBase{
-											Name: "modified-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "some-image",
-													},
-												},
+						PresubmitsStatic: map[string][]config.Presubmit{
+							"foo/bar": {
+								{
+									Name: "modified-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "some-image",
 											},
 										},
 									},
-									{
-										JobBase: config.JobBase{
-											Name: "existing-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "other-image",
-													},
-												},
+								},
+								{
+									Name: "existing-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "other-image",
 											},
 										},
 									},
@@ -981,36 +923,30 @@ var _ = Describe("Rehearse", func() {
 				var headref string
 				By("Generating a head commit with a modified job", func() {
 					headConfig, err := json.Marshal(&config.Config{
-						JobConfig: config.JobConfig{
-							PresubmitsStatic: map[string][]config.Presubmit{
-								"foo/bar": {
-									{
-										JobBase: config.JobBase{
-											Name: "modified-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "modified-image",
-													},
-												},
+						PresubmitsStatic: map[string][]config.Presubmit{
+							"foo/bar": {
+								{
+									Name: "modified-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "modified-image",
 											},
 										},
 									},
-									{
-										JobBase: config.JobBase{
-											Name: "existing-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "other-image",
-													},
-												},
+								},
+								{
+									Name: "existing-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "other-image",
 											},
 										},
 									},
@@ -1114,36 +1050,30 @@ var _ = Describe("Rehearse", func() {
 				var baseref string
 				By("Generating a base commit with a job", func() {
 					baseConfig, err := json.Marshal(&config.Config{
-						JobConfig: config.JobConfig{
-							PresubmitsStatic: map[string][]config.Presubmit{
-								"foo/bar": {
-									{
-										JobBase: config.JobBase{
-											Name: "modified-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "some-image",
-													},
-												},
+						PresubmitsStatic: map[string][]config.Presubmit{
+							"foo/bar": {
+								{
+									Name: "modified-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "some-image",
 											},
 										},
 									},
-									{
-										JobBase: config.JobBase{
-											Name: "existing-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "other-image",
-													},
-												},
+								},
+								{
+									Name: "existing-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "other-image",
 											},
 										},
 									},
@@ -1245,36 +1175,30 @@ var _ = Describe("Rehearse", func() {
 				var baseref string
 				By("Generating a base commit with a job", func() {
 					baseConfig, err := json.Marshal(&config.Config{
-						JobConfig: config.JobConfig{
-							PresubmitsStatic: map[string][]config.Presubmit{
-								"foo/bar": {
-									{
-										JobBase: config.JobBase{
-											Name: "modified-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "some-image",
-													},
-												},
+						PresubmitsStatic: map[string][]config.Presubmit{
+							"foo/bar": {
+								{
+									Name: "modified-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "some-image",
 											},
 										},
 									},
-									{
-										JobBase: config.JobBase{
-											Name: "existing-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "other-image",
-													},
-												},
+								},
+								{
+									Name: "existing-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "other-image",
 											},
 										},
 									},
@@ -1294,21 +1218,17 @@ var _ = Describe("Rehearse", func() {
 				var headref string
 				By("Generating a head commit with a modified job", func() {
 					headConfig, err := json.Marshal(&config.Config{
-						JobConfig: config.JobConfig{
-							PresubmitsStatic: map[string][]config.Presubmit{
-								"foo/bar": {
-									{
-										JobBase: config.JobBase{
-											Name: "existing-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "other-image",
-													},
-												},
+						PresubmitsStatic: map[string][]config.Presubmit{
+							"foo/bar": {
+								{
+									Name: "existing-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "other-image",
 											},
 										},
 									},
@@ -1398,30 +1318,24 @@ var _ = Describe("Rehearse", func() {
 				var baseref string
 				By("Generating a base commit with a job", func() {
 					baseConfig, err := json.Marshal(&config.Config{
-						JobConfig: config.JobConfig{
-							PresubmitsStatic: map[string][]config.Presubmit{
-								"foo/bar": {
-									{
-										JobBase: config.JobBase{
-											Name: "modified-job",
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "some-image",
-													},
-												},
+						PresubmitsStatic: map[string][]config.Presubmit{
+							"foo/bar": {
+								{
+									Name: "modified-job",
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "some-image",
 											},
 										},
 									},
-									{
-										JobBase: config.JobBase{
-											Name: "existing-job",
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "other-image",
-													},
-												},
+								},
+								{
+									Name: "existing-job",
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "other-image",
 											},
 										},
 									},
@@ -1441,21 +1355,17 @@ var _ = Describe("Rehearse", func() {
 				var headref string
 				By("Generating a head commit with a modified job", func() {
 					headConfig, err := json.Marshal(&config.Config{
-						JobConfig: config.JobConfig{
-							PresubmitsStatic: map[string][]config.Presubmit{
-								"foo/bar": {
-									{
-										JobBase: config.JobBase{
-											Name: "existing-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "other-image",
-													},
-												},
+						PresubmitsStatic: map[string][]config.Presubmit{
+							"foo/bar": {
+								{
+									Name: "existing-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "other-image",
 											},
 										},
 									},
@@ -1549,36 +1459,30 @@ var _ = Describe("Rehearse", func() {
 				var baseref string
 				By("Generating a base commit with a job", func() {
 					baseConfig, err := json.Marshal(&config.Config{
-						JobConfig: config.JobConfig{
-							PresubmitsStatic: map[string][]config.Presubmit{
-								"foo/bar": {
-									{
-										JobBase: config.JobBase{
-											Name: "modified-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "some-image",
-													},
-												},
+						PresubmitsStatic: map[string][]config.Presubmit{
+							"foo/bar": {
+								{
+									Name: "modified-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "some-image",
 											},
 										},
 									},
-									{
-										JobBase: config.JobBase{
-											Name: "existing-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "other-image",
-													},
-												},
+								},
+								{
+									Name: "existing-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "other-image",
 											},
 										},
 									},
@@ -1598,36 +1502,30 @@ var _ = Describe("Rehearse", func() {
 				var headref string
 				By("Generating a head commit with a modified job", func() {
 					headConfig, err := json.Marshal(&config.Config{
-						JobConfig: config.JobConfig{
-							PresubmitsStatic: map[string][]config.Presubmit{
-								"foo/bar": {
-									{
-										JobBase: config.JobBase{
-											Name: "modified-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "modified-image",
-													},
-												},
+						PresubmitsStatic: map[string][]config.Presubmit{
+							"foo/bar": {
+								{
+									Name: "modified-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "modified-image",
 											},
 										},
 									},
-									{
-										JobBase: config.JobBase{
-											Name: "existing-job",
-											Annotations: map[string]string{
-												"rehearsal.allowed": "true",
-											},
-											Spec: &v1.PodSpec{
-												Containers: []v1.Container{
-													{
-														Image: "other-image",
-													},
-												},
+								},
+								{
+									Name: "existing-job",
+									Annotations: map[string]string{
+										"rehearsal.allowed": "true",
+									},
+									Spec: &v1.PodSpec{
+										Containers: []v1.Container{
+											{
+												Image: "other-image",
 											},
 										},
 									},

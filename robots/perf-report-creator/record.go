@@ -55,7 +55,6 @@ func calculateAVGAndWriteOutput(results map[YearWeek][]ResultWithDate, objType s
 			fmt.Println("writing output to", outputPath)
 			rdp := []RecordDataPoint{}
 			for _, result := range results[yw] {
-				result := result
 				rdp = append(rdp, RecordDataPoint{
 					Value: result.Values[ResultType(metric)].Value,
 					Date:  result.Date,

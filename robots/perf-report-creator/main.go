@@ -318,7 +318,6 @@ func getWeeklyVMIResults(results *Collection) (map[YearWeek][]ResultWithDate, er
 	weeklyData := map[YearWeek][]ResultWithDate{}
 	// loop over the original map and aggregate the values for each Week
 	for _, value := range *results {
-		value := value
 		year, week := value.JobDirCreationTime.ISOWeek() // get the Year and Week number of the date
 		yw := YearWeek{Year: year, Week: week}
 		_, ok := weeklyData[yw]
@@ -396,7 +395,6 @@ func getWeeklyVMResults(results *Collection) (map[YearWeek][]ResultWithDate, err
 	weeklyData := map[YearWeek][]ResultWithDate{}
 	// loop over the original map and aggregate the values for each Week
 	for _, value := range *results {
-		value := value
 		year, week := value.JobDirCreationTime.ISOWeek() // get the Year and Week number of the date
 		yw := YearWeek{Year: year, Week: week}
 		_, ok := weeklyData[yw]

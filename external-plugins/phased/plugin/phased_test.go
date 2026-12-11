@@ -65,31 +65,25 @@ var _ = Describe("Phased", func() {
 
 		BeforeEach(func() {
 			baseConfig, err := json.Marshal(&config.Config{
-				JobConfig: config.JobConfig{
-					PresubmitsStatic: map[string][]config.Presubmit{
-						orgRepo: {
-							{
-								AlwaysRun: true,
-								JobBase: config.JobBase{
-									Name: "job_always_run",
-									Spec: &v1.PodSpec{
-										Containers: []v1.Container{
-											{
-												Image: "image1",
-											},
-										},
+				PresubmitsStatic: map[string][]config.Presubmit{
+					orgRepo: {
+						{
+							AlwaysRun: true,
+							Name:      "job_always_run",
+							Spec: &v1.PodSpec{
+								Containers: []v1.Container{
+									{
+										Image: "image1",
 									},
 								},
 							},
-							{
-								JobBase: config.JobBase{
-									Name: "job_always_run_false",
-									Spec: &v1.PodSpec{
-										Containers: []v1.Container{
-											{
-												Image: "image2",
-											},
-										},
+						},
+						{
+							Name: "job_always_run_false",
+							Spec: &v1.PodSpec{
+								Containers: []v1.Container{
+									{
+										Image: "image2",
 									},
 								},
 							},
@@ -256,38 +250,28 @@ var _ = Describe("Phased", func() {
 
 		BeforeEach(func() {
 			baseConfig, err := json.Marshal(&config.Config{
-				JobConfig: config.JobConfig{
-					PresubmitsStatic: map[string][]config.Presubmit{
-						orgRepo: {
-							{
-								AlwaysRun: true,
-								JobBase: config.JobBase{
-									Name:        "pull-kubevirt-build",
-									Annotations: map[string]string{handler.PhaseAnnotationKey: "0"},
-									Spec:        &v1.PodSpec{Containers: []v1.Container{{Image: "img"}}},
-								},
-							},
-							{
-								AlwaysRun: true,
-								JobBase: config.JobBase{
-									Name:        "pull-kubevirt-generate",
-									Annotations: map[string]string{handler.PhaseAnnotationKey: "0"},
-									Spec:        &v1.PodSpec{Containers: []v1.Container{{Image: "img"}}},
-								},
-							},
-							{
-								JobBase: config.JobBase{
-									Name:        "pull-kubevirt-e2e-test",
-									Annotations: map[string]string{handler.PhaseAnnotationKey: "1"},
-									Spec:        &v1.PodSpec{Containers: []v1.Container{{Image: "img"}}},
-								},
-							},
-							{
-								JobBase: config.JobBase{
-									Name: "job_merge_phase",
-									Spec: &v1.PodSpec{Containers: []v1.Container{{Image: "img"}}},
-								},
-							},
+				PresubmitsStatic: map[string][]config.Presubmit{
+					orgRepo: {
+						{
+							AlwaysRun:   true,
+							Name:        "pull-kubevirt-build",
+							Annotations: map[string]string{handler.PhaseAnnotationKey: "0"},
+							Spec:        &v1.PodSpec{Containers: []v1.Container{{Image: "img"}}},
+						},
+						{
+							AlwaysRun:   true,
+							Name:        "pull-kubevirt-generate",
+							Annotations: map[string]string{handler.PhaseAnnotationKey: "0"},
+							Spec:        &v1.PodSpec{Containers: []v1.Container{{Image: "img"}}},
+						},
+						{
+							Name:        "pull-kubevirt-e2e-test",
+							Annotations: map[string]string{handler.PhaseAnnotationKey: "1"},
+							Spec:        &v1.PodSpec{Containers: []v1.Container{{Image: "img"}}},
+						},
+						{
+							Name: "job_merge_phase",
+							Spec: &v1.PodSpec{Containers: []v1.Container{{Image: "img"}}},
 						},
 					},
 				},
@@ -724,31 +708,23 @@ var _ = Describe("Phased", func() {
 
 		BeforeEach(func() {
 			baseConfig, err := json.Marshal(&config.Config{
-				JobConfig: config.JobConfig{
-					PresubmitsStatic: map[string][]config.Presubmit{
-						orgRepo: {
-							{
-								AlwaysRun: true,
-								JobBase: config.JobBase{
-									Name:        "pull-kubevirt-build",
-									Annotations: map[string]string{handler.PhaseAnnotationKey: "0"},
-									Spec:        &v1.PodSpec{Containers: []v1.Container{{Image: "img"}}},
-								},
-							},
-							{
-								JobBase: config.JobBase{
-									Name:        "pull-kubevirt-unit-test",
-									Annotations: map[string]string{handler.PhaseAnnotationKey: "1"},
-									Spec:        &v1.PodSpec{Containers: []v1.Container{{Image: "img"}}},
-								},
-							},
-							{
-								JobBase: config.JobBase{
-									Name:        "pull-kubevirt-e2e",
-									Annotations: map[string]string{handler.PhaseAnnotationKey: "2"},
-									Spec:        &v1.PodSpec{Containers: []v1.Container{{Image: "img"}}},
-								},
-							},
+				PresubmitsStatic: map[string][]config.Presubmit{
+					orgRepo: {
+						{
+							AlwaysRun:   true,
+							Name:        "pull-kubevirt-build",
+							Annotations: map[string]string{handler.PhaseAnnotationKey: "0"},
+							Spec:        &v1.PodSpec{Containers: []v1.Container{{Image: "img"}}},
+						},
+						{
+							Name:        "pull-kubevirt-unit-test",
+							Annotations: map[string]string{handler.PhaseAnnotationKey: "1"},
+							Spec:        &v1.PodSpec{Containers: []v1.Container{{Image: "img"}}},
+						},
+						{
+							Name:        "pull-kubevirt-e2e",
+							Annotations: map[string]string{handler.PhaseAnnotationKey: "2"},
+							Spec:        &v1.PodSpec{Containers: []v1.Container{{Image: "img"}}},
 						},
 					},
 				},

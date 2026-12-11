@@ -132,7 +132,7 @@ func getBuildsPaged(startOfReport time.Time, paginationSize int, buildStopChan c
 	wg.Add(paginationSize)
 
 	defer close(buildStopChan)
-	for i := 0; i < paginationSize; i++ {
+	for i := range paginationSize {
 		pageBuildNumber := buildNumber - int64(i)
 		go getFilteredBuildOrStop(buildStopChan, startOfReport, pageBuildNumber, job, ctx, fLog.WithField("build", pageBuildNumber), &wg)
 	}

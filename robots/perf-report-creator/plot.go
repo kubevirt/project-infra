@@ -61,7 +61,7 @@ type ReleaseConfig struct {
 func gatherPlotData(basePath string, resource string, metric ResultType, since *time.Time) ([]Curve, error) {
 	totalCurves := 2
 	curves := make([]Curve, totalCurves)
-	for i := 0; i < totalCurves; i++ {
+	for i := range totalCurves {
 		curves[i].X = []string{}
 		curves[i].Y = []float64{}
 		if i == 0 {
@@ -143,7 +143,6 @@ func getDateFromEntryPath(entryPath string) (*time.Time, error) {
 
 func addMetricRangeResults(record Record, curves []Curve) {
 	for _, dataPoint := range record.Data.DataPoints {
-		dataPoint := dataPoint
 		if dataPoint.Date != nil {
 			curves[0].X = append(curves[0].X, dataPoint.Date.Format(DateFormat))
 			curves[0].Y = append(curves[0].Y, dataPoint.Value)
@@ -229,9 +228,9 @@ func figFromData(data PlotData, isDuringRelease bool, lineShapes []*LineShape) *
 	}
 
 	if isDuringRelease && len(lineShapes) > 0 {
-		shapes := make([]interface{}, 0, len(lineShapes))
+		shapes := make([]any, 0, len(lineShapes))
 		for _, shape := range lineShapes {
-			shapes = append(shapes, map[string]interface{}{
+			shapes = append(shapes, map[string]any{
 				"type":     shape.Type,
 				"x0":       shape.X0,
 				"x1":       shape.X1,
@@ -239,7 +238,7 @@ func figFromData(data PlotData, isDuringRelease bool, lineShapes []*LineShape) *
 				"y1":       shape.Y1,
 				"yref":     shape.Yref,
 				"editable": shape.Editable,
-				"line": map[string]interface{}{
+				"line": map[string]any{
 					"color": shape.Line.Color,
 					"width": shape.Line.Width,
 					"dash":  shape.Line.Dash,
@@ -257,7 +256,7 @@ func figFromData(data PlotData, isDuringRelease bool, lineShapes []*LineShape) *
 func transformForStaticGraph(x []string, y []float64) (plotter.XYs, error) {
 	pts := make(plotter.XYs, len(x))
 
-	for cont := 0; cont < len(x); cont++ {
+	for cont := range x {
 		parsed, err := time.Parse(DateFormat, x[cont])
 		if err != nil {
 			return nil, err

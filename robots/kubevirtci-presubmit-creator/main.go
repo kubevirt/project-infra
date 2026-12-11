@@ -180,52 +180,48 @@ func CreatePresubmitJobForRelease(semver *querier.SemVer) config.Presubmit {
 	res := config.Presubmit{
 		AlwaysRun: false,
 		Optional:  true,
-		JobBase: config.JobBase{
-			UtilityConfig: config.UtilityConfig{
-				DecorationConfig: &prowjobs.DecorationConfig{
-					Timeout: &prowjobs.Duration{Duration: 3*time.Hour + 30*time.Minute},
-				},
+		DecorationConfig: &prowjobs.DecorationConfig{
+			Timeout: &prowjobs.Duration{Duration: 3*time.Hour + 30*time.Minute},
+		},
+		Name:           fmt.Sprintf("check-provision-k8s-%s.%s", semver.Major, semver.Minor),
+		MaxConcurrency: 3,
+		Labels: map[string]string{
+			"preset-docker-mirror-proxy":            "true",
+			"preset-kubevirtci-check-provision-env": "true",
+			"preset-podman-in-container-enabled":    "true",
+		},
+		Cluster: cluster,
+		Spec: &v1.PodSpec{
+			NodeSelector: map[string]string{
+				"type": "bare-metal-external",
 			},
-			Name:           fmt.Sprintf("check-provision-k8s-%s.%s", semver.Major, semver.Minor),
-			MaxConcurrency: 3,
-			Labels: map[string]string{
-				"preset-docker-mirror-proxy":            "true",
-				"preset-kubevirtci-check-provision-env": "true",
-				"preset-podman-in-container-enabled":    "true",
-			},
-			Cluster: cluster,
-			Spec: &v1.PodSpec{
-				NodeSelector: map[string]string{
-					"type": "bare-metal-external",
-				},
-				Containers: []v1.Container{
-					{
-						Image: golangImage,
-						Command: []string{
-							"/usr/local/bin/entrypoint.sh",
+			Containers: []v1.Container{
+				{
+					Image: golangImage,
+					Command: []string{
+						"/usr/local/bin/entrypoint.sh",
+					},
+					Args: []string{
+						"/bin/sh",
+						"-c",
+						fmt.Sprintf("cd cluster-provision/k8s/%s.%s && ../provision.sh", semver.Major, semver.Minor),
+					},
+					Env: []v1.EnvVar{
+						{
+							Name:  "GO_MOD_PATH",
+							Value: "cluster-provision/gocli/go.mod",
 						},
-						Args: []string{
-							"/bin/sh",
-							"-c",
-							fmt.Sprintf("cd cluster-provision/k8s/%s.%s && ../provision.sh", semver.Major, semver.Minor),
+						{
+							Name:  "PROVISION_CENTOS_VERSION",
+							Value: "10",
 						},
-						Env: []v1.EnvVar{
-							{
-								Name:  "GO_MOD_PATH",
-								Value: "cluster-provision/gocli/go.mod",
-							},
-							{
-								Name:  "PROVISION_CENTOS_VERSION",
-								Value: "10",
-							},
-						},
-						SecurityContext: &v1.SecurityContext{
-							Privileged: &yes,
-						},
-						Resources: v1.ResourceRequirements{
-							Requests: v1.ResourceList{
-								v1.ResourceMemory: *resource.NewQuantity(16*1024*1024*1024, resource.BinarySI),
-							},
+					},
+					SecurityContext: &v1.SecurityContext{
+						Privileged: &yes,
+					},
+					Resources: v1.ResourceRequirements{
+						Requests: v1.ResourceList{
+							v1.ResourceMemory: *resource.NewQuantity(16*1024*1024*1024, resource.BinarySI),
 						},
 					},
 				},
