@@ -29,7 +29,6 @@ import (
 
 	"github.com/spf13/cobra"
 	"sigs.k8s.io/prow/pkg/config"
-	"sigs.k8s.io/yaml"
 )
 
 type removeAlwaysRunOptions struct {
@@ -45,7 +44,7 @@ func (o removeAlwaysRunOptions) Validate() error {
 }
 
 const (
-	shortAlwaysRunUsage = "kubevirt remove always_run sets always_run to false on presubmit job definitions for kubevirt for unsupported kubevirtci providers"
+	shortAlwaysRunUsage = "kubevirt remove always_run deactivates presubmits for unsupported kubevirtci providers"
 )
 
 var removeAlwaysRunCommand = &cobra.Command{
@@ -53,8 +52,8 @@ var removeAlwaysRunCommand = &cobra.Command{
 	Short: shortAlwaysRunUsage,
 	Long: fmt.Sprintf(`%s
 
-For each of the sigs (%s)
-it sets always_run to false on presubmit job definitions that contain
+For each of the presubmit lanes (%s)
+it disables automatic execution and merge requirements on jobs that contain
 "old" k8s versions. From kubevirt standpoint an old k8s version is one
 that is older than one of the three minor versions including the
 currently released k8s version at the time of the check.
@@ -63,13 +62,14 @@ Example:
 
 * k8s 1.22 is the current stable version
 * job definitions exist for k8s 1.22, 1.21, 1.20
-* presubmits for 1.22 are to run always and are required (aka optional: false)
+* presubmits for 1.22 have required, reporting replacement coverage
 * job definitions exist for 1.19 k8s version 
 
-This will lead to always_run being set to false for each of the sigs presubmit jobs for 1.19
+The 1.19 presubmits become optional, stop running before merge, and lose phase
+membership. They remain available for manual testing until removed.
 
 See kubevirt k8s version compatibility: https://github.com/kubevirt/kubevirt/blob/main/docs/kubernetes-compatibility.md#kubernetes-version-compatibility 
-`, shortAlwaysRunUsage, strings.Join(prowjobconfigs.SigNames, ", ")),
+`, shortAlwaysRunUsage, strings.Join(prowjobconfigs.PresubmitSigNames, ", ")),
 	RunE: runAlwaysRunCommand,
 }
 
@@ -81,7 +81,7 @@ func RemoveAlwaysRunCommand() *cobra.Command {
 
 func init() {
 	removeAlwaysRunCommand.PersistentFlags().StringVar(&removeAlwaysRunOpts.jobConfigPathKubevirtPresubmits, "job-config-path-kubevirt-presubmits", "", "The directory of the kubevirt presubmit job definitions")
-	removeAlwaysRunCommand.PersistentFlags().BoolVar(&removeAlwaysRunOpts.force, "force", false, "skip check of always_run, disable right away")
+	removeAlwaysRunCommand.PersistentFlags().BoolVar(&removeAlwaysRunOpts.force, "force", false, "skip replacement coverage validation and deactivate immediately")
 }
 
 func runAlwaysRunCommand(cmd *cobra.Command, args []string) error {
@@ -116,7 +116,7 @@ func runAlwaysRunCommand(cmd *cobra.Command, args []string) error {
 	if !removeAlwaysRunOpts.force {
 		result, message := ensureSigJobsDoAlwaysRun(jobConfig, latestMinorReleases[0])
 		if result != ALL_JOBS_DO_ALWAYS_RUN {
-			log.Log().Infof("Not all presubmits for k8s %s do run always, nothing to do.\n%s", latestMinorReleases[0], message)
+			log.Log().Infof("Replacement presubmits for k8s %s are not ready, nothing to do.\n%s", latestMinorReleases[0], message)
 			return nil
 		}
 	}
@@ -130,7 +130,14 @@ func runAlwaysRunCommand(cmd *cobra.Command, args []string) error {
 		return nil
 	}
 
-	marshalledConfig, err := yaml.Marshal(&jobConfig)
+	source, err := os.ReadFile(removeAlwaysRunOpts.jobConfigPathKubevirtPresubmits)
+	if err != nil {
+		return err
+	}
+	marshalledConfig, err := prowjobconfigs.EditJobConfig(source, func(current *config.JobConfig) error {
+		*current = jobConfig
+		return nil
+	})
 	if err != nil {
 		return fmt.Errorf("failed to marshall jobconfig %s: %v", removeAlwaysRunOpts.jobConfigPathKubevirtPresubmits, err)
 	}
@@ -152,7 +159,7 @@ func runAlwaysRunCommand(cmd *cobra.Command, args []string) error {
 
 func updatePresubmitsAlwaysRunField(jobConfig *config.JobConfig, latestReleaseSemver *querier.SemVer) (updated bool) {
 	jobsToCheck := map[string]string{}
-	for _, sigName := range prowjobconfigs.SigNames {
+	for _, sigName := range prowjobconfigs.PresubmitSigNames {
 		jobsToCheck[prowjobconfigs.CreatePresubmitJobName(latestReleaseSemver, sigName)] = ""
 	}
 
@@ -163,8 +170,12 @@ func updatePresubmitsAlwaysRunField(jobConfig *config.JobConfig, latestReleaseSe
 			continue
 		}
 
-		if job.AlwaysRun {
+		_, phased := job.Annotations["phased.kubevirt.io/phase"]
+		if job.AlwaysRun || phased || !job.Optional || job.RunBeforeMerge {
 			job.AlwaysRun = false
+			job.Optional = true
+			job.RunBeforeMerge = false
+			delete(job.Annotations, "phased.kubevirt.io/phase")
 			updated = true
 		}
 	}
@@ -181,26 +192,13 @@ const (
 )
 
 func ensureSigJobsDoAlwaysRun(jobConfigKubevirtPresubmits config.JobConfig, release *querier.SemVer) (result latestJobsAlwaysRunCheckResult, message string) {
-	result = ALL_JOBS_DO_ALWAYS_RUN
-	messages := []string{}
-	requiredJobNames := map[string]struct{}{}
-	for _, sigName := range prowjobconfigs.SigNames {
-		requiredJobNames[prowjobconfigs.CreatePresubmitJobName(release, sigName)] = struct{}{}
+	coverage, message := ensureSigJobsAreRequired(jobConfigKubevirtPresubmits, release)
+	switch coverage {
+	case NOT_ALL_JOBS_EXIST:
+		return NOT_ALL_ALWAYS_RUN_JOBS_EXIST, message
+	case NOT_ALL_JOBS_ARE_REQUIRED:
+		return NOT_ALL_JOBS_DO_ALWAYS_RUN, message
+	default:
+		return ALL_JOBS_DO_ALWAYS_RUN, message
 	}
-	for _, presubmit := range jobConfigKubevirtPresubmits.PresubmitsStatic[prowjobconfigs.OrgAndRepoForJobConfig] {
-		if _, exists := requiredJobNames[presubmit.Name]; !exists {
-			continue
-		}
-		delete(requiredJobNames, presubmit.Name)
-		if !presubmit.AlwaysRun {
-			messages = append(messages, fmt.Sprintf("job %s is not running always", presubmit.Name))
-			result = NOT_ALL_JOBS_DO_ALWAYS_RUN
-		}
-	}
-	if len(requiredJobNames) > 0 {
-		messages = append(messages, fmt.Sprintf("jobs missing: %v", requiredJobNames))
-		result = NOT_ALL_ALWAYS_RUN_JOBS_EXIST
-	}
-	message = strings.Join(messages, ", ")
-	return
 }

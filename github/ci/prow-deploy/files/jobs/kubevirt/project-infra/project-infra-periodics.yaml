@@ -921,12 +921,13 @@ periodics:
         args:
           - |
             git-pr.sh \
-              --command "go run ./robots/kubevirt require presubmits --job-config-path-kubevirt-presubmits=$(pwd)/github/ci/prow-deploy/files/jobs/kubevirt/kubevirt/kubevirt-presubmits.yaml --github-token-path= --dry-run=false && go run ./robots/kubevirt remove always_run --job-config-path-kubevirt-presubmits=$(pwd)/github/ci/prow-deploy/files/jobs/kubevirt/kubevirt/kubevirt-presubmits.yaml --github-token-path= --dry-run=false" \
+              --command "go run ./robots/kubevirt require presubmits --stage=required --job-config-path-kubevirt-presubmits=$(pwd)/github/ci/prow-deploy/files/jobs/kubevirt/kubevirt/kubevirt-presubmits.yaml --github-token-path= --dry-run=false && go run ./robots/kubevirt remove always_run --job-config-path-kubevirt-presubmits=$(pwd)/github/ci/prow-deploy/files/jobs/kubevirt/kubevirt/kubevirt-presubmits.yaml --github-token-path= --dry-run=false" \
               --repo project-infra \
               --branch require-kubevirt-presubmits \
+              --missing-labels do-not-merge/hold \
               --target main \
-              --summary 'Enable e2e lanes for latest kubernetes version' \
-              --body $'Enable lanes for latest kubernetes version and disable lanes with unsupported version\n\n/cc @kubevirt/prow-job-taskforce'
+              --summary 'chore(kubevirt): reconcile presubmit lanes' \
+              --body $'Promote activated Kubernetes provider trials to required coverage while preserving phased and review-gated execution. Deactivate unsupported versions only after complete required replacement coverage exists.\n\n/cc @kubevirt/prow-job-taskforce'
         resources:
           requests:
             memory: "200Mi"
