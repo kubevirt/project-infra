@@ -1048,6 +1048,9 @@ periodics:
     repo: project-infra
     base_ref: main
     workdir: true
+  - org: kubevirt
+    repo: kubevirt
+    base_ref: main
   cluster: kubevirt-prow-control-plane
   spec:
     securityContext:
@@ -1060,12 +1063,23 @@ periodics:
       - -c
       args:
       - |
+        set -e
         hack/git-pr.sh \
           --command "go run ./robots/image-bumper all --repo-root=$(pwd)" \
           --branch project-infra-image-bump \
           --repo project-infra \
           --target main \
           --description-command "hack/describe-pr-from-updated-images-in-diff.sh 'Bump prow and container images'" \
+          --labels 'skip-review' \
+          --missing-labels 'lgtm,approved,do-not-merge/hold,skip-review'
+        hack/git-pr.sh \
+          --command "go run ./robots/image-bumper bump-file ../kubevirt/automation/repeated_test.sh" \
+          --repo-path ../kubevirt \
+          --branch bump-repeated-test-image \
+          --repo kubevirt \
+          --target main \
+          --summary "automation: bump ginkgo-tests image in repeated_test.sh" \
+          --release-note-none \
           --labels 'skip-review' \
           --missing-labels 'lgtm,approved,do-not-merge/hold,skip-review'
       resources:
