@@ -1031,8 +1031,11 @@ orgs:
           Working group which takes care of all things related to supporting
           ppc64le architecture on KubeVirt.
           Ref: https://github.com/kubevirt/community/blob/main/wg-arch-ppc64le/charter.md
-        members:
+        maintainers:
           - pkenchap
+        members:
+          - jcho02
+          - Sachin-Itagi
         privacy: closed
       wg-arch-s390x:
         description: >-
