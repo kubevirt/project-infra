@@ -109,7 +109,7 @@ presubmits:
         - image: quay.io/kubevirtci/bootstrap:v20261116-94a0485
           env:
             - name: TARGET
-              value: "k8s-1.36"
+              value: "k8s-1.37"
             - name: BUILD_ARCHES
               value: "s390x"
           command:
