@@ -316,7 +316,7 @@ postsubmits:
         - /usr/local/bin/runner.sh
         - /bin/bash
         - -ce
-        image: quay.io/kubevirtci/pr-creator:v20261128-b80cedc
+        image: quay.io/kubevirtci/pr-creator:v20261213-d39c501
         resources:
           requests:
             memory: "200Mi"

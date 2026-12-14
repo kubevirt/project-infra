@@ -21,7 +21,7 @@ spec:
       terminationGracePeriodSeconds: 1
       containers:
       - name: shared-images-controller
-        image: quay.io/kubevirtci/shared-images-controller:v202611280053-b80cedc
+        image: quay.io/kubevirtci/shared-images-controller:v202612130402-d39c501
         command: [ "/usr/local/bin/runner.sh", "/shared-images-controller"]
         resources:
           requests:

@@ -137,7 +137,7 @@ postsubmits:
     cluster: kubevirt-prow-control-plane
     spec:
       containers:
-      - image: quay.io/kubevirtci/pr-creator:v20261128-b80cedc
+      - image: quay.io/kubevirtci/pr-creator:v20261213-d39c501
         command: ["/bin/sh", "-ce"]
         args:
         - |

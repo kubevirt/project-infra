@@ -18,7 +18,7 @@ spec:
       terminationGracePeriodSeconds: 180
       containers:
         - name: coverage
-          image: quay.io/kubevirtci/coverage:202611280053-b80cedc
+          image: quay.io/kubevirtci/coverage:202612130403-d39c501
           imagePullPolicy: IfNotPresent
           args:
             - --dry-run=false
