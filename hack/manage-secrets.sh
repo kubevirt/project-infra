@@ -25,6 +25,7 @@ generate_consolidated_kubeconfig(){
     prow_build_clusters=(
         kubevirt-prow-control-plane
         amd-workloads
+        kubevirt-performance
         prow-arm64-workloads
         prow-hyperv-workloads
         prow-s390x-workloads
