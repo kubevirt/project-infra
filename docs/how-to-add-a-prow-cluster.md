@@ -183,12 +183,12 @@ Now we can create Prow job configurations that have the `cluster` field set to t
 First you need to import the public part of the key we use on our automation:
 
 ```bash
-gpg --recv-keys 99F7C0D2E1BB8025
+gpg --keyserver hkps://keyserver.ubuntu.com --recv-keys 22A3F85157631327
 ```
 Then, assuming you saved your kubeconfig in `/path/to/my-kubeconfig.yaml`, you can
 encrypt it for our automation key with:
 ```bash
-gpg --output my-kubeconfig.gpg --encrypt --recipient 99F7C0D2E1BB8025 /path/to/my-kubeconfig.yaml
+gpg --output my-kubeconfig.gpg --encrypt --recipient 22A3F85157631327 /path/to/my-kubeconfig.yaml
 ```
 The encrypted file will be available in `my-kubeconfig.gpg` in the current
 directory.
