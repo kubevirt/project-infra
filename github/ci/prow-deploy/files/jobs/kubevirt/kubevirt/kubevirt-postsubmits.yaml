@@ -37,7 +37,7 @@ postsubmits:
         - name: GIT_USER_NAME
           value: kubevirt-bot
         - name: GPG_USER_ID
-          value: "0x99F7C0D2E1BB8025"
+          value: "0x22A3F85157631327"
         command: [ "/usr/local/bin/runner.sh", "/bin/sh", "-c" ]
         args:
         - |
