@@ -828,6 +828,7 @@ presubmits:
         - --fix-teams=true
         - --fix-team-members=true
         - --fix-team-repos=true
+        - --fix-org-roles=true
         - --require-self=false
         - --confirm=false
         resources:
