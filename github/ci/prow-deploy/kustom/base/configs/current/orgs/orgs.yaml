@@ -944,6 +944,21 @@ orgs:
         maintainers:
           - fabiand
         privacy: closed
+      security-team:
+        description: "KubeVirt security response team (GitHub Security Manager role)"
+        maintainers:
+          - rmohr
+          - rthallisey
+          - stu-gott
+        members:
+          - aburdenthehand
+          - arnongilboa
+          - fabiand
+          - iholder101
+          - jean-edouard
+          - vladikr
+          - xpivarc
+        privacy: closed
       ssp-maintainers:
         description: ""
         maintainers:
@@ -1255,3 +1270,7 @@ orgs:
           virt-import: admin
           virt-import-api: admin
           virt-import-client-go: admin
+    roles:
+      security_manager:
+        teams:
+          - security-team
