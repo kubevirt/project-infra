@@ -22,7 +22,7 @@ presubmits:
       nodeSelector:
         type: bare-metal-external
       containers:
-        - image: quay.io/kubevirtci/golang:v20261127-b835ddf
+        - image: quay.io/kubevirtci/golang:v20261216-e71e158
           command:
             - "/usr/local/bin/entrypoint.sh"
             - "/bin/sh"
@@ -59,7 +59,7 @@ presubmits:
       nodeSelector:
         type: bare-metal-external
       containers:
-        - image: quay.io/kubevirtci/golang:v20261127-b835ddf
+        - image: quay.io/kubevirtci/golang:v20261216-e71e158
           command:
             - "/usr/local/bin/entrypoint.sh"
             - "/bin/sh"
@@ -94,7 +94,7 @@ presubmits:
         - /bin/sh
         - -c
         - make functest
-        image: quay.io/kubevirtci/golang:v20261127-b835ddf
+        image: quay.io/kubevirtci/golang:v20261216-e71e158
         resources:
           requests:
             memory: 16Gi

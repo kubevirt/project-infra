@@ -10,7 +10,7 @@ periodics:
     base_ref: main
   spec:
     containers:
-    - image: quay.io/kubevirtci/golang:v20261127-b835ddf
+    - image: quay.io/kubevirtci/golang:v20261216-e71e158
       command:
       - "/usr/local/bin/runner.sh"
       - "/bin/sh"
@@ -636,7 +636,7 @@ periodics:
     securityContext:
       runAsUser: 0
     containers:
-      - image: quay.io/kubevirtci/pr-creator:v20261128-b80cedc
+      - image: quay.io/kubevirtci/pr-creator:v20261213-d39c501
         command:
         - /usr/local/bin/runner.sh
         - /bin/bash
@@ -924,7 +924,7 @@ periodics:
   cluster: prow-workloads
   spec:
     containers:
-    - image: quay.io/kubevirtci/bootstrap:v20261127-b835ddf
+    - image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
       command: ["/bin/sh"]
       args:
       - "-ce"
@@ -1060,7 +1060,7 @@ periodics:
   cluster: kubevirt-prow-control-plane
   spec:
     containers:
-      - image: quay.io/kubevirtci/bootstrap:v20261127-b835ddf
+      - image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
         env:
           - name: BUCKET_DIR
             value: kubevirtci-istioctl-mirror
@@ -1174,7 +1174,7 @@ periodics:
   name: periodic-project-infra-check-prow-jobconfigs
   spec:
     containers:
-    - image: quay.io/kubevirtci/golang:v20261127-b835ddf
+    - image: quay.io/kubevirtci/golang:v20261216-e71e158
       command:
       - "/usr/local/bin/runner.sh"
       - "/bin/sh"
@@ -1211,7 +1211,7 @@ periodics:
   name: periodic-project-infra-perf-report-creator
   spec:
     containers:
-    - image: quay.io/kubevirtci/golang:v20261127-b835ddf
+    - image: quay.io/kubevirtci/golang:v20261216-e71e158
       env:
         - name: KUBEVIRT_PROVIDER
           value: k8s-1.37
@@ -1276,7 +1276,7 @@ periodics:
   spec:
     containers:
     - &cluster_livez_container
-      image: quay.io/kubevirtci/bootstrap:v20261127-b835ddf
+      image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
       command:
       - /usr/local/bin/runner.sh
       - /bin/bash

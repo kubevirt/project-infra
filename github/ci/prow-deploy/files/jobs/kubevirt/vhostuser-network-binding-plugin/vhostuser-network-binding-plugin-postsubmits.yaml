@@ -20,7 +20,7 @@ postsubmits:
         testgrid-create-test-group: "false"
       spec:
         containers:
-          - image: quay.io/kubevirtci/golang:v20261127-b835ddf
+          - image: quay.io/kubevirtci/golang:v20261216-e71e158
             env:
               - name: IMAGE_REGISTRY
                 value: quay.io/kubevirt

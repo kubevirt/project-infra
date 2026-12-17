@@ -20,7 +20,7 @@ presubmits:
       nodeSelector:
         type: bare-metal-external
       containers:
-        - image: quay.io/kubevirtci/golang:v20261127-b835ddf
+        - image: quay.io/kubevirtci/golang:v20261216-e71e158
           command:
             - "/usr/local/bin/runner.sh"
             - "/bin/sh"
@@ -52,7 +52,7 @@ presubmits:
       nodeSelector:
         type: bare-metal-external
       containers:
-        - image: quay.io/kubevirtci/golang:v20261127-b835ddf
+        - image: quay.io/kubevirtci/golang:v20261216-e71e158
           command:
             - "/usr/local/bin/runner.sh"
             - "/bin/sh"
@@ -84,7 +84,7 @@ presubmits:
       nodeSelector:
         type: bare-metal-external
       containers:
-        - image: quay.io/kubevirtci/golang:v20261127-b835ddf
+        - image: quay.io/kubevirtci/golang:v20261216-e71e158
           command:
             - "/usr/local/bin/runner.sh"
             - "/bin/sh"
@@ -116,7 +116,7 @@ presubmits:
       nodeSelector:
         type: bare-metal-external
       containers:
-        - image: quay.io/kubevirtci/golang:v20261127-b835ddf
+        - image: quay.io/kubevirtci/golang:v20261216-e71e158
           command:
             - "/usr/local/bin/runner.sh"
             - "/bin/sh"
@@ -148,7 +148,7 @@ presubmits:
       nodeSelector:
         type: bare-metal-external
       containers:
-        - image: quay.io/kubevirtci/golang:v20261127-b835ddf
+        - image: quay.io/kubevirtci/golang:v20261216-e71e158
           command:
             - "/usr/local/bin/runner.sh"
             - "/bin/sh"
@@ -177,7 +177,7 @@ presubmits:
     cluster: kubevirt-prow-control-plane
     spec:
       containers:
-        - image: quay.io/kubevirtci/golang:v20261127-b835ddf
+        - image: quay.io/kubevirtci/golang:v20261216-e71e158
           command:
             - "/usr/local/bin/runner.sh"
             - "/bin/sh"
@@ -209,7 +209,7 @@ presubmits:
       nodeSelector:
         type: bare-metal-external
       containers:
-        - image: quay.io/kubevirtci/golang:v20261127-b835ddf
+        - image: quay.io/kubevirtci/golang:v20261216-e71e158
           command:
             - "/usr/local/bin/runner.sh"
             - "/bin/sh"
@@ -238,7 +238,7 @@ presubmits:
       preset-docker-mirror-proxy: "true"
     spec:
       containers:
-        - image: quay.io/kubevirtci/golang:v20261127-b835ddf
+        - image: quay.io/kubevirtci/golang:v20261216-e71e158
           command:
             - "/usr/local/bin/runner.sh"
             - "/bin/sh"

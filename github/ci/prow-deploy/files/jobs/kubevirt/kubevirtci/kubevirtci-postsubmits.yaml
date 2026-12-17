@@ -29,7 +29,7 @@ postsubmits:
             type: Directory
           name: devices
         containers:
-        - image: quay.io/kubevirtci/golang:v20261127-b835ddf
+        - image: quay.io/kubevirtci/golang:v20261216-e71e158
           command:
           - "/usr/local/bin/entrypoint.sh"
           - "/bin/bash"
@@ -79,7 +79,7 @@ postsubmits:
             type: Directory
           name: devices
         containers:
-        - image: quay.io/kubevirtci/golang:v20261127-b835ddf
+        - image: quay.io/kubevirtci/golang:v20261216-e71e158
           command:
           - "/usr/local/bin/runner.sh"
           - "/bin/bash"
@@ -120,7 +120,7 @@ postsubmits:
             type: Directory
           name: devices
         containers:
-        - image: quay.io/kubevirtci/golang:v20261127-b835ddf
+        - image: quay.io/kubevirtci/golang:v20261216-e71e158
           command:
           - "/usr/local/bin/entrypoint.sh"
           - "/bin/bash"
@@ -180,7 +180,7 @@ postsubmits:
             type: Directory
           name: devices
         containers:
-        - image: quay.io/kubevirtci/golang:v20261127-b835ddf
+        - image: quay.io/kubevirtci/golang:v20261216-e71e158
           command:
           - "/usr/local/bin/runner.sh"
           - "/bin/bash"

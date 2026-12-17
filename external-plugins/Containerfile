@@ -1,4 +1,4 @@
-FROM quay.io/kubevirtci/golang:v20261127-b835ddf AS builder
+FROM quay.io/kubevirtci/golang:v20261216-e71e158 AS builder
 
 ARG PROW_PLUGIN
 ARG GOMAXPROCS=4

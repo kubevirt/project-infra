@@ -21,7 +21,7 @@ presubmits:
         nodeSelector:
           type: bare-metal-external
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20261127-b835ddf
+          - image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
             securityContext:
               privileged: true
             resources:
@@ -52,7 +52,7 @@ presubmits:
         nodeSelector:
           type: bare-metal-external
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20261127-b835ddf
+          - image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
             securityContext:
               privileged: true
             resources:
@@ -79,7 +79,7 @@ presubmits:
         preset-podman-in-container-enabled: "true"
       spec:
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20261127-b835ddf
+          - image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
             securityContext:
               privileged: true
             resources:
@@ -110,7 +110,7 @@ presubmits:
         nodeSelector:
           type: bare-metal-external
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20261127-b835ddf
+          - image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
             securityContext:
               privileged: true
             resources:
@@ -142,7 +142,7 @@ presubmits:
         nodeSelector:
           type: bare-metal-external
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20261127-b835ddf
+          - image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
             securityContext:
               privileged: true
             resources:
@@ -172,7 +172,7 @@ presubmits:
         nodeSelector:
           type: bare-metal-external
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20261127-b835ddf
+          - image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
             securityContext:
               privileged: true
             resources:
@@ -204,7 +204,7 @@ presubmits:
         nodeSelector:
           type: bare-metal-external
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20261127-b835ddf
+          - image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
             securityContext:
               privileged: true
             resources:
@@ -236,7 +236,7 @@ presubmits:
         nodeSelector:
           type: bare-metal-external
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20261127-b835ddf
+          - image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
             securityContext:
               privileged: true
             resources:
@@ -268,7 +268,7 @@ presubmits:
         nodeSelector:
           type: bare-metal-external
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20261127-b835ddf
+          - image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
             securityContext:
               privileged: true
             resources:
@@ -300,7 +300,7 @@ presubmits:
         nodeSelector:
           type: bare-metal-external
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20261127-b835ddf
+          - image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
             securityContext:
               privileged: true
             resources:
@@ -331,7 +331,7 @@ presubmits:
         nodeSelector:
           type: bare-metal-external
         containers:
-          - image: quay.io/kubevirtci/bootstrap:v20261127-b835ddf
+          - image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
             securityContext:
               privileged: true
             resources:

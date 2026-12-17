@@ -16,7 +16,7 @@ spec:
         spec:
           containers:
             - name: cleanup
-              image: quay.io/kubevirtci/bootstrap:v20261127-b835ddf
+              image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
               command:
                 - /usr/local/bin/runner.sh
                 - /bin/sh
