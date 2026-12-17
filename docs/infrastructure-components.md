@@ -105,6 +105,17 @@ flowchart LR
         S390XJobs --> S390XWorkers
     end
 
+    subgraph PerfCluster["prow-performance"]
+        subgraph PCJobsNS["kubevirt-prow-jobs"]
+            PCJobs["`Periodic Test Jobs`"]
+        end
+        subgraph PCWorkers["Worker Nodes"]
+            PCBMs["3 Bare Metal Servers"]
+        end
+
+        PCJobs --> PCWorkers
+    end
+
     subgraph AMDCluster["amd-workloads"]
         subgraph AMDJobsNS["kubevirt-prow-jobs"]
             AMDJobs["`AMD Test Jobs`"]
@@ -286,6 +297,22 @@ Control plane, it sends prow jobs here to be executed and retrieves its state.
 
 None.
 
+### AMD cluster
+
+Used to run AMD SEV test jobs.
+
+### ARM cluster
+
+Used to run ARM test jobs.
+
+### Performance cluster
+
+Used to schedule several periodic jobs.
+
+### s390x cluster
+
+Used to run s390x test jobs.
+
 ## External KubeVirtCI clusters
 
 There are several clusters that are also used to run jobs, but in this case
@@ -298,9 +325,9 @@ only one job can be run concurrently.
 * The credentials to access the cluster in the form of a kubeconfig filemust be
 provided separately, they are not included in Prow's main kubeconfig.
 
-### ARM cluster
+### s390x Secure Execution cluster
 
-Used to run ARM test jobs.
+Used to run s390x Secure Execution test jobs.
 
 [Prow]: https://github.com/kubernetes-sigs/prow#readme
 ["Life of a Prow Job"]: https://docs.prow.k8s.io/docs/life-of-a-prow-job/
