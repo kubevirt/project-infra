@@ -1,4 +1,4 @@
-FROM quay.io/kubevirtci/bootstrap:v20261127-b835ddf
+FROM quay.io/kubevirtci/bootstrap:v20261216-e71e158
 
 RUN dnf update -y \
     && dnf install -y \

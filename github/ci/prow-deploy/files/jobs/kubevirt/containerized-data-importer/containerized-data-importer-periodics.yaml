@@ -87,7 +87,7 @@ periodics:
     nodeSelector:
       type: bare-metal-external
     containers:
-    - image: quay.io/kubevirtci/golang:v20261127-b835ddf
+    - image: quay.io/kubevirtci/golang:v20261216-e71e158
       env:
       - name: DOCKER_PREFIX
         value: quay.io/kubevirt

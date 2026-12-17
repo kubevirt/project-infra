@@ -1,4 +1,4 @@
-FROM --platform=${BUILDPLATFORM} quay.io/kubevirtci/golang:v20261127-b835ddf AS builder
+FROM --platform=${BUILDPLATFORM} quay.io/kubevirtci/golang:v20261216-e71e158 AS builder
 
 ARG TARGETOS
 ARG TARGETARCH
@@ -26,7 +26,7 @@ RUN set -x && \
     ' && \
     chmod +x /usr/local/bin/labels-checker
 
-FROM --platform=${TARGETPLATFORM} quay.io/kubevirtci/golang:v20261127-b835ddf
+FROM --platform=${TARGETPLATFORM} quay.io/kubevirtci/golang:v20261216-e71e158
 
 RUN dnf install -y \
     skopeo && \

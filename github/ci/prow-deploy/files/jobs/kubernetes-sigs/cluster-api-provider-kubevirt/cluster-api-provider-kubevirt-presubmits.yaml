@@ -21,7 +21,7 @@ presubmits:
         - /bin/sh
         - -c
         - make functest
-        image: quay.io/kubevirtci/golang:v20261127-b835ddf
+        image: quay.io/kubevirtci/golang:v20261216-e71e158
         resources:
           requests:
             memory: 16Gi
@@ -55,7 +55,7 @@ presubmits:
             - /bin/sh
             - -c
             - make functest
-          image: quay.io/kubevirtci/golang:v20261127-b835ddf
+          image: quay.io/kubevirtci/golang:v20261216-e71e158
           resources:
             requests:
               memory: 16Gi

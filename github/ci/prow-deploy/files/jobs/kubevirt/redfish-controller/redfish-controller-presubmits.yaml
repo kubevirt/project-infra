@@ -12,7 +12,7 @@ presubmits:
       preset-podman-in-container-enabled: "true"
     spec:
       containers:
-        - image: quay.io/kubevirtci/golang:v20261127-b835ddf
+        - image: quay.io/kubevirtci/golang:v20261216-e71e158
           command:
             - "/usr/local/bin/runner.sh"
             - "/bin/sh"
@@ -36,7 +36,7 @@ presubmits:
       preset-podman-in-container-enabled: "true"
     spec:
       containers:
-        - image: quay.io/kubevirtci/golang:v20261127-b835ddf
+        - image: quay.io/kubevirtci/golang:v20261216-e71e158
           command:
             - "/usr/local/bin/runner.sh"
             - "/bin/sh"

@@ -1,4 +1,4 @@
-FROM quay.io/kubevirtci/golang:v20261127-b835ddf as builder
+FROM quay.io/kubevirtci/golang:v20261216-e71e158 as builder
 ENV GOPROXY=https://proxy.golang.org|direct \
     GOFLAGS="-mod=vendor -ldflags=-extldflags=\"-static\"" \
     CGO_ENABLED=0 \
