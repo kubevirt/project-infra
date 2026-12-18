@@ -9,7 +9,7 @@ presubmits:
       preset-gcs-credentials: "true"
     spec:
       containers:
-      - image: us-docker.pkg.dev/k8s-infra-prow/images/checkconfig:v20261210-6e8f2cf1a
+      - image: us-docker.pkg.dev/k8s-infra-prow/images/checkconfig:v20261214-b8e11f064
         command:
         - /ko-app/checkconfig
         args:
@@ -811,7 +811,7 @@ presubmits:
     spec:
       containers:
       - name: peribolos
-        image: us-docker.pkg.dev/k8s-infra-prow/images/peribolos:v20261210-6e8f2cf1a
+        image: us-docker.pkg.dev/k8s-infra-prow/images/peribolos:v20261214-b8e11f064
         command:
         - /ko-app/peribolos
         # when changing the peribolos settings below, please align the peribolos settings from the periodic job!
@@ -852,7 +852,7 @@ presubmits:
       containers:
       - &label_sync_container
         name: label-sync
-        image: gcr.io/k8s-staging-test-infra/label_sync:v20261024-ae3a7551e2
+        image: gcr.io/k8s-staging-test-infra/label_sync:v20261212-5973d7b805
         command: [ "/ko-app/label_sync" ]
         args:
         - --config=github/ci/prow-deploy/kustom/base/configs/current/labels/labels.yaml
