@@ -78,9 +78,20 @@ func Execute() error {
 		},
 	}
 
-	rootCmd.AddCommand(jobImagesCmd, deploymentImagesCmd, containerfileCmd, allCmd, newLatestTagCommand())
+	rootCmd.AddCommand(jobImagesCmd, deploymentImagesCmd, containerfileCmd, allCmd, newLatestTagCommand(), newBumpFileCommand())
 
 	return rootCmd.Execute()
+}
+
+func newBumpFileCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "bump-file FILE",
+		Short: "Update quay.io/kubevirtci image tags in FILE to the newest published tags",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(_ *cobra.Command, args []string) error {
+			return imagebump.BumpKubevirtCIRefsInFile(args[0])
+		},
+	}
 }
 
 func newLatestTagCommand() *cobra.Command {
