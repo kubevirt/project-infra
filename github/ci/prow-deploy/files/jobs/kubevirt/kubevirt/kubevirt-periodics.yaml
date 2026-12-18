@@ -23,6 +23,7 @@ periodics:
       command:
       - /usr/bin/flakefinder
       image: quay.io/kubevirtci/flakefinder:v202612130402-d39c501
+      name: ""
       resources: {}
 - annotations:
     testgrid-create-test-group: "false"
@@ -48,6 +49,7 @@ periodics:
       command:
       - /usr/bin/flakefinder
       image: quay.io/kubevirtci/flakefinder:v202612130402-d39c501
+      name: ""
       resources:
         requests:
           cpu: 500m
@@ -76,6 +78,7 @@ periodics:
       command:
       - /usr/bin/flakefinder
       image: quay.io/kubevirtci/flakefinder:v202612130402-d39c501
+      name: ""
       resources: {}
 - annotations:
     testgrid-create-test-group: "false"
@@ -102,6 +105,7 @@ periodics:
       - name: GIMME_GO_VERSION
         value: 1.25.1
       image: quay.io/kubevirtci/golang:v20261216-e71e158
+      name: ""
       resources: {}
 - annotations:
     testgrid-create-test-group: "false"
@@ -143,6 +147,7 @@ periodics:
             key: token
             name: github-token
       image: quay.io/kubevirtci/golang:v20261216-e71e158
+      name: ""
       resources: {}
 - annotations:
     testgrid-create-test-group: "false"
@@ -174,6 +179,7 @@ periodics:
       - name: GIMME_GO_VERSION
         value: 1.25.1
       image: quay.io/kubevirtci/golang:v20261216-e71e158
+      name: ""
       resources: {}
 - annotations:
     testgrid-create-test-group: "false"
@@ -203,6 +209,7 @@ periodics:
       - name: GIMME_GO_VERSION
         value: 1.23.4
       image: quay.io/kubevirtci/golang:v20261216-e71e158
+      name: ""
       resources: {}
 - annotations:
     testgrid-create-test-group: "false"
@@ -232,6 +239,7 @@ periodics:
       - name: GIMME_GO_VERSION
         value: 1.25.1
       image: quay.io/kubevirtci/golang:v20261216-e71e158
+      name: ""
       resources: {}
 - annotations:
     testgrid-alert-email: bodnopoz@redhat.com, kubevirtci-sysprep-test@googlegroups.com
@@ -268,6 +276,7 @@ periodics:
       - name: KUBEVIRT_WINDOWS_PRODUCT_KEY_PATH
         value: /etc/win-sysprep/productKey
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -301,8 +310,8 @@ periodics:
     preset-docker-mirror-proxy: "true"
     preset-gcs-credentials: "true"
     preset-github-credentials: "true"
-    preset-quay-kubevirt-push: "true"
     preset-podman-in-container-enabled: "true"
+    preset-quay-kubevirt-push: "true"
     preset-shared-images: "true"
   max_concurrency: 1
   name: periodic-kubevirt-push-nightly-build-main
@@ -364,6 +373,7 @@ periodics:
       - name: BUILD_ARCH
         value: amd64,crossbuild-s390x,crossbuild-aarch64
       image: quay.io/kubevirtci/golang:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 8Gi
@@ -403,6 +413,7 @@ periodics:
           fi;
         done
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 200Mi
@@ -436,6 +447,7 @@ periodics:
       - -c
       - automation/conformance.sh
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -485,6 +497,7 @@ periodics:
       - name: TARGET
         value: kind-1.37-vgpu
       image: quay.io/kubevirtci/golang:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 18Gi
@@ -548,6 +561,7 @@ periodics:
       - /bin/bash
       - -ceu
       image: quay.io/kubevirtci/pr-creator:v20261213-d39c501
+      name: ""
       resources:
         requests:
           memory: 8Gi
@@ -594,6 +608,7 @@ periodics:
       - /bin/bash
       - -ceu
       image: quay.io/kubevirtci/pr-creator:v20261213-d39c501
+      name: ""
       resources:
         requests:
           memory: 8Gi
@@ -632,6 +647,7 @@ periodics:
       - name: KUBEVIRT_NUM_NODES
         value: "2"
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -685,6 +701,7 @@ periodics:
       - name: RUN_ON_ARM64_INFRA
         value: "true"
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -699,9 +716,9 @@ periodics:
         type: Directory
       name: cgroup
 - annotations:
+    description: Runs unit tests and uploads Go test cache for arm64 presubmits
     testgrid-dashboards: kubevirt-periodics
     testgrid-days-of-results: "60"
-    description: "Runs unit tests and uploads Go test cache for arm64 presubmits"
   cluster: prow-arm64-workloads
   cron: 10 * * * *
   decoration_config:
@@ -727,15 +744,16 @@ periodics:
       - -ce
       - make go-test-cache-save
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 12Gi
       securityContext:
         privileged: true
 - annotations:
+    description: Runs unit tests and uploads Go test cache for s390x presubmits
     testgrid-dashboards: kubevirt-periodics
     testgrid-days-of-results: "60"
-    description: "Runs unit tests and uploads Go test cache for s390x presubmits"
   cluster: prow-s390x-workloads
   cron: 30 * * * *
   decoration_config:
@@ -759,15 +777,17 @@ periodics:
       - -ce
       - make go-test-cache-save
       image: quay.io/kubevirtci/golang:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 12Gi
       securityContext:
         privileged: true
 - annotations:
+    description: Runs unit tests hourly and uploads Go test cache to GCS for presubmit
+      reuse
     testgrid-dashboards: kubevirt-periodics
     testgrid-days-of-results: "60"
-    description: "Runs unit tests hourly and uploads Go test cache to GCS for presubmit reuse"
   cluster: prow-workloads
   cron: 50 * * * *
   decoration_config:
@@ -792,6 +812,7 @@ periodics:
       - -ce
       - make go-test-cache-save
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           cpu: "4"
@@ -799,10 +820,13 @@ periodics:
       securityContext:
         privileged: true
 - annotations:
+    testgrid-alert-email: vamsikrishna.siddu@ibm.com, jan.schintag@de.ibm.com, Chandra.Merla@ibm.com,
+      Harshitha.MS@ibm.com, Laxmi.Adavalli@ibm.com, Simona-Gupta@ibm.com, Jathavedhan.M@ibm.com,
+      vishnubijukumar@ibm.com, joseph.dao@ibm.com, david.sanchez-seco@ibm.com, alexander.mamani@ibm.com,
+      Aditi.Sharma@ibm.com, Griedel@ibm.com, Dean.Doyle@ibm.com
     testgrid-dashboards: kubevirt-periodics
     testgrid-days-of-results: "60"
     testgrid-num-failures-to-alert: "1"
-    testgrid-alert-email: vamsikrishna.siddu@ibm.com, jan.schintag@de.ibm.com, Chandra.Merla@ibm.com, Harshitha.MS@ibm.com, Laxmi.Adavalli@ibm.com, Simona-Gupta@ibm.com, Jathavedhan.M@ibm.com, vishnubijukumar@ibm.com, joseph.dao@ibm.com, david.sanchez-seco@ibm.com, alexander.mamani@ibm.com, Aditi.Sharma@ibm.com, Griedel@ibm.com, Dean.Doyle@ibm.com
   cluster: prow-s390x-workloads
   cron: 35 0,6,12,18 * * *
   decoration_config:
@@ -810,12 +834,12 @@ periodics:
     timeout: 4h0m0s
   extra_refs:
   - base_ref: main
+    clone_depth: 1
     org: kubevirt
     repo: kubevirt
-    clone_depth: 1
   labels:
-    preset-podman-in-container-enabled: "true"
     preset-kubevirt-s390x-icr-credential: "true"
+    preset-podman-in-container-enabled: "true"
   max_concurrency: 1
   name: periodic-kubevirt-e2e-k8s-1.37-s390x
   spec:
@@ -837,6 +861,7 @@ periodics:
       - name: KUBEVIRT_BUILDER_IMAGE
         value: icr.io/kubevirt/builder-cs10:2610281559-177548615f
       image: quay.io/kubevirtci/golang:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 21Gi
@@ -883,6 +908,7 @@ periodics:
       - name: KUBEVIRT_WITH_ETC_CAPACITY
         value: 1G
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -929,6 +955,7 @@ periodics:
       - /bin/bash
       - -ce
       image: quay.io/kubevirtci/pr-creator:v20261213-d39c501
+      name: ""
       resources:
         requests:
           memory: 200Mi
@@ -961,6 +988,7 @@ periodics:
       command:
       - /usr/bin/test-label-analyzer
       image: quay.io/kubevirtci/test-label-analyzer:v202612130402-d39c501
+      name: ""
       resources: {}
 - annotations:
     testgrid-create-test-group: "false"
@@ -992,6 +1020,7 @@ periodics:
       - name: GIMME_GO_VERSION
         value: 1.25.1
       image: quay.io/kubevirtci/golang:v20261216-e71e158
+      name: ""
       resources: {}
 - annotations:
     testgrid-create-test-group: "false"
@@ -1004,8 +1033,8 @@ periodics:
     workdir: true
   labels:
     preset-gcs-credentials: "true"
-  name: periodic-kubevirt-test-execution-daily-report
   max_concurrency: 1
+  name: periodic-kubevirt-test-execution-daily-report
   spec:
     containers:
     - args:
@@ -1026,6 +1055,7 @@ periodics:
       - name: GIMME_GO_VERSION
         value: 1.26.4
       image: quay.io/kubevirtci/golang:v20261216-e71e158
+      name: ""
       resources: {}
 - annotations:
     testgrid-create-test-group: "false"
@@ -1065,6 +1095,7 @@ periodics:
       - name: GIMME_GO_VERSION
         value: 1.25.1
       image: quay.io/kubevirtci/golang:v20261216-e71e158
+      name: ""
       resources: {}
 - annotations:
     testgrid-create-test-group: "false"
@@ -1127,6 +1158,7 @@ periodics:
       - name: GIT_REPO_URL
         value: https://kubevirt-bot@github.com/kubevirt/sig-release.git
       image: quay.io/kubevirtci/golang:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 200Mi
@@ -1170,6 +1202,7 @@ periodics:
       - name: KUBEVIRT_WITH_ETC_CAPACITY
         value: 1G
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 29Gi
@@ -1215,6 +1248,7 @@ periodics:
       - name: KUBEVIRT_WITH_ETC_CAPACITY
         value: 1G
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -1260,6 +1294,7 @@ periodics:
       - name: KUBEVIRT_WITH_ETC_CAPACITY
         value: 1G
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -1309,6 +1344,7 @@ periodics:
       - name: KUBEVIRT_WITH_ETC_CAPACITY
         value: 1G
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -1354,6 +1390,7 @@ periodics:
       - name: KUBEVIRT_WITH_ETC_CAPACITY
         value: 1G
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -1362,10 +1399,13 @@ periodics:
     nodeSelector:
       type: bare-metal-external
 - annotations:
+    testgrid-alert-email: vamsikrishna.siddu@ibm.com, jan.schintag@de.ibm.com, Chandra.Merla@ibm.com,
+      Harshitha.MS@ibm.com, Laxmi.Adavalli@ibm.com, Simona-Gupta@ibm.com, Jathavedhan.M@ibm.com,
+      vishnubijukumar@ibm.com, joseph.dao@ibm.com, david.sanchez-seco@ibm.com, alexander.mamani@ibm.com,
+      Aditi.Sharma@ibm.com, Griedel@ibm.com, Dean.Doyle@ibm.com
     testgrid-dashboards: kubevirt-periodics
     testgrid-days-of-results: "60"
     testgrid-num-failures-to-alert: "1"
-    testgrid-alert-email: vamsikrishna.siddu@ibm.com, jan.schintag@de.ibm.com, Chandra.Merla@ibm.com, Harshitha.MS@ibm.com, Laxmi.Adavalli@ibm.com, Simona-Gupta@ibm.com, Jathavedhan.M@ibm.com, vishnubijukumar@ibm.com, joseph.dao@ibm.com, david.sanchez-seco@ibm.com, alexander.mamani@ibm.com, Aditi.Sharma@ibm.com, Griedel@ibm.com, Dean.Doyle@ibm.com
   cluster: kubevirt-prow-control-plane
   cron: 30 4,12,20,00 * * *
   decoration_config:
@@ -1382,9 +1422,9 @@ periodics:
     preset-bazel-cache: "true"
     preset-docker-mirror-proxy: "true"
     preset-github-credentials: "true"
-    preset-quay-kubevirtci-push: "true"
     preset-pgp-bot-key: "true"
     preset-podman-in-container-enabled: "true"
+    preset-quay-kubevirtci-push: "true"
     preset-shared-images: "true"
   max_concurrency: 1
   name: periodic-kubevirt-e2e-test-secure-execution-s390x
@@ -1422,6 +1462,7 @@ periodics:
       - name: BUILD_ARCH
         value: crossbuild-s390x
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 8Gi
@@ -1465,6 +1506,7 @@ periodics:
       - name: GIMME_GO_VERSION
         value: 1.25.1
       image: quay.io/kubevirtci/pr-creator:v20261213-d39c501
+      name: ""
       resources: {}
     nodeSelector:
       type: bare-metal-external
@@ -1506,6 +1548,7 @@ periodics:
       - name: KUBEVIRT_WITH_ETC_CAPACITY
         value: 1G
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -1551,6 +1594,7 @@ periodics:
       - name: KUBEVIRT_WITH_ETC_CAPACITY
         value: 1G
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -1600,6 +1644,7 @@ periodics:
       - name: KUBEVIRT_WITH_ETC_CAPACITY
         value: 1G
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -1645,6 +1690,7 @@ periodics:
       - name: KUBEVIRT_WITH_ETC_CAPACITY
         value: 1G
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -1696,6 +1742,7 @@ periodics:
       - name: KUBEVIRT_WITH_ETC_CAPACITY
         value: 1G
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -1743,6 +1790,7 @@ periodics:
       - name: KUBEVIRT_FUNC_TEST_GINKGO_TIMEOUT
         value: 1h45m
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -1790,6 +1838,7 @@ periodics:
       - name: KUBEVIRT_WITH_ETC_CAPACITY
         value: 1G
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -1841,6 +1890,7 @@ periodics:
       - name: KUBEVIRT_WITH_ETC_CAPACITY
         value: 1G
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -1888,6 +1938,7 @@ periodics:
       - name: KUBEVIRT_WITH_ETC_CAPACITY
         value: 1G
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -1935,6 +1986,7 @@ periodics:
       - name: KUBEVIRT_WITH_ETC_CAPACITY
         value: 1G
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -1981,6 +2033,7 @@ periodics:
       - name: KUBEVIRT_WITH_ETC_CAPACITY
         value: 1G
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -1998,9 +2051,6 @@ periodics:
     timeout: 4h0m0s
   extra_refs:
   - base_ref: main
-    # Upgrade tests use `git describe --tags` to find the previous release;
-    # therefore, they need a full clone of the repository.
-    clone_depth: 0
     org: kubevirt
     repo: kubevirt
   labels:
@@ -2032,6 +2082,7 @@ periodics:
       - name: KUBEVIRT_WITH_ETC_CAPACITY
         value: 1G
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -2095,6 +2146,7 @@ periodics:
       - name: KUBEVIRT_WITH_ETC_IN_MEMORY
         value: "true"
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         limits:
           cpu: "24"
@@ -2160,6 +2212,7 @@ periodics:
       - name: KUBEVIRT_WITH_ETC_IN_MEMORY
         value: "true"
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           cpu: "12"
@@ -2226,6 +2279,7 @@ periodics:
       - name: KUBEVIRT_WITH_ETC_CAPACITY
         value: 1G
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           cpu: "12"
@@ -2274,6 +2328,7 @@ periodics:
       - name: KUBEVIRT_WITH_ETC_CAPACITY
         value: 1G
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -2323,6 +2378,7 @@ periodics:
       - name: KUBEVIRT_WITH_ETC_CAPACITY
         value: 1G
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 52Gi
@@ -2368,6 +2424,7 @@ periodics:
       - name: KUBEVIRT_PROVIDER
         value: kind-1.37
       image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
       resources:
         requests:
           memory: 18Gi
@@ -2387,3 +2444,198 @@ periodics:
         path: /dev/vfio/
         type: Directory
       name: vfio
+- annotations:
+    testgrid-dashboards: kubevirt-periodics
+    testgrid-days-of-results: "60"
+  cluster: prow-workloads
+  cron: 20 5,11,17,23 * * *
+  decoration_config:
+    grace_period: 5m0s
+    timeout: 5h0m0s
+  extra_refs:
+  - base_ref: main
+    clone_depth: 1
+    org: kubevirt
+    repo: kubevirt
+  labels:
+    preset-bazel-cache: "true"
+    preset-docker-mirror-proxy: "true"
+    preset-podman-in-container-enabled: "true"
+    preset-podman-shared-images: "true"
+    preset-shared-images: "true"
+  name: periodic-kubevirt-e2e-k8s-1.38-sig-compute
+  spec:
+    containers:
+    - args:
+      - /bin/sh
+      - -c
+      - automation/test.sh
+      command:
+      - /usr/local/bin/runner.sh
+      env:
+      - name: KUBEVIRT_E2E_RUN_ALL_SUITES
+        value: "true"
+      - name: KUBEVIRT_QUARANTINE
+        value: "true"
+      - name: TARGET
+        value: k8s-1.38-sig-compute
+      - name: KUBEVIRT_PROVIDER_EXTRA_ARGS
+        value: --usb 30M --usb 40M
+      - name: KUBEVIRT_FUNC_TEST_GINKGO_TIMEOUT
+        value: 4h45m
+      - name: KUBEVIRT_WITH_ETC_IN_MEMORY
+        value: "true"
+      - name: KUBEVIRT_WITH_ETC_CAPACITY
+        value: 1G
+      image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
+      resources:
+        requests:
+          memory: 52Gi
+      securityContext:
+        privileged: true
+    nodeSelector:
+      type: bare-metal-external
+- annotations:
+    testgrid-dashboards: kubevirt-periodics
+    testgrid-days-of-results: "60"
+  cluster: prow-workloads
+  cron: 45 5,11,17,23 * * *
+  decoration_config:
+    grace_period: 5m0s
+    timeout: 4h0m0s
+  extra_refs:
+  - base_ref: main
+    clone_depth: 1
+    org: kubevirt
+    repo: kubevirt
+  labels:
+    preset-bazel-cache: "true"
+    preset-docker-mirror-proxy: "true"
+    preset-podman-in-container-enabled: "true"
+    preset-podman-shared-images: "true"
+    preset-shared-images: "true"
+  name: periodic-kubevirt-e2e-k8s-1.38-sig-network
+  spec:
+    containers:
+    - args:
+      - /bin/sh
+      - -c
+      - automation/test.sh
+      command:
+      - /usr/local/bin/runner.sh
+      env:
+      - name: KUBEVIRT_E2E_RUN_ALL_SUITES
+        value: "true"
+      - name: KUBEVIRT_QUARANTINE
+        value: "true"
+      - name: TARGET
+        value: k8s-1.38-sig-network
+      - name: KUBEVIRT_WITH_ETC_IN_MEMORY
+        value: "true"
+      - name: KUBEVIRT_WITH_ETC_CAPACITY
+        value: 1G
+      image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
+      resources:
+        requests:
+          memory: 52Gi
+      securityContext:
+        privileged: true
+    nodeSelector:
+      type: bare-metal-external
+- annotations:
+    testgrid-dashboards: kubevirt-periodics
+    testgrid-days-of-results: "60"
+  cluster: prow-workloads
+  cron: 10 0,6,12,18 * * *
+  decoration_config:
+    grace_period: 5m0s
+    timeout: 4h0m0s
+  extra_refs:
+  - base_ref: main
+    org: kubevirt
+    repo: kubevirt
+  labels:
+    preset-bazel-cache: "true"
+    preset-docker-mirror-proxy: "true"
+    preset-podman-in-container-enabled: "true"
+    preset-podman-shared-images: "true"
+    preset-shared-images: "true"
+  name: periodic-kubevirt-e2e-k8s-1.38-sig-operator
+  spec:
+    containers:
+    - args:
+      - /bin/sh
+      - -c
+      - automation/test.sh
+      command:
+      - /usr/local/bin/runner.sh
+      env:
+      - name: KUBEVIRT_E2E_RUN_ALL_SUITES
+        value: "true"
+      - name: KUBEVIRT_QUARANTINE
+        value: "true"
+      - name: TARGET
+        value: k8s-1.38-sig-operator
+      - name: KUBEVIRT_WITH_ETC_IN_MEMORY
+        value: "true"
+      - name: KUBEVIRT_WITH_ETC_CAPACITY
+        value: 1G
+      image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
+      resources:
+        requests:
+          memory: 52Gi
+      securityContext:
+        privileged: true
+    nodeSelector:
+      type: bare-metal-external
+- annotations:
+    testgrid-dashboards: kubevirt-periodics
+    testgrid-days-of-results: "60"
+  cluster: prow-workloads
+  cron: 35 0,6,12,18 * * *
+  decoration_config:
+    grace_period: 5m0s
+    timeout: 4h0m0s
+  extra_refs:
+  - base_ref: main
+    clone_depth: 1
+    org: kubevirt
+    repo: kubevirt
+  labels:
+    preset-bazel-cache: "true"
+    preset-docker-mirror-proxy: "true"
+    preset-podman-in-container-enabled: "true"
+    preset-podman-shared-images: "true"
+    preset-shared-images: "true"
+  name: periodic-kubevirt-e2e-k8s-1.38-sig-storage
+  spec:
+    containers:
+    - args:
+      - /bin/sh
+      - -c
+      - automation/test.sh
+      command:
+      - /usr/local/bin/runner.sh
+      env:
+      - name: KUBEVIRT_E2E_RUN_ALL_SUITES
+        value: "true"
+      - name: KUBEVIRT_QUARANTINE
+        value: "true"
+      - name: TARGET
+        value: k8s-1.38-sig-storage
+      - name: KUBEVIRT_WITH_ETC_IN_MEMORY
+        value: "true"
+      - name: KUBEVIRT_WITH_ETC_CAPACITY
+        value: 1G
+      image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+      name: ""
+      resources:
+        requests:
+          memory: 52Gi
+      securityContext:
+        privileged: true
+    nodeSelector:
+      type: bare-metal-external
