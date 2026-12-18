@@ -20,7 +20,7 @@ presubmits:
       nodeSelector:
         type: bare-metal-external
       containers:
-        - image: quay.io/kubevirtci/kubevirt-infra-bootstrap:v202611280053-b80cedc
+        - image: quay.io/kubevirtci/kubevirt-infra-bootstrap:v202612170053-50a0c5a
           command:
             - "/usr/local/bin/runner.sh"
             - "/bin/sh"
