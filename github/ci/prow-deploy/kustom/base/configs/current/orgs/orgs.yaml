@@ -751,7 +751,6 @@ orgs:
           ".github": admin
       cloud-provider-kubevirt-maintainers:
         maintainers:
-          - davidvossel
           - rmohr
           - qinqon
         repos:
@@ -777,13 +776,15 @@ orgs:
         description: ""
         maintainers:
           - fabiand
-          - davidvossel
           - rmohr
           - kubevirt-bot
         members:
           - vladikr
           - stu-gott
           - kubevirt-commenter-bot
+          - rthallisey
+          - xpivarc
+          - iholder101
         privacy: closed
         repos:
           api-reference: write
@@ -856,8 +857,6 @@ orgs:
       network-operator-maintainers:
         description: Maintainers of the network cluster operators
         maintainers:
-          - davidvossel
-        members:
           - phoracek
         privacy: closed
         repos:
@@ -866,8 +865,6 @@ orgs:
       olm-maintainers:
         description: 'maintainers of the KubeVirt project olm manifests '
         maintainers:
-          - davidvossel
-        members:
           - rthallisey
         privacy: closed
         repos:
@@ -926,7 +923,6 @@ orgs:
         maintainers:
         - aburdenthehand
         - dhiller
-        - davidvossel
         - fabiand
         - fossedihelm
         - xpivarc
@@ -1101,7 +1097,6 @@ orgs:
         - aburdenthehand
         - akalenyu
         - alicefr
-        - davidvossel
         - dhiller
         - EdDev
         - enp0s3
