@@ -10,6 +10,10 @@ requesting required manual jobs when a PR is ready for merging.
 The [referee](../referee/) external plugin detects phased comments and skips
 them when counting test request comments, to avoid skewing its retest metrics.
 
+A generated visualization of the lane order the plugin implements is
+maintained in [docs/phased-lanes.md](../../docs/phased-lanes.md); regenerate
+it with `make update-phased-lanes-doc` when changing lanes.
+
 ## Overview
 
 Phased is a Prow external plugin with two independent execution paths:
