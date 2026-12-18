@@ -20,13 +20,13 @@ import (
 	"os"
 
 	"kubevirt.io/project-infra/pkg/kubevirt/release"
+	"kubevirt.io/project-infra/pkg/kubevirtci"
 	"kubevirt.io/project-infra/pkg/querier"
 
 	"github.com/google/go-github/github"
 	"github.com/sirupsen/logrus"
 	"golang.org/x/oauth2"
 	"sigs.k8s.io/prow/pkg/config"
-	"sigs.k8s.io/yaml"
 )
 
 const OrgAndRepoForJobConfig = "kubevirt/kubevirtci"
@@ -123,7 +123,7 @@ func main() {
 		os.Exit(0)
 	}
 
-	marshalledConfig, err := yaml.Marshal(jobConfig)
+	marshalledConfig, err := kubevirtci.MarshalJobConfig(&jobConfig)
 	if err != nil {
 		log.WithError(err).Error("Failed to marshall jobconfig")
 	}
