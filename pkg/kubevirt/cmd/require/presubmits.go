@@ -18,7 +18,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"strconv"
 	"strings"
 
 	"kubevirt.io/project-infra/pkg/kubevirt/cmd/flags"
@@ -30,44 +29,46 @@ import (
 	"github.com/spf13/cobra"
 
 	"sigs.k8s.io/prow/pkg/config"
-	"sigs.k8s.io/yaml"
 )
 
 type requirePresubmitsOptions struct {
 	jobConfigPathKubevirtPresubmits string
+	stage                           string
+	k8sReleaseSemver                string
 }
 
 func (o requirePresubmitsOptions) Validate() error {
-	if _, err := os.Stat(o.jobConfigPathKubevirtPresubmits); os.IsNotExist(err) {
+	if info, err := os.Stat(o.jobConfigPathKubevirtPresubmits); err != nil {
 		return fmt.Errorf("jobConfigPathKubevirtPresubmits is required: %v", err)
+	} else if info.IsDir() {
+		return fmt.Errorf("jobConfigPathKubevirtPresubmits must be a file")
+	}
+	if o.stage != "" && o.stage != "trial" && o.stage != "required" {
+		return fmt.Errorf("stage must be trial or required")
+	}
+	if o.k8sReleaseSemver != "" && !querier.SemVerMinorRegex.MatchString(o.k8sReleaseSemver) {
+		return fmt.Errorf("k8s-release-semver must be a Kubernetes major.minor version")
 	}
 	return nil
 }
 
-const shortUsage = "kubevirt require presubmits moves presubmit job definitions for kubevirt to being required to merge"
+const shortUsage = "kubevirt require presubmits reconciles explicit rollout stages for kubevirt presubmit jobs"
 
 var requirePresubmitsCommand = &cobra.Command{
 	Use:   "presubmits",
 	Short: shortUsage,
 	Long: fmt.Sprintf(`%s
 
-For each of the sigs (%s)
-it aims to make the jobs for the latest kubevirtci provider
-required and run on every PR. This is done in two stages.
-First it sets for a job that doesn't always run the
+For the managed lanes (%s), --stage=trial activates optional reporting phases
+after provider readiness is reviewed. --stage=required promotes an activated
+trial, preserves Tide batch selection, and rotates previous-version coverage.
+The full network lane stays review-gated; network smoke belongs to phase 1.
 
-	always_run: true
-	optional: false
-
-flag. This will make the job run on every PR but failing checks
-will not block the merge.
-
-On second stage, it removes the
-
-	optional: false
-
-which makes the job required to pass for merges to occur with tide.
-`, shortUsage, strings.Join(prowjobconfigs.SigNames, ", ")),
+Without --stage the command only validates an already-required cohort.
+Repeated requests for the same stage are no-ops, and trial never downgrades
+required coverage. The default target is the latest stable Kubernetes release;
+--k8s-release-semver selects an explicit major.minor for reproducible local runs.
+`, shortUsage, strings.Join(prowjobconfigs.PresubmitSigNames, ", ")),
 	RunE: run,
 }
 
@@ -78,7 +79,9 @@ func RequirePresubmitsCommand() *cobra.Command {
 }
 
 func init() {
-	requirePresubmitsCommand.PersistentFlags().StringVar(&requirePresubmitsOpts.jobConfigPathKubevirtPresubmits, "job-config-path-kubevirt-presubmits", "github/ci/prow-deploy/files/jobs/kubevirt/kubevirt/kubevirt-presubmits.yaml", "The directory of the kubevirt presubmit job definitions")
+	requirePresubmitsCommand.PersistentFlags().StringVar(&requirePresubmitsOpts.jobConfigPathKubevirtPresubmits, "job-config-path-kubevirt-presubmits", "github/ci/prow-deploy/files/jobs/kubevirt/kubevirt/kubevirt-presubmits.yaml", "The file containing the kubevirt presubmit job definitions")
+	requirePresubmitsCommand.PersistentFlags().StringVar(&requirePresubmitsOpts.stage, "stage", "", "Desired rollout stage: trial or required; omitted only validates required coverage")
+	requirePresubmitsCommand.PersistentFlags().StringVar(&requirePresubmitsOpts.k8sReleaseSemver, "k8s-release-semver", "", "Explicit Kubernetes major.minor version; defaults to latest stable")
 }
 
 func run(cmd *cobra.Command, args []string) error {
@@ -88,39 +91,57 @@ func run(cmd *cobra.Command, args []string) error {
 	}
 
 	ctx := context.Background()
-	client, err := kvgithub.NewGitHubClient(ctx)
-	if err != nil {
-		return err
-	}
-
 	jobConfig, err := config.ReadJobConfig(requirePresubmitsOpts.jobConfigPathKubevirtPresubmits)
 	if err != nil {
 		return fmt.Errorf("failed to read jobconfig %s: %v", requirePresubmitsOpts.jobConfigPathKubevirtPresubmits, err)
 	}
 
-	releases, _, err := client.Repositories.ListReleases(ctx, "kubernetes", "kubernetes", nil)
+	var latestReleaseSemver *querier.SemVer
+	if requirePresubmitsOpts.k8sReleaseSemver != "" {
+		version := querier.SemVerMinorRegex.FindStringSubmatch(requirePresubmitsOpts.k8sReleaseSemver)
+		latestReleaseSemver = &querier.SemVer{Major: version[1], Minor: version[2], Patch: "0"}
+	} else {
+		client, err := kvgithub.NewGitHubClient(ctx)
+		if err != nil {
+			return err
+		}
+		releases, _, err := client.Repositories.ListReleases(ctx, "kubernetes", "kubernetes", nil)
+		if err != nil {
+			return fmt.Errorf("failed to list releases: %v", err)
+		}
+		releases = querier.ValidReleases(releases)
+		if len(releases) == 0 {
+			log.Log().Info("No release found, nothing to do.")
+			return nil
+		}
+		latestReleaseSemver = querier.ParseRelease(releases[0])
+	}
+
+	updated, err := reconcilePresubmits(&jobConfig, latestReleaseSemver, requirePresubmitsOpts.stage)
 	if err != nil {
-		return fmt.Errorf("failed to list releases: %v", err)
+		return err
 	}
-	releases = querier.ValidReleases(releases)
-	if len(releases) == 0 {
-		log.Log().Info("No release found, nothing to do.")
+	if !updated {
+		if flags.Options.DryRun {
+			original, err := os.ReadFile(requirePresubmitsOpts.jobConfigPathKubevirtPresubmits)
+			if err != nil {
+				return err
+			}
+			_, err = os.Stdout.Write(original)
+			return err
+		}
+		log.Log().Infof("presubmit jobs for %v weren't modified, nothing to do.", latestReleaseSemver)
 		return nil
 	}
 
-	latestReleaseSemver := querier.ParseRelease(releases[0])
-
-	updated, phase := updatePresubmitsAlwaysRunAndOptionalFields(&jobConfig, latestReleaseSemver)
-	if !updated && !flags.Options.DryRun {
-		log.Log().Info(fmt.Sprintf("presubmit jobs for %v weren't modified, nothing to do.", latestReleaseSemver))
+	source, err := os.ReadFile(requirePresubmitsOpts.jobConfigPathKubevirtPresubmits)
+	if err != nil {
+		return err
+	}
+	marshalledConfig, err := prowjobconfigs.EditJobConfig(source, func(current *config.JobConfig) error {
+		*current = jobConfig
 		return nil
-	}
-	if phase == phase2 {
-		previousReleaseSemver := querier.SemVer{Major: latestReleaseSemver.Major, Minor: strconv.Itoa(latestReleaseSemver.MinorInt() - 1)}
-		setPresubmitsToRunBeforeMergeOnly(&jobConfig, &previousReleaseSemver)
-	}
-
-	marshalledConfig, err := yaml.Marshal(&jobConfig)
+	})
 	if err != nil {
 		return fmt.Errorf("failed to marshall jobconfig %s: %v", requirePresubmitsOpts.jobConfigPathKubevirtPresubmits, err)
 	}
@@ -140,71 +161,32 @@ func run(cmd *cobra.Command, args []string) error {
 	return nil
 }
 
-type phase int
-
-const (
-	phase1 = iota
-	phase2
-)
-
-func updatePresubmitsAlwaysRunAndOptionalFields(jobConfig *config.JobConfig, releaseSemver *querier.SemVer) (updated bool, phase phase) {
-	jobsToCheck := map[string]string{}
-	for _, sigName := range prowjobconfigs.SigNames {
-		jobsToCheck[prowjobconfigs.CreatePresubmitJobName(releaseSemver, sigName)] = ""
-	}
-	jobsToCheck[prowjobconfigs.CreatePresubmitJobName(releaseSemver, "sig-compute-serial")] = ""
-
-	for index := range jobConfig.PresubmitsStatic[prowjobconfigs.OrgAndRepoForJobConfig] {
-		job := &jobConfig.PresubmitsStatic[prowjobconfigs.OrgAndRepoForJobConfig][index]
-		name := job.Name
-		if _, exists := jobsToCheck[name]; !exists {
-			continue
-		}
-
-		// phase 1: always_run: false -> true
-		if !job.AlwaysRun {
-			job.AlwaysRun = true
-			updated = true
-			phase = phase1
-
-			// -- fix skip_report: true -> false
-			job.SkipReport = false
-
-			continue
-		}
-
-		// phase 2: optional: true -> false
-		if job.Optional {
-			job.Optional = false
-			updated = true
-			phase = phase2
-		}
-
-	}
-
-	return
-}
-
 func setPresubmitsToRunBeforeMergeOnly(jobConfig *config.JobConfig, releaseSemver *querier.SemVer) {
 	jobsToCheck := map[string]string{}
-	for _, sigName := range prowjobconfigs.SigNames {
-		jobsToCheck[prowjobconfigs.CreatePresubmitJobName(releaseSemver, sigName)] = ""
+	for _, sigName := range prowjobconfigs.PresubmitSigNames {
+		jobsToCheck[prowjobconfigs.CreatePresubmitJobName(releaseSemver, sigName)] = sigName
 	}
-	jobsToCheck[prowjobconfigs.CreatePresubmitJobName(releaseSemver, "sig-compute-serial")] = ""
 
 	for index := range jobConfig.PresubmitsStatic[prowjobconfigs.OrgAndRepoForJobConfig] {
 		job := &jobConfig.PresubmitsStatic[prowjobconfigs.OrgAndRepoForJobConfig][index]
 		name := job.Name
-		if _, exists := jobsToCheck[name]; !exists {
+		sig, exists := jobsToCheck[name]
+		if !exists {
 			continue
 		}
+
+		delete(job.Annotations, "phased.kubevirt.io/phase")
 
 		if job.AlwaysRun {
 			job.AlwaysRun = false
 		}
 
-		if !job.RunBeforeMerge {
-			job.RunBeforeMerge = true
+		if sig == "sig-network-smoke" {
+			job.Optional = true
+		}
+		job.RunBeforeMerge = !job.Optional
+		if sig == "sig-network" {
+			setNetworkSmokeEnv(job, false)
 		}
 	}
 }

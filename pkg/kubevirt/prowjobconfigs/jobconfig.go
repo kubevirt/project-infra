@@ -33,6 +33,17 @@ var SigNames = []string{
 	"sig-storage",
 }
 
+// PresubmitSigNames includes the split compute and smoke lanes. Periodics keep
+// using SigNames because their compute and network suites are not split.
+var PresubmitSigNames = []string{
+	"sig-compute",
+	"sig-compute-serial",
+	"sig-network",
+	"sig-network-smoke",
+	"sig-operator",
+	"sig-storage",
+}
+
 var cronRegex *regexp.Regexp
 
 func init() {
