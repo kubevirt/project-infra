@@ -84,11 +84,8 @@ func (t TopXTests) Less(i, j int) bool {
 	//         thus [Wed, Tue, Mon] is more recent than [Tue, Mon, Sun]
 	// 2) sum(mostRecentSetOfFailures(i)) > sum(mostRecentSetOfFailures(j))
 	tIFailuresPerDaySum, tJFailuresPerDaySum := 0, 0
-	daysInThePast := t[i].daysInThePast
-	if daysInThePast < t[j].daysInThePast {
-		daysInThePast = t[j].daysInThePast
-	}
-	for day := 0; day < daysInThePast; day++ {
+	daysInThePast := max(t[i].daysInThePast, t[j].daysInThePast)
+	for day := range daysInThePast {
 		dayForFailure := time.Now().Add(time.Duration(-1*day*24) * time.Hour)
 		dateKeyForFailure := dayForFailure.Format(time.DateOnly) + "T00:00:00Z"
 		tIFailuresPerDay, iExists := t[i].FailuresPerDay[dateKeyForFailure]

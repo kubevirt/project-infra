@@ -137,7 +137,7 @@ var _ = Describe("builds.go", func() {
 			var wg sync.WaitGroup
 			wg.Add(numberOfThreads)
 			var buildDataGetters []*DurationBasedMockBuildDataGetter
-			for i := 0; i < numberOfThreads; i++ {
+			for range numberOfThreads {
 				buildDataGetter := &DurationBasedMockBuildDataGetter{start: time.Now(), durationIndex: []time.Duration{100 * time.Millisecond, 1000 * time.Millisecond}, build: []*gojenkins.Build{nil, {}}, err: []error{fmt.Errorf("%d", http.StatusGatewayTimeout), nil}}
 				go func() {
 					defer wg.Done()
@@ -156,7 +156,7 @@ var _ = Describe("builds.go", func() {
 			var wg sync.WaitGroup
 			numberOfThreads := 5
 			wg.Add(numberOfThreads)
-			for i := 0; i < numberOfThreads; i++ {
+			for range numberOfThreads {
 				go func() {
 					defer wg.Done()
 					_, _, _ = getBuildFromGetterWithRetry(buildDataGetter, int64(42), entry)

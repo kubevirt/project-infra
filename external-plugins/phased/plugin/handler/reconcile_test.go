@@ -94,9 +94,9 @@ func serveRecoveryConfig(h *GitHubEventsHandler, jobs []config.Presubmit) (*atom
 			return
 		}
 		loads.Add(1)
-		cfg := config.Config{JobConfig: config.JobConfig{PresubmitsStatic: map[string][]config.Presubmit{
+		cfg := config.Config{PresubmitsStatic: map[string][]config.Presubmit{
 			"kubevirt/kubevirt": current.Load().([]config.Presubmit),
-		}}}
+		}}
 		Expect(json.NewEncoder(w).Encode(cfg)).To(Succeed())
 	}))
 	DeferCleanup(server.Close)

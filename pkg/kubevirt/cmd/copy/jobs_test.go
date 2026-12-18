@@ -238,24 +238,20 @@ func Test_copyPeriodicJobsForNewProvider(t *testing.T) {
 				jobConfig: &config.JobConfig{
 					Periodics: []config.Periodic{
 						{
-							JobBase: config.JobBase{
-								Labels: map[string]string{},
-								Name:   prowjobconfigs.CreatePeriodicJobName(semver("1", "21", "0"), "sig-network"),
-								Spec: &corev1.PodSpec{
-									Containers: []corev1.Container{
-										{
-											Env: []corev1.EnvVar{},
-										},
+							Labels: map[string]string{},
+							Name:   prowjobconfigs.CreatePeriodicJobName(semver("1", "21", "0"), "sig-network"),
+							Spec: &corev1.PodSpec{
+								Containers: []corev1.Container{
+									{
+										Env: []corev1.EnvVar{},
 									},
 								},
-								UtilityConfig: config.UtilityConfig{
-									ExtraRefs: []v1.Refs{
-										{
-											Org:     "kubevirt",
-											Repo:    "kubevirt",
-											BaseRef: "main",
-										},
-									},
+							},
+							ExtraRefs: []v1.Refs{
+								{
+									Org:     "kubevirt",
+									Repo:    "kubevirt",
+									BaseRef: "main",
 								},
 							},
 							Interval: "",
@@ -271,24 +267,20 @@ func Test_copyPeriodicJobsForNewProvider(t *testing.T) {
 			wantJobConfig: &config.JobConfig{
 				Periodics: []config.Periodic{
 					{
-						JobBase: config.JobBase{
-							Labels: map[string]string{},
-							Name:   prowjobconfigs.CreatePeriodicJobName(semver("1", "21", "0"), "sig-network"),
-							Spec: &corev1.PodSpec{
-								Containers: []corev1.Container{
-									{
-										Env: []corev1.EnvVar{},
-									},
+						Labels: map[string]string{},
+						Name:   prowjobconfigs.CreatePeriodicJobName(semver("1", "21", "0"), "sig-network"),
+						Spec: &corev1.PodSpec{
+							Containers: []corev1.Container{
+								{
+									Env: []corev1.EnvVar{},
 								},
 							},
-							UtilityConfig: config.UtilityConfig{
-								ExtraRefs: []v1.Refs{
-									{
-										Org:     "kubevirt",
-										Repo:    "kubevirt",
-										BaseRef: "main",
-									},
-								},
+						},
+						ExtraRefs: []v1.Refs{
+							{
+								Org:     "kubevirt",
+								Repo:    "kubevirt",
+								BaseRef: "main",
 							},
 						},
 						Interval: "",
@@ -296,25 +288,21 @@ func Test_copyPeriodicJobsForNewProvider(t *testing.T) {
 						Tags:     nil,
 					},
 					{
-						JobBase: config.JobBase{
-							Annotations: map[string]string{},
-							Labels:      map[string]string{},
-							Name:        prowjobconfigs.CreatePeriodicJobName(semver("1", "22", "0"), "sig-network"),
-							Spec: &corev1.PodSpec{
-								Containers: []corev1.Container{
-									{
-										Env: []corev1.EnvVar{},
-									},
+						Annotations: map[string]string{},
+						Labels:      map[string]string{},
+						Name:        prowjobconfigs.CreatePeriodicJobName(semver("1", "22", "0"), "sig-network"),
+						Spec: &corev1.PodSpec{
+							Containers: []corev1.Container{
+								{
+									Env: []corev1.EnvVar{},
 								},
 							},
-							UtilityConfig: config.UtilityConfig{
-								ExtraRefs: []v1.Refs{
-									{
-										Org:     "kubevirt",
-										Repo:    "kubevirt",
-										BaseRef: "main",
-									},
-								},
+						},
+						ExtraRefs: []v1.Refs{
+							{
+								Org:     "kubevirt",
+								Repo:    "kubevirt",
+								BaseRef: "main",
 							},
 						},
 						Interval: "",
@@ -331,29 +319,25 @@ func Test_copyPeriodicJobsForNewProvider(t *testing.T) {
 				jobConfig: &config.JobConfig{
 					Periodics: []config.Periodic{
 						{
-							JobBase: config.JobBase{
-								Annotations: map[string]string{
-									"your-annotation": "value-goes-here",
-								},
-								Labels: map[string]string{
-									"your-label": "value-goes-here",
-								},
-								Name: prowjobconfigs.CreatePeriodicJobName(semver("1", "21", "0"), "sig-network"),
-								Spec: &corev1.PodSpec{
-									Containers: []corev1.Container{
-										{
-											Env: []corev1.EnvVar{},
-										},
+							Annotations: map[string]string{
+								"your-annotation": "value-goes-here",
+							},
+							Labels: map[string]string{
+								"your-label": "value-goes-here",
+							},
+							Name: prowjobconfigs.CreatePeriodicJobName(semver("1", "21", "0"), "sig-network"),
+							Spec: &corev1.PodSpec{
+								Containers: []corev1.Container{
+									{
+										Env: []corev1.EnvVar{},
 									},
 								},
-								UtilityConfig: config.UtilityConfig{
-									ExtraRefs: []v1.Refs{
-										{
-											Org:     "kubevirt",
-											Repo:    "kubevirt",
-											BaseRef: "main",
-										},
-									},
+							},
+							ExtraRefs: []v1.Refs{
+								{
+									Org:     "kubevirt",
+									Repo:    "kubevirt",
+									BaseRef: "main",
 								},
 							},
 							Interval: "",
@@ -369,29 +353,25 @@ func Test_copyPeriodicJobsForNewProvider(t *testing.T) {
 			wantJobConfig: &config.JobConfig{
 				Periodics: []config.Periodic{
 					{
-						JobBase: config.JobBase{
-							Annotations: map[string]string{
-								"your-annotation": "value-goes-here",
-							},
-							Labels: map[string]string{
-								"your-label": "value-goes-here",
-							},
-							Name: prowjobconfigs.CreatePeriodicJobName(semver("1", "21", "0"), "sig-network"),
-							Spec: &corev1.PodSpec{
-								Containers: []corev1.Container{
-									{
-										Env: []corev1.EnvVar{},
-									},
+						Annotations: map[string]string{
+							"your-annotation": "value-goes-here",
+						},
+						Labels: map[string]string{
+							"your-label": "value-goes-here",
+						},
+						Name: prowjobconfigs.CreatePeriodicJobName(semver("1", "21", "0"), "sig-network"),
+						Spec: &corev1.PodSpec{
+							Containers: []corev1.Container{
+								{
+									Env: []corev1.EnvVar{},
 								},
 							},
-							UtilityConfig: config.UtilityConfig{
-								ExtraRefs: []v1.Refs{
-									{
-										Org:     "kubevirt",
-										Repo:    "kubevirt",
-										BaseRef: "main",
-									},
-								},
+						},
+						ExtraRefs: []v1.Refs{
+							{
+								Org:     "kubevirt",
+								Repo:    "kubevirt",
+								BaseRef: "main",
 							},
 						},
 						Interval: "",
@@ -399,29 +379,25 @@ func Test_copyPeriodicJobsForNewProvider(t *testing.T) {
 						Tags:     nil,
 					},
 					{
-						JobBase: config.JobBase{
-							Annotations: map[string]string{
-								"your-annotation": "value-goes-here",
-							},
-							Labels: map[string]string{
-								"your-label": "value-goes-here",
-							},
-							Name: prowjobconfigs.CreatePeriodicJobName(semver("1", "22", "0"), "sig-network"),
-							Spec: &corev1.PodSpec{
-								Containers: []corev1.Container{
-									{
-										Env: []corev1.EnvVar{},
-									},
+						Annotations: map[string]string{
+							"your-annotation": "value-goes-here",
+						},
+						Labels: map[string]string{
+							"your-label": "value-goes-here",
+						},
+						Name: prowjobconfigs.CreatePeriodicJobName(semver("1", "22", "0"), "sig-network"),
+						Spec: &corev1.PodSpec{
+							Containers: []corev1.Container{
+								{
+									Env: []corev1.EnvVar{},
 								},
 							},
-							UtilityConfig: config.UtilityConfig{
-								ExtraRefs: []v1.Refs{
-									{
-										Org:     "kubevirt",
-										Repo:    "kubevirt",
-										BaseRef: "main",
-									},
-								},
+						},
+						ExtraRefs: []v1.Refs{
+							{
+								Org:     "kubevirt",
+								Repo:    "kubevirt",
+								BaseRef: "main",
 							},
 						},
 						Interval: "",
@@ -438,44 +414,6 @@ func Test_copyPeriodicJobsForNewProvider(t *testing.T) {
 				jobConfig: &config.JobConfig{
 					Periodics: []config.Periodic{
 						{
-							JobBase: config.JobBase{
-								Labels: map[string]string{},
-								Name:   prowjobconfigs.CreatePeriodicJobName(semver("1", "21", "0"), "sig-network"),
-								Spec: &corev1.PodSpec{
-									Containers: []corev1.Container{
-										{
-											Env: []corev1.EnvVar{
-												{
-													Name:  "Test1",
-													Value: "Blah1",
-												},
-											},
-										},
-										{
-											Env: []corev1.EnvVar{
-												{
-													Name:  "TARGET",
-													Value: "k8s-1.21-sig-network",
-												},
-											},
-										},
-									},
-								},
-							},
-							Interval: "",
-							Cron:     "0 1,7,13,19 * * *",
-							Tags:     nil,
-						},
-					},
-				},
-				targetProviderReleaseSemver: semver("1", "22", "0"),
-				sourceProviderReleaseSemver: semver("1", "21", "0"),
-			},
-			wantUpdated: true,
-			wantJobConfig: &config.JobConfig{
-				Periodics: []config.Periodic{
-					{
-						JobBase: config.JobBase{
 							Labels: map[string]string{},
 							Name:   prowjobconfigs.CreatePeriodicJobName(semver("1", "21", "0"), "sig-network"),
 							Spec: &corev1.PodSpec{
@@ -498,32 +436,64 @@ func Test_copyPeriodicJobsForNewProvider(t *testing.T) {
 									},
 								},
 							},
+							Interval: "",
+							Cron:     "0 1,7,13,19 * * *",
+							Tags:     nil,
+						},
+					},
+				},
+				targetProviderReleaseSemver: semver("1", "22", "0"),
+				sourceProviderReleaseSemver: semver("1", "21", "0"),
+			},
+			wantUpdated: true,
+			wantJobConfig: &config.JobConfig{
+				Periodics: []config.Periodic{
+					{
+						Labels: map[string]string{},
+						Name:   prowjobconfigs.CreatePeriodicJobName(semver("1", "21", "0"), "sig-network"),
+						Spec: &corev1.PodSpec{
+							Containers: []corev1.Container{
+								{
+									Env: []corev1.EnvVar{
+										{
+											Name:  "Test1",
+											Value: "Blah1",
+										},
+									},
+								},
+								{
+									Env: []corev1.EnvVar{
+										{
+											Name:  "TARGET",
+											Value: "k8s-1.21-sig-network",
+										},
+									},
+								},
+							},
 						},
 						Interval: "",
 						Cron:     "0 1,7,13,19 * * *",
 						Tags:     nil,
 					},
 					{
-						JobBase: config.JobBase{
-							Annotations: map[string]string{},
-							Labels:      map[string]string{},
-							Name:        prowjobconfigs.CreatePeriodicJobName(semver("1", "22", "0"), "sig-network"),
-							Spec: &corev1.PodSpec{
-								Containers: []corev1.Container{
-									{
-										Env: []corev1.EnvVar{
-											{
-												Name:  "Test1",
-												Value: "Blah1",
-											},
+						Annotations: map[string]string{},
+						Labels:      map[string]string{},
+						Name:        prowjobconfigs.CreatePeriodicJobName(semver("1", "22", "0"), "sig-network"),
+						Spec: &corev1.PodSpec{
+							Containers: []corev1.Container{
+								{
+									Env: []corev1.EnvVar{
+										{
+											Name:  "Test1",
+											Value: "Blah1",
 										},
 									},
-									{
-										Env: []corev1.EnvVar{
-											{
-												Name:  "TARGET",
-												Value: "k8s-1.22-sig-network",
-											},
+								},
+								{
+									Env: []corev1.EnvVar{
+										{
+											Name:  "TARGET",
+											Value: "k8s-1.22-sig-network",
 										},
 									},
 								},
@@ -543,17 +513,15 @@ func Test_copyPeriodicJobsForNewProvider(t *testing.T) {
 				jobConfig: &config.JobConfig{
 					Periodics: []config.Periodic{
 						{
-							JobBase: config.JobBase{
-								Labels: map[string]string{},
-								Name:   prowjobconfigs.CreatePeriodicJobName(semver("1", "21", "0"), "sig-network"),
-								Spec: &corev1.PodSpec{
-									Containers: []corev1.Container{
-										{
-											Env: []corev1.EnvVar{
-												{
-													Name:  "TARGET",
-													Value: "k8s-1.21-sig-network",
-												},
+							Labels: map[string]string{},
+							Name:   prowjobconfigs.CreatePeriodicJobName(semver("1", "21", "0"), "sig-network"),
+							Spec: &corev1.PodSpec{
+								Containers: []corev1.Container{
+									{
+										Env: []corev1.EnvVar{
+											{
+												Name:  "TARGET",
+												Value: "k8s-1.21-sig-network",
 											},
 										},
 									},
@@ -564,18 +532,16 @@ func Test_copyPeriodicJobsForNewProvider(t *testing.T) {
 							Tags:     nil,
 						},
 						{
-							JobBase: config.JobBase{
-								Annotations: map[string]string{},
-								Labels:      map[string]string{},
-								Name:        prowjobconfigs.CreatePeriodicJobName(semver("1", "22", "0"), "sig-network"),
-								Spec: &corev1.PodSpec{
-									Containers: []corev1.Container{
-										{
-											Env: []corev1.EnvVar{
-												{
-													Name:  "TARGET",
-													Value: "k8s-1.22-sig-network",
-												},
+							Annotations: map[string]string{},
+							Labels:      map[string]string{},
+							Name:        prowjobconfigs.CreatePeriodicJobName(semver("1", "22", "0"), "sig-network"),
+							Spec: &corev1.PodSpec{
+								Containers: []corev1.Container{
+									{
+										Env: []corev1.EnvVar{
+											{
+												Name:  "TARGET",
+												Value: "k8s-1.22-sig-network",
 											},
 										},
 									},
@@ -594,17 +560,15 @@ func Test_copyPeriodicJobsForNewProvider(t *testing.T) {
 			wantJobConfig: &config.JobConfig{
 				Periodics: []config.Periodic{
 					{
-						JobBase: config.JobBase{
-							Labels: map[string]string{},
-							Name:   prowjobconfigs.CreatePeriodicJobName(semver("1", "21", "0"), "sig-network"),
-							Spec: &corev1.PodSpec{
-								Containers: []corev1.Container{
-									{
-										Env: []corev1.EnvVar{
-											{
-												Name:  "TARGET",
-												Value: "k8s-1.21-sig-network",
-											},
+						Labels: map[string]string{},
+						Name:   prowjobconfigs.CreatePeriodicJobName(semver("1", "21", "0"), "sig-network"),
+						Spec: &corev1.PodSpec{
+							Containers: []corev1.Container{
+								{
+									Env: []corev1.EnvVar{
+										{
+											Name:  "TARGET",
+											Value: "k8s-1.21-sig-network",
 										},
 									},
 								},
@@ -615,18 +579,16 @@ func Test_copyPeriodicJobsForNewProvider(t *testing.T) {
 						Tags:     nil,
 					},
 					{
-						JobBase: config.JobBase{
-							Annotations: map[string]string{},
-							Labels:      map[string]string{},
-							Name:        prowjobconfigs.CreatePeriodicJobName(semver("1", "22", "0"), "sig-network"),
-							Spec: &corev1.PodSpec{
-								Containers: []corev1.Container{
-									{
-										Env: []corev1.EnvVar{
-											{
-												Name:  "TARGET",
-												Value: "k8s-1.22-sig-network",
-											},
+						Annotations: map[string]string{},
+						Labels:      map[string]string{},
+						Name:        prowjobconfigs.CreatePeriodicJobName(semver("1", "22", "0"), "sig-network"),
+						Spec: &corev1.PodSpec{
+							Containers: []corev1.Container{
+								{
+									Env: []corev1.EnvVar{
+										{
+											Name:  "TARGET",
+											Value: "k8s-1.22-sig-network",
 										},
 									},
 								},
@@ -790,37 +752,33 @@ func createPresubmitJobForRelease(semver *querier.SemVer, sigName string, always
 	res := config.Presubmit{
 		AlwaysRun: alwaysRun,
 		Optional:  optional,
-		JobBase: config.JobBase{
-			Annotations: map[string]string{
-				"fork-per-Release":    "true",
-				"testgrid-dashboards": "kubevirt-presubmits",
-			},
-			Labels: map[string]string{
-				"preset-docker-mirror-proxy": "true",
-				"preset-shared-images":       "true",
-			},
-			Name: prowjobconfigs.CreatePresubmitJobName(semver, sigName),
-			Spec: &corev1.PodSpec{
-				Containers: []corev1.Container{
-					{
-						Env: []corev1.EnvVar{
-							{
-								Name:  "WHATEVER",
-								Value: "should stay unchanged",
-							},
-							{
-								Name:  "TARGET",
-								Value: prowjobconfigs.CreatePresubmitTargetValue(semver, sigName),
-							},
+		Annotations: map[string]string{
+			"fork-per-Release":    "true",
+			"testgrid-dashboards": "kubevirt-presubmits",
+		},
+		Labels: map[string]string{
+			"preset-docker-mirror-proxy": "true",
+			"preset-shared-images":       "true",
+		},
+		Name: prowjobconfigs.CreatePresubmitJobName(semver, sigName),
+		Spec: &corev1.PodSpec{
+			Containers: []corev1.Container{
+				{
+					Env: []corev1.EnvVar{
+						{
+							Name:  "WHATEVER",
+							Value: "should stay unchanged",
+						},
+						{
+							Name:  "TARGET",
+							Value: prowjobconfigs.CreatePresubmitTargetValue(semver, sigName),
 						},
 					},
 				},
 			},
 		},
-		Reporter: config.Reporter{
-			SkipReport: skipReport,
-		},
-		Brancher: brancher,
+		SkipReport: skipReport,
+		Brancher:   brancher,
 	}
 	return res
 }
