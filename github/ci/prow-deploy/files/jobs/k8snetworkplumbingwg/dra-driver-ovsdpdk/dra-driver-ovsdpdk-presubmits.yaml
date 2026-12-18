@@ -1,0 +1,36 @@
+---
+presubmits:
+  k8snetworkplumbingwg/dra-driver-ovsdpdk:
+    - name: pull-e2e-dra-driver-ovsdpdk
+      context: pull-e2e-dra-driver-ovsdpdk
+      branches:
+        - ^main$
+      always_run: true
+      optional: false
+      cluster: prow-workloads
+      decoration_config:
+        timeout: 3h
+        grace_period: 5m
+      max_concurrency: 6
+      labels:
+        preset-podman-in-container-enabled: "true"
+        preset-docker-mirror-proxy: "true"
+        preset-shared-images: "true"
+      spec:
+        nodeSelector:
+          type: bare-metal-external
+        containers:
+          - image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+            securityContext:
+              privileged: true
+            resources:
+              requests:
+                memory: "52Gi"
+            env:
+              - name: CI
+                value: "true"
+            command:
+              - "/usr/local/bin/runner.sh"
+              - "/bin/sh"
+              - "-c"
+              - "automation/e2e.sh"
