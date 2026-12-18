@@ -2583,3 +2583,72 @@ presubmits:
             memory: 8Gi
         securityContext:
           privileged: true
+  - always_run: false
+    annotations:
+      testgrid-create-test-group: "false"
+    branches: ["^main$"]
+    cluster: prow-workloads
+    decoration_config:
+      skip_cloning: true
+      timeout: 30m
+      grace_period: 2m
+    labels:
+      preset-enmaas-credentials: "true"
+    max_concurrency: 1
+    name: pull-kubevirt-analyze-pr-builds
+    optional: true
+    rerun_command: /test pull-kubevirt-analyze-pr-builds
+    skip_report: true
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        runAsNonRoot: true
+      containers:
+        - name: analyzer
+          image: quay.io/dhiller/ci-health-analyzer:v202612041359-772b385
+          command: ["/bin/bash", "/usr/local/bin/ci-health-analyzer"]
+          args: ["analyze"]
+          workingDir: /workspace/ci-health
+          env:
+            - name: OPENCODE_MODEL
+              value: openai/gpt-6.1-sol
+          resources:
+            requests:
+              cpu: "1"
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+          volumeMounts:
+            - name: report
+              mountPath: /report
+        - name: commenter
+          image: quay.io/dhiller/ci-health-analyzer:v202612041359-772b385
+          command: ["/bin/bash", "/usr/local/bin/ci-health-analyzer"]
+          args: ["comment"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: report
+              mountPath: /report
+              readOnly: true
+            - name: github-token
+              mountPath: /etc/github
+              readOnly: true
+      volumes:
+        - name: report
+          emptyDir: {}
+        - name: github-token
+          secret:
+            secretName: commenter-oauth-token
+            items:
+              - key: oauth
+                path: oauth
+    trigger: '(?m)^/test pull-kubevirt-analyze-pr-builds\s*$'
