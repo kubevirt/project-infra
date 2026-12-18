@@ -2014,6 +2014,7 @@ presubmits:
     annotations:
       fork-per-release: "true"
       testgrid-dashboards: kubevirt-presubmits
+      phased.kubevirt.io/phase: "1"
     cluster: prow-workloads
     decoration_config:
       grace_period: 5m0s
