@@ -685,7 +685,7 @@ presubmits:
       securityContext:
         runAsUser: 0
       containers:
-        - image: quay.io/kubevirtci/prow-deploy:v202611280053-b80cedc
+        - image: quay.io/kubevirtci/prow-deploy:v202612170052-50a0c5a
           env:
           - name: DEPLOY_ENVIRONMENT
             value: "kubevirtci-testing"

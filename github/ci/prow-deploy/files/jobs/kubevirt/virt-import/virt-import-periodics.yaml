@@ -27,7 +27,7 @@ periodics:
       env:
       - name: GO_MOD_PATH
         value: "go.mod"
-      image: quay.io/kubevirtci/pr-creator:v20261213-d39c501
+      image: quay.io/kubevirtci/pr-creator:v20261217-50a0c5a
       resources:
         requests:
           memory: 200Mi
