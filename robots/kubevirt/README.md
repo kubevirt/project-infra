@@ -67,6 +67,8 @@ Presubmit jobs will be created with
 
 to avoid them failing all the time until the new provider is integrated into kubevirt/kubevirt.
 
+Copied presubmit and periodic jobs get `ci.kubevirt.io/k8s-version`, `ci.kubevirt.io/sig`, and `ci.kubevirt.io/provider` from the new job name. A new Kubernetes version does not keep the previous lane's selection labels.
+
 ```
 Usage:
 kubevirt copy jobs [flags]

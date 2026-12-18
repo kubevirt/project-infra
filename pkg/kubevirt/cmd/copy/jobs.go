@@ -76,6 +76,10 @@ Presubmit jobs will be created with
 	optional: true
 
 to avoid them failing all the time until the new provider is integrated into kubevirt/kubevirt.
+
+Copied presubmit and periodic jobs get ci.kubevirt.io/k8s-version, ci.kubevirt.io/sig, and
+ci.kubevirt.io/provider from the new job name. A new Kubernetes version does not keep the
+previous lane's selection labels.
 `, shortUse, strings.Join(prowjobconfigs.SigNames, ", ")),
 	RunE: run,
 }
@@ -252,6 +256,7 @@ func copyPresubmitJobsForNewProvider(jobConfig *config.JobConfig, targetProvider
 		}
 		newJob.Name = targetJobName
 		newJob.Optional = true
+		newJob.Labels = prowjobconfigs.ApplySelectionLabels(newJob.Labels, newJob.Name)
 		jobConfig.PresubmitsStatic[prowjobconfigs.OrgAndRepoForJobConfig] = append(jobConfig.PresubmitsStatic[prowjobconfigs.OrgAndRepoForJobConfig], newJob)
 
 		updated = true
@@ -316,6 +321,7 @@ func copyPeriodicJobsForNewProvider(jobConfig *config.JobConfig, targetProviderR
 			}
 		}
 		newJob.Name = targetJobName
+		newJob.Labels = prowjobconfigs.ApplySelectionLabels(newJob.Labels, newJob.Name)
 		jobConfig.Periodics = append(jobConfig.Periodics, newJob)
 
 		updated = true
