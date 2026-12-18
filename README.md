@@ -69,3 +69,4 @@ For common contributor tasks, start with:
 * [CI image development and publishing](images/README.md)
 * [Label configuration and synchronization](docs/labels-management.md)
 * [Generated label listing and update procedure](docs/labels.md)
+* [Phased lane order visualization and update procedure](docs/phased-lanes.md)
