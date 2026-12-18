@@ -31,6 +31,10 @@ plugins:
     plugins:
     - trigger
 
+  k8snetworkplumbingwg/dra-driver-ovsdpdk:
+    plugins:
+    - trigger
+
   # we don't get events from there, it has no effect
   # but it is needed to host jobs on our prow and still
   # have a consistent valid config.
