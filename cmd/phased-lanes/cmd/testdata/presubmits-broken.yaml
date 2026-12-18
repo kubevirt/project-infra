@@ -1,0 +1,4 @@
+presubmits:
+  kubevirt/kubevirt:
+  - name: pull-kubevirt-broken
+    this_is_not_valid_yaml: {{{

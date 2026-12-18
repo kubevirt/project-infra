@@ -17,7 +17,7 @@ ifndef COVERAGE_TARGETS
 	export COVERAGE_TARGETS
 endif
 
-.PHONY: all clean deps-update update-labels install-metrics-binaries lint periodic-jobs-gantt periodic-jobs-spread periodic-jobs-spread-dry-run $(limiter) $(flake-report-writer) $(querier) $(kubevirtci) $(flake-issue-creator)
+.PHONY: all clean deps-update update-labels update-phased-lanes-doc install-metrics-binaries lint periodic-jobs-gantt periodic-jobs-spread periodic-jobs-spread-dry-run $(limiter) $(flake-report-writer) $(querier) $(kubevirtci) $(flake-issue-creator)
 all: deps-update $(limiter) $(flake-report-writer) $(querier) $(kubevirtci) $(flake-issue-creator)
 
 lint-clean:
@@ -43,6 +43,9 @@ test: build
 
 update-labels:
 	./hack/labels/update.sh
+
+update-phased-lanes-doc:
+	go run ./cmd/phased-lanes update
 
 lint:
 	./hack/lint.sh
