@@ -1599,7 +1599,7 @@ presubmits:
           value: "true"
         - name: KUBEVIRT_WITH_ETC_CAPACITY
           value: 1G
-        image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+        image: quay.io/caabr2/rootless-bootstrap:v20261220-e8b75c6
         resources:
           requests:
             memory: 52Gi
@@ -2047,7 +2047,7 @@ presubmits:
           value: "true"
         - name: KUBEVIRT_WITH_ETC_CAPACITY
           value: 1G
-        image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+        image: quay.io/caabr2/rootless-bootstrap:v20261220-e8b75c6
         resources:
           requests:
             memory: 52Gi
@@ -2464,7 +2464,7 @@ presubmits:
           value: "true"
         - name: KUBEVIRT_WITH_ETC_CAPACITY
           value: 1G
-        image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+        image: quay.io/caabr2/rootless-bootstrap:v20261220-e8b75c6
         resources:
           requests:
             memory: 52Gi
