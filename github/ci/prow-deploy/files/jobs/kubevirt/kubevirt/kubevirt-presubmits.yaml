@@ -1603,8 +1603,6 @@ presubmits:
         resources:
           requests:
             memory: 52Gi
-        securityContext:
-          privileged: true
       nodeSelector:
         type: bare-metal-external
   - always_run: false
@@ -2051,8 +2049,6 @@ presubmits:
         resources:
           requests:
             memory: 52Gi
-        securityContext:
-          privileged: true
       nodeSelector:
         type: bare-metal-external
   - always_run: false
@@ -2468,8 +2464,6 @@ presubmits:
         resources:
           requests:
             memory: 52Gi
-        securityContext:
-          privileged: true
       nodeSelector:
         type: bare-metal-external
   - always_run: false
