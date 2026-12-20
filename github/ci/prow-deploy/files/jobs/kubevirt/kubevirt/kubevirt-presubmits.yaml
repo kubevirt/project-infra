@@ -1567,6 +1567,7 @@ presubmits:
       fork-per-release: "true"
       testgrid-dashboards: kubevirt-presubmits
       phased.kubevirt.io/phase: "1"
+      io.kubernetes.cri-o.Devices: /dev/net/tun
     cluster: prow-workloads
     decoration_config:
       grace_period: 5m0s
@@ -1587,7 +1588,18 @@ presubmits:
       - args:
         - /bin/sh
         - -c
-        - automation/test.sh
+        - |
+          echo "=== ROOTLESS PROBE START $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
+          echo "--- pod userns (init userns expected: '0 0 4294967295') ---"
+          cat /proc/1/uid_map 2>&1
+          echo "--- seccomp posture (0=unconfined, 2=filtered) ---"
+          grep -E '^(Seccomp|CapEff)' /proc/1/status 2>&1
+          echo "--- device nodes ---"
+          ls -l /dev/net/tun /dev/kvm 2>&1
+          (exec 3<>/dev/net/tun) && echo "TUN-OPENABLE" || echo "TUN-NOT-OPENABLE"
+          (exec 4<>/dev/kvm) && echo "KVM-OPENABLE" || echo "KVM-NOT-OPENABLE"
+          echo "=== ROOTLESS PROBE END ==="
+          automation/test.sh
         command:
         - /usr/local/bin/runner.sh
         env:
@@ -2013,6 +2025,7 @@ presubmits:
       fork-per-release: "true"
       testgrid-dashboards: kubevirt-presubmits
       phased.kubevirt.io/phase: "1"
+      io.kubernetes.cri-o.Devices: /dev/net/tun
     cluster: prow-workloads
     decoration_config:
       grace_period: 5m0s
@@ -2033,7 +2046,18 @@ presubmits:
       - args:
         - /bin/sh
         - -c
-        - automation/test.sh
+        - |
+          echo "=== ROOTLESS PROBE START $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
+          echo "--- pod userns (init userns expected: '0 0 4294967295') ---"
+          cat /proc/1/uid_map 2>&1
+          echo "--- seccomp posture (0=unconfined, 2=filtered) ---"
+          grep -E '^(Seccomp|CapEff)' /proc/1/status 2>&1
+          echo "--- device nodes ---"
+          ls -l /dev/net/tun /dev/kvm 2>&1
+          (exec 3<>/dev/net/tun) && echo "TUN-OPENABLE" || echo "TUN-NOT-OPENABLE"
+          (exec 4<>/dev/kvm) && echo "KVM-OPENABLE" || echo "KVM-NOT-OPENABLE"
+          echo "=== ROOTLESS PROBE END ==="
+          automation/test.sh
         command:
         - /usr/local/bin/runner.sh
         env:
@@ -2430,6 +2454,7 @@ presubmits:
       fork-per-release: "true"
       testgrid-dashboards: kubevirt-presubmits
       phased.kubevirt.io/phase: "1"
+      io.kubernetes.cri-o.Devices: /dev/net/tun
     cluster: prow-workloads
     decoration_config:
       grace_period: 5m0s
@@ -2450,7 +2475,18 @@ presubmits:
       - args:
         - /bin/sh
         - -c
-        - automation/test.sh
+        - |
+          echo "=== ROOTLESS PROBE START $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
+          echo "--- pod userns (init userns expected: '0 0 4294967295') ---"
+          cat /proc/1/uid_map 2>&1
+          echo "--- seccomp posture (0=unconfined, 2=filtered) ---"
+          grep -E '^(Seccomp|CapEff)' /proc/1/status 2>&1
+          echo "--- device nodes ---"
+          ls -l /dev/net/tun /dev/kvm 2>&1
+          (exec 3<>/dev/net/tun) && echo "TUN-OPENABLE" || echo "TUN-NOT-OPENABLE"
+          (exec 4<>/dev/kvm) && echo "KVM-OPENABLE" || echo "KVM-NOT-OPENABLE"
+          echo "=== ROOTLESS PROBE END ==="
+          automation/test.sh
         command:
         - /usr/local/bin/runner.sh
         env:
