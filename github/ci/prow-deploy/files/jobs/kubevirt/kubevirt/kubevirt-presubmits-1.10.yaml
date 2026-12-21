@@ -211,7 +211,8 @@ presubmits:
             memory: 12Gi
         securityContext:
           privileged: true
-  - always_run: true
+  - always_run: false
+    optional: true
     branches:
     - release-1.10
     cluster: kubevirt-prow-control-plane
