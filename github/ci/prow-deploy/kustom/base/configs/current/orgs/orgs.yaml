@@ -658,6 +658,12 @@ orgs:
         has_projects: true
         has_wiki: true
         has_issues: true
+      kubevirtbmc:
+        description: Cloud-native virtual BMC serving Redfish and IPMI for KubeVirt virtual machines
+        default_branch: main
+        has_projects: true
+        has_wiki: true
+        has_issues: true
     teams:
       QE:
         description: ""
@@ -1271,6 +1277,15 @@ orgs:
           virt-import: admin
           virt-import-api: admin
           virt-import-client-go: admin
+      kubevirtbmc-maintainers:
+        description: "Maintainers of kubevirtbmc"
+        privacy: closed
+        maintainers:
+          - anishbista60
+          - halfcrazy
+          - starbops
+        repos:
+          kubevirtbmc: admin
     roles:
       security_manager:
         teams:
