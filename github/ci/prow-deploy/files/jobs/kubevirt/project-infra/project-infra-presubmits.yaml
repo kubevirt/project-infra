@@ -128,6 +128,10 @@ presubmits:
         - "/bin/sh"
         - "-ce"
         - |
+          # The shared-images-controller (part of the root go module) pulls in
+          # cgo packages requiring the gpgme and btrfs C libraries for
+          # type-checking.
+          dnf install -y gpgme-devel btrfs-progs-devel
           curl -sSfL https://golangci-lint.run/install.sh | sh -s -- -b ${GOPATH}/bin ${GOLANGCI_LINT_VERSION}
           make lint
         env:
