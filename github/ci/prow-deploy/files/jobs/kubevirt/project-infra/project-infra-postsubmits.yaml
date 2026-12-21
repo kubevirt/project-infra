@@ -525,7 +525,7 @@ postsubmits:
                 memory: "4Gi"
     - name: post-project-infra-kubevirt-prow-control-plane-deployment
       always_run: false
-      run_if_changed: "github/ci/prow-deploy/(defaults|hack|kustom|tasks|templates|vars)/.*|github/ci/prow-deploy/files/[^/]+$|github/ci/prow-deploy/[^/]+$"
+      run_if_changed: '^(hack/(manage-secrets|git-askpass)\.sh|github/ci/prow-deploy/((defaults|tasks)/.*|hack/deploy\.sh|prow-deploy\.yaml|vars/kubevirt-prow-control-plane/.*|kustom/(base/.*|overlays/kubevirt-prow-control-plane/.*|components/docker-mirror-proxy/(base|pv)/.*|render-environment-configs\.sh)|files/(config|plugins|labels)\.yaml))$'
       annotations: &deploy_postsubmit_annotations
         testgrid-dashboards: kubevirt-project-infra-postsubmits
         testgrid-alert-email: kubevirt-ci-maintainers@redhat.com
@@ -559,7 +559,7 @@ postsubmits:
               memory: "8Gi"
     - name: post-project-infra-prow-workloads-deployment
       always_run: false
-      run_if_changed: "github/ci/prow-deploy/kustom/overlays/prow-workloads/.*|github/ci/prow-deploy/kustom/components/.*"
+      run_if_changed: '^(hack/(manage-secrets|git-askpass)\.sh|github/ci/prow-deploy/((defaults|tasks)/.*|hack/deploy\.sh|prow-deploy\.yaml|vars/prow-workloads/.*|kustom/(overlays/prow-workloads/.*|components/docker-mirror-proxy/(base|hostpath)/.*|render-environment-configs\.sh)))$'
       annotations: *deploy_postsubmit_annotations
       branches:
       - ^main$
