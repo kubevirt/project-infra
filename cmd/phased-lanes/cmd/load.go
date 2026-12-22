@@ -26,7 +26,7 @@ import (
 	"sigs.k8s.io/prow/pkg/config"
 )
 
-// mainBranch is the branch the manual-required list is evaluated for. The
+// mainBranch is the branch the unannotated lane groups are evaluated for. The
 // phased plugin only acts on kubevirt/kubevirt PRs against main or master.
 const mainBranch = "main"
 
@@ -47,9 +47,16 @@ type laneDoc struct {
 	Phases []phaseGroup
 	// Invalid holds jobs whose phase annotation does not parse as an integer.
 	Invalid []phased.InvalidPhaseAnnotation
-	// ManualRequired holds the label-driven jobs that match the plugin's
-	// manual-required filter and run against main, in job config order.
+	// Automatic holds the unannotated jobs Prow starts by itself (always_run
+	// or path conditions) that run against main, in job config order.
+	Automatic []config.Presubmit
+	// ManualRequired holds the unannotated jobs matching the plugin's
+	// manual-required filter (label-driven) that run against main, in job
+	// config order.
 	ManualRequired []config.Presubmit
+	// ManualOnly holds the unannotated optional jobs without an automatic
+	// trigger that run against main; they only run when explicitly requested.
+	ManualOnly []config.Presubmit
 }
 
 // loadLaneDoc reads the presubmits of repo from the Prow job config at
@@ -70,23 +77,42 @@ func loadLaneDoc(inputPath, repo string) (laneDoc, error) {
 		return laneDoc{}, fmt.Errorf("compiling regexes for the presubmits of %q: %w", repo, err)
 	}
 
-	doc := laneDoc{
-		Repo:           repo,
-		InputPath:      inputPath,
-		Invalid:        nil,
-		ManualRequired: []config.Presubmit{},
-	}
+	doc := laneDoc{Repo: repo, InputPath: inputPath}
 	jobs, sortedPhases, invalid := phased.GroupJobsByPhase(presubmits)
 	doc.Invalid = invalid
 	for _, phase := range sortedPhases {
 		doc.Phases = append(doc.Phases, phaseGroup{Phase: phase, Jobs: jobs[phase]})
 	}
+	// Annotated jobs are covered by the phase groups, or by the warnings
+	// section when their annotation is invalid; every unannotated job falls
+	// into exactly one of the three remaining groups.
 	for _, ps := range presubmits {
-		// The plugin runs this predicate through pjutil.FilterPresubmits,
-		// which applies the branch matcher even to forced jobs.
-		if phased.IsManualRequired(ps) && ps.CouldRun(mainBranch) {
+		if _, annotated := ps.Annotations[phased.PhaseAnnotationKey]; annotated {
+			continue
+		}
+		// The plugin runs the manual-required predicate through
+		// pjutil.FilterPresubmits, which applies the branch matcher even to
+		// forced jobs; Prow applies the same matcher to automatic jobs.
+		if !ps.CouldRun(mainBranch) {
+			continue
+		}
+		switch {
+		case isAutomatic(ps):
+			doc.Automatic = append(doc.Automatic, ps)
+		case phased.IsManualRequired(ps):
 			doc.ManualRequired = append(doc.ManualRequired, ps)
+		default:
+			doc.ManualOnly = append(doc.ManualOnly, ps)
 		}
 	}
 	return doc, nil
+}
+
+// isAutomatic reports whether Prow starts the job by itself, without a
+// manual /test request: always_run jobs and jobs with path conditions
+// (run_if_changed / skip_if_only_changed).
+func isAutomatic(p config.Presubmit) bool {
+	return p.AlwaysRun ||
+		p.RegexpChangeMatcher.RunIfChanged != "" ||
+		p.RegexpChangeMatcher.SkipIfOnlyChanged != ""
 }

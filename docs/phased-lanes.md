@@ -21,8 +21,11 @@ The plugin has two independent paths:
   the plugin requests required manual jobs without checking statuses; this can happen before any
   phase completes.
 
-Both paths only act on PRs against `main` or `master` and skip draft, closed, merged, unmergeable
-and `needs-rebase` PRs. Recovery scans re-evaluate open PRs every 10 minutes with the same rules.
+Both paths only act on `kubevirt/kubevirt` PRs against `main` or `master` and skip draft, closed, merged,
+unmergeable and `needs-rebase` PRs. Recovery scans re-evaluate open PRs every 10 minutes with the same rules.
+
+Lanes without a phase annotation never appear in the plugin's requests. The sections below the diagram
+list them as started by Prow itself, requested on review labels, or runnable only via explicit `/test`.
 
 ## Lane order
 
@@ -30,7 +33,7 @@ and `needs-rebase` PRs. Recovery scans re-evaluate open PRs every 10 minutes wit
 flowchart TD
 pr_opened["PR opened or updated (main or master)"]
 pr_opened --> phase_0
-subgraph phase_0["Phase 0 - started outside the phased plugin (Prow always_run)"]
+subgraph phase_0["Phase 0 - started outside the phased plugin (typically Prow always_run)"]
     p0_0["pull-kubevirt-generate"]
     p0_1["pull-kubevirt-verify-go-mod"]
     p0_2["pull-kubevirt-unit-test-s390x"]
@@ -77,7 +80,7 @@ review_labels --> manual_required
 
 ## Phase 0
 
-Started outside the phased plugin (Prow's `always_run` triggers it; the plugin never
+Started outside the phased plugin (typically via Prow's `always_run`; the plugin never
 requests the first configured phase).
 
 | Lane | Status context | always_run | optional |
@@ -116,6 +119,24 @@ Requested by the phased plugin via `/test` comments once all phase 0 lanes repor
 | `pull-kubevirt-e2e-k8s-1.37-sig-storage` | `pull-kubevirt-e2e-k8s-1.37-sig-storage` | false | false |
 | `pull-kubevirt-e2e-k8s-1.38-sig-storage` | `pull-kubevirt-e2e-k8s-1.38-sig-storage` | false | true |
 
+## Automatic jobs
+
+Started by Prow on every PR (`always_run`) or when the changed files match the path conditions
+(run_if_changed / skip_if_only_changed). Evaluated for PRs against `main`; lanes whose branch
+conditions exclude `main` are not listed. The phased plugin never requests these jobs.
+
+| Lane | Status context | always_run | optional |
+| ---- | -------------- | ---------- | -------- |
+| `pull-kubevirt-verify-rpms` | `pull-kubevirt-verify-rpms` | false | true |
+| `pull-kubevirt-verify-rpms-cs10` | `pull-kubevirt-verify-rpms-cs10` | false | true |
+| `pull-kubevirt-fuzz` | `pull-kubevirt-fuzz` | true | true |
+| `pull-kubevirt-test-integration` | `pull-kubevirt-test-integration` | true | true |
+| `pull-kubevirt-goveralls` | `pull-kubevirt-goveralls` | true | true |
+| `pull-kubevirt-prom-rules-verify` | `pull-kubevirt-prom-rules-verify` | false | false |
+| `pull-kubevirt-e2e-k8s-1.37-vsock-local` | `pull-kubevirt-e2e-k8s-1.37-vsock-local` | false | true |
+| `pull-kubevirt-metrics-lint` | `pull-kubevirt-metrics-lint` | false | true |
+| `pull-kubevirt-e2e-k8s-1.37-sig-performance` | `pull-kubevirt-e2e-k8s-1.37-sig-performance` | false | false |
+
 ## Jobs requested on review labels
 
 Requested when `lgtm` + `approved` are both present (or `skip-review` is added), independent of
@@ -133,9 +154,39 @@ are not listed.
 | `pull-kubevirt-e2e-k8s-1.37-sig-network` | `pull-kubevirt-e2e-k8s-1.37-sig-network` | false | false |
 | `pull-kubevirt-e2e-kind-1.37-sev` | `pull-kubevirt-e2e-kind-1.37-sev` | false | false |
 
+## Manual-only jobs
+
+Optional jobs without an automatic trigger: they only run when explicitly requested with
+`/test <lane>` and do not block merging. Evaluated for PRs against `main`; lanes whose branch
+conditions exclude `main` are not listed. The phased plugin never requests these jobs.
+
+| Lane | Status context | always_run | optional |
+| ---- | -------------- | ---------- | -------- |
+| `pull-kubevirt-e2e-kind-1.37-vgpu` | `pull-kubevirt-e2e-kind-1.37-vgpu` | false | true |
+| `pull-kubevirt-check-dequarantine-test` | `pull-kubevirt-check-dequarantine-test` | false | true |
+| `pull-kubevirt-gosec` | `pull-kubevirt-gosec` | false | true |
+| `pull-kubevirt-build-cs10` | `pull-kubevirt-build-cs10` | false | true |
+| `pull-kubevirt-build-cs10-arm64` | `pull-kubevirt-build-cs10-arm64` | false | true |
+| `pull-kubevirt-build-cs10-s390x` | `pull-kubevirt-build-cs10-s390x` | false | true |
+| `pull-kubevirt-build-cs10-ppc64le` | `pull-kubevirt-build-cs10-ppc64le` | false | true |
+| `pull-kubevirt-fossa` | `pull-kubevirt-fossa` | false | true |
+| `pull-kubevirt-e2e-k8s-1.37-sig-network-with-dnc` | `pull-kubevirt-e2e-k8s-1.37-sig-network-with-dnc` | false | true |
+| `pull-kubevirt-e2e-k8s-1.37-s390x` | `pull-kubevirt-e2e-k8s-1.37-s390x` | false | true |
+| `build-kubevirt-builder` | `build-kubevirt-builder` | false | true |
+| `build-kubevirt-builder-cs10` | `build-kubevirt-builder-cs10` | false | true |
+| `pull-kubevirt-e2e-kind-1.35-sig-compute-parallel-wg-mshv-amd64` | `pull-kubevirt-e2e-kind-1.35-sig-compute-parallel-wg-mshv-amd64` | false | true |
+| `pull-kubevirt-e2e-k8s-1.37-sig-compute-conformance` | `pull-kubevirt-e2e-k8s-1.37-sig-compute-conformance` | false | true |
+| `pull-kubevirt-e2e-kind-1.37-sig-compute-conformance-arm64` | `pull-kubevirt-e2e-kind-1.37-sig-compute-conformance-arm64` | false | true |
+| `pull-kubevirt-e2e-k8s-1.37-sig-compute-dra-cpu` | `pull-kubevirt-e2e-k8s-1.37-sig-compute-dra-cpu` | false | true |
+| `pull-kubevirt-e2e-k8s-1.37-sig-compute-dra-gpu` | `pull-kubevirt-e2e-k8s-1.37-sig-compute-dra-gpu` | false | true |
+| `pull-kubevirt-e2e-k8s-1.37-sig-compute-root` | `pull-kubevirt-e2e-k8s-1.37-sig-compute-root` | false | true |
+| `pull-kubevirt-e2e-k8s-1.37-sig-performance-kube-burner` | `pull-kubevirt-e2e-k8s-1.37-sig-performance-kube-burner` | false | true |
+| `pull-kubevirt-e2e-k8s-1.37-sig-performance-kwok` | `pull-kubevirt-e2e-k8s-1.37-sig-performance-kwok` | false | true |
+| `pull-kubevirt-e2e-test-cex-dra-driver-s390x` | `pull-kubevirt-e2e-test-cex-dra-driver-s390x` | false | true |
+
 ## Notes
 
-- Only `kubevirt/kubevirt` PRs against `main` or `master` are handled; draft, closed, merged, unmergeable and `needs-rebase` PRs are skipped.
+- The phased plugin is hardcoded to `kubevirt/kubevirt`; only its PRs against `main` or `master` are handled, and draft, closed, merged, unmergeable and `needs-rebase` PRs are skipped.
 - Phases are ordered numerically and need not be contiguous.
 - A lane with any existing status is never requested again by the status-driven path, even if that status is a failure.
 - Optional lanes still count toward phase success.

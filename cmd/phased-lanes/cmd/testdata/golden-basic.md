@@ -21,8 +21,11 @@ The plugin has two independent paths:
   the plugin requests required manual jobs without checking statuses; this can happen before any
   phase completes.
 
-Both paths only act on PRs against `main` or `master` and skip draft, closed, merged, unmergeable
-and `needs-rebase` PRs. Recovery scans re-evaluate open PRs every 10 minutes with the same rules.
+Both paths only act on `kubevirt/kubevirt` PRs against `main` or `master` and skip draft, closed, merged,
+unmergeable and `needs-rebase` PRs. Recovery scans re-evaluate open PRs every 10 minutes with the same rules.
+
+Lanes without a phase annotation never appear in the plugin's requests. The sections below the diagram
+list them as started by Prow itself, requested on review labels, or runnable only via explicit `/test`.
 
 ## Lane order
 
@@ -30,7 +33,7 @@ and `needs-rebase` PRs. Recovery scans re-evaluate open PRs every 10 minutes wit
 flowchart TD
 pr_opened["PR opened or updated (main or master)"]
 pr_opened --> phase_0
-subgraph phase_0["Phase 0 - started outside the phased plugin (Prow always_run)"]
+subgraph phase_0["Phase 0 - started outside the phased plugin (typically Prow always_run)"]
     p0_0["pull-kubevirt-build"]
     p0_1["pull-kubevirt-generate"]
 end
@@ -52,7 +55,7 @@ review_labels --> manual_required
 
 ## Phase 0
 
-Started outside the phased plugin (Prow's `always_run` triggers it; the plugin never
+Started outside the phased plugin (typically via Prow's `always_run`; the plugin never
 requests the first configured phase).
 
 | Lane | Status context | always_run | optional |
@@ -77,6 +80,17 @@ Requested by the phased plugin via `/test` comments once all phase 1 lanes repor
 | ---- | -------------- | ---------- | -------- |
 | `pull-kubevirt-e2e-explicit-context` | `explicit-context` | false | false |
 
+## Automatic jobs
+
+Started by Prow on every PR (`always_run`) or when the changed files match the path conditions
+(run_if_changed / skip_if_only_changed). Evaluated for PRs against `main`; lanes whose branch
+conditions exclude `main` are not listed. The phased plugin never requests these jobs.
+
+| Lane | Status context | always_run | optional |
+| ---- | -------------- | ---------- | -------- |
+| `pull-kubevirt-always-run-unannotated` | `pull-kubevirt-always-run-unannotated` | true | false |
+| `pull-kubevirt-run-if-changed` | `pull-kubevirt-run-if-changed` | false | false |
+
 ## Jobs requested on review labels
 
 Requested when `lgtm` + `approved` are both present (or `skip-review` is added), independent of
@@ -87,13 +101,23 @@ are not listed.
 | ---- | -------------- | ---------- | -------- |
 | `pull-kubevirt-manual-required` | `pull-kubevirt-manual-required` | false | false |
 
+## Manual-only jobs
+
+Optional jobs without an automatic trigger: they only run when explicitly requested with
+`/test <lane>` and do not block merging. Evaluated for PRs against `main`; lanes whose branch
+conditions exclude `main` are not listed. The phased plugin never requests these jobs.
+
+| Lane | Status context | always_run | optional |
+| ---- | -------------- | ---------- | -------- |
+| `pull-kubevirt-optional-manual` | `pull-kubevirt-optional-manual` | false | true |
+
 ## Warnings
 
 - Job `pull-kubevirt-broken-phase` carries an invalid phase annotation `not-a-number`; the plugin logs and skips it, so it never runs as part of any phase.
 
 ## Notes
 
-- Only `kubevirt/kubevirt` PRs against `main` or `master` are handled; draft, closed, merged, unmergeable and `needs-rebase` PRs are skipped.
+- The phased plugin is hardcoded to `kubevirt/kubevirt`; only its PRs against `main` or `master` are handled, and draft, closed, merged, unmergeable and `needs-rebase` PRs are skipped.
 - Phases are ordered numerically and need not be contiguous.
 - A lane with any existing status is never requested again by the status-driven path, even if that status is a failure.
 - Optional lanes still count toward phase success.

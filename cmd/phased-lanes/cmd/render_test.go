@@ -109,19 +109,24 @@ func TestRenderIgnoresImageOnlyChanges(t *testing.T) {
 	}
 }
 
-func TestRenderDocOmitsTheManualSectionWithoutManualJobs(t *testing.T) {
+func TestRenderDocOmitsEmptyLaneSections(t *testing.T) {
 	doc := laneDoc{
-		Repo:           "kubevirt/kubevirt",
-		InputPath:      "presubmits.yaml",
-		Phases:         []phaseGroup{{Phase: 0, Jobs: []config.Presubmit{namedLane("pull-kubevirt-build")}}},
-		ManualRequired: []config.Presubmit{},
+		Repo:      "kubevirt/kubevirt",
+		InputPath: "presubmits.yaml",
+		Phases:    []phaseGroup{{Phase: 0, Jobs: []config.Presubmit{namedLane("pull-kubevirt-build")}}},
 	}
 	content, err := renderDoc(doc, "docs/phased-lanes.md")
 	if err != nil {
 		t.Fatalf("renderDoc() failed: %v", err)
 	}
-	if strings.Contains(string(content), "## Jobs requested on review labels") {
-		t.Errorf("page contains the manual section although no manual jobs exist")
+	for _, header := range []string{
+		"## Jobs requested on review labels",
+		"## Automatic jobs",
+		"## Manual-only jobs",
+	} {
+		if strings.Contains(string(content), header) {
+			t.Errorf("page contains %q although no such lanes exist", header)
+		}
 	}
 	if strings.Contains(string(content), reviewNodeID) {
 		t.Errorf("mermaid chart contains the review-label trigger although no manual jobs exist")

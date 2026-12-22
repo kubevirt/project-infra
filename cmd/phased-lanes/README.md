@@ -8,8 +8,10 @@ presubmit lanes of `kubevirt/kubevirt`:
 
 The tool evaluates the same lane model the plugin uses (via the shared
 `pkg/phased` package): lanes annotated with `phased.kubevirt.io/phase` are
-grouped into ascending phases, and unannotated required manual jobs form the
-label-driven group. The rendered output is deterministic, so a page that is
+grouped into ascending phases, unannotated required manual jobs form the
+label-driven group, and the remaining unannotated lanes are listed as
+automatic (always_run or path conditions) or manual-only (optional, explicit
+`/test` only). The rendered output is deterministic, so a page that is
 up to date produces an empty diff.
 
 ## Subcommands
