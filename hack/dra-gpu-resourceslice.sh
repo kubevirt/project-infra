@@ -72,14 +72,20 @@
 #                          added are removed again on exit.
 #   HELM_VERSION           helm release to download if helm is missing
 #                          (default v3.18.4)
-#   DRA_DRIVER_CHART       chart reference (default nvidia/nvidia-dra-driver-gpu)
-#   DRA_DRIVER_REPO_URL    helm repo URL (default https://helm.ngc.nvidia.com/nvidia)
-#   DRA_DRIVER_VERSION     chart version, empty = latest
-#   DRA_DRIVER_RELEASE     helm release name (default nvidia-dra-driver-gpu)
-#   DRA_DRIVER_NAMESPACE   namespace (default nvidia-dra-driver-gpu)
-#   DRA_DRIVER_HELM_ARGS   extra args appended to `helm upgrade --install`,
-#                          e.g. "--set nvidiaDriverRoot=/run/nvidia/driver" when
-#                          the driver is managed by the GPU operator
+#   DRA_DRIVER_CHART       chart reference (default
+#                          oci://registry.k8s.io/dra-driver-nvidia/charts/dra-driver-nvidia-gpu,
+#                          the kubernetes-sigs/dra-driver-nvidia-gpu chart)
+#   DRA_DRIVER_REPO_URL    helm repo URL, only for non-OCI charts (default none)
+#   DRA_DRIVER_VERSION     chart version (default 0.5.1), empty = latest
+#   DRA_DRIVER_RELEASE     helm release name (default dra-driver-nvidia-gpu)
+#   DRA_DRIVER_NAMESPACE   namespace (default dra-driver-nvidia-gpu)
+#   DRA_DRIVER_HELM_ARGS   extra args appended to `helm upgrade --install`
+#                          (default: featureGates.PassthroughSupport=true and
+#                          featureGates.DeviceMetadata=true)
+#   DRA_DRIVER_ROOT        nvidiaDriverRoot as seen from the node; default is
+#                          auto-detected ("/" or "/host"). Use
+#                          /run/nvidia/driver when the GPU operator manages the
+#                          driver.
 #   DRA_DRIVER_NAME        driver name to look for in ResourceSlices
 #                          (default gpu.nvidia.com)
 #   GPU_RESOURCES_OVERRIDE the chart only deploys with resources.gpus.enabled
@@ -97,15 +103,18 @@ HOST_ROOT="${HOST_ROOT:-/host}"
 KUBEVIRTCI_REPO="${KUBEVIRTCI_REPO:-https://github.com/kubevirt/kubevirtci.git}"
 KUBEVIRTCI_REF="${KUBEVIRTCI_REF:-main}"
 HELM_VERSION="${HELM_VERSION:-v3.18.4}"
-DRA_DRIVER_CHART="${DRA_DRIVER_CHART:-nvidia/nvidia-dra-driver-gpu}"
-DRA_DRIVER_REPO_URL="${DRA_DRIVER_REPO_URL:-https://helm.ngc.nvidia.com/nvidia}"
-DRA_DRIVER_VERSION="${DRA_DRIVER_VERSION:-}"
-DRA_DRIVER_RELEASE="${DRA_DRIVER_RELEASE:-nvidia-dra-driver-gpu}"
-DRA_DRIVER_NAMESPACE="${DRA_DRIVER_NAMESPACE:-nvidia-dra-driver-gpu}"
-DRA_DRIVER_HELM_ARGS="${DRA_DRIVER_HELM_ARGS:-}"
+DRA_DRIVER_CHART="${DRA_DRIVER_CHART:-oci://registry.k8s.io/dra-driver-nvidia/charts/dra-driver-nvidia-gpu}"
+DRA_DRIVER_REPO_URL="${DRA_DRIVER_REPO_URL:-}"
+DRA_DRIVER_VERSION="${DRA_DRIVER_VERSION:-0.5.1}"
+DRA_DRIVER_RELEASE="${DRA_DRIVER_RELEASE:-dra-driver-nvidia-gpu}"
+DRA_DRIVER_NAMESPACE="${DRA_DRIVER_NAMESPACE:-dra-driver-nvidia-gpu}"
+DRA_DRIVER_HELM_ARGS="${DRA_DRIVER_HELM_ARGS:---set featureGates.PassthroughSupport=true --set featureGates.DeviceMetadata=true}"
 DRA_DRIVER_NAME="${DRA_DRIVER_NAME:-gpu.nvidia.com}"
 GPU_NODES="${GPU_NODES:-}"
 KEEP_DRIVER="${KEEP_DRIVER:-false}"
+# true: only inspect the node (LOCAL_CLUSTER) and exit; takes ~1 minute instead
+# of building a cluster. Use it to see what driver a node really has.
+PREFLIGHT_ONLY="${PREFLIGHT_ONLY:-false}"
 GPU_RESOURCES_OVERRIDE="${GPU_RESOURCES_OVERRIDE:-auto}"
 RESOURCESLICE_TIMEOUT="${RESOURCESLICE_TIMEOUT:-300}"
 
@@ -137,6 +146,8 @@ if [[ "${LOCAL_CLUSTER}" == "true" ]]; then
     # The only node is a control-plane node: tolerate its taints and run the
     # kubelet plugin there.
     GPU_NODES="${GPU_NODES:-${NODE}}"
+    # helm replaces (not merges) list values, so this makes the kubeletPlugin
+    # tolerations exactly [{operator: Exists}], i.e. tolerate everything.
     DRA_DRIVER_HELM_ARGS="--set kubeletPlugin.tolerations[0].operator=Exists ${DRA_DRIVER_HELM_ARGS}"
 fi
 
@@ -210,6 +221,21 @@ host_preflight() {
     run_logged "${out}" sh -c "ls -la ${HOST_ROOT}/usr/lib64/libnvidia-ml.so* ${HOST_ROOT}/usr/lib/x86_64-linux-gnu/libnvidia-ml.so* ${HOST_ROOT}/usr/lib/aarch64-linux-gnu/libnvidia-ml.so* 2>&1 || true"
     run_logged "${out}" sh -c "ls -la ${HOST_ROOT}/usr/bin/nvidia-smi ${HOST_ROOT}/usr/local/nvidia/bin/nvidia-smi 2>&1 || true"
 
+    # The checks above only cover the usual paths. Prove that HOST_ROOT really
+    # is the node root, then search it for NVIDIA userspace anywhere likely.
+    run_logged "${out}" sh -c "ls ${HOST_ROOT} ; cat ${HOST_ROOT}/etc/os-release 2>&1 | head -3 || true"
+    run_logged "${out}" sh -c "find ${HOST_ROOT}/usr ${HOST_ROOT}/opt ${HOST_ROOT}/run ${HOST_ROOT}/var/lib ${HOST_ROOT}/lib ${HOST_ROOT}/lib64 ${HOST_ROOT}/home ${HOST_ROOT}/root \
+        -xdev \( -name 'libnvidia-ml.so*' -o -name 'nvidia-smi' -o -name 'nvidia-vgpud' -o -name 'nvidia-vgpu-mgr' \) 2>/dev/null | head -50 || true"
+    run_logged "${out}" sh -c "chroot ${HOST_ROOT} sh -c 'ldconfig -p | grep -i nvidia; rpm -qa | grep -i -E \"nvidia|vgpu\" ; ls /usr/lib/nvidia /usr/local/nvidia /run/nvidia 2>&1' || true"
+    run_logged "${out}" sh -c 'ls /proc/driver/nvidia/ /proc/driver/nvidia/gpus 2>&1; cat /proc/driver/nvidia/gpus/*/information 2>&1 || true'
+
+    # The GPU operator runs the (vGPU) driver as a container whose rootfs is
+    # mounted at /run/nvidia/driver. It is a separate mount, so the -xdev find
+    # above does not see it.
+    run_logged "${out}" sh -c "ls ${HOST_ROOT}/run/nvidia/driver ${HOST_ROOT}/run/nvidia/validations 2>&1 | head -40 || true"
+    run_logged "${out}" sh -c "find ${HOST_ROOT}/run/nvidia -maxdepth 6 \( -name 'libnvidia-ml.so*' -o -name 'nvidia-smi' \) 2>/dev/null | head -20 || true"
+    run_logged "${ARTIFACTS}/preflight/nvidia-smi-driver-root.txt" sh -c "chroot ${HOST_ROOT}/run/nvidia/driver nvidia-smi -L 2>&1; chroot ${HOST_ROOT}/run/nvidia/driver nvidia-smi 2>&1 | head -30 || true"
+
     # nvidia-smi from the host root, if there is one.
     local smi
     for smi in "${HOST_ROOT}/usr/bin/nvidia-smi" "${HOST_ROOT}/usr/local/nvidia/bin/nvidia-smi"; do
@@ -234,9 +260,29 @@ install_nvidia_container_toolkit() {
 # libraries and /dev/nvidia* injected. This mirrors the upstream kind demo
 # (demo/clusters/kind in NVIDIA/k8s-dra-driver-gpu), adapted from docker to
 # podman. The driver libraries live on the *host*, hence root=${HOST_ROOT}.
+# Where on the node (relative to its root) is the driver userspace? "" when it
+# is installed on the host itself, /run/nvidia/driver when the GPU operator runs
+# the (vGPU) driver as a container, which is the case on the CoreOS GPU nodes:
+# the libraries then live in that container's rootfs, mounted at that path.
+detect_host_driver_subpath() {
+    local sub f
+    for sub in "" /run/nvidia/driver; do
+        for f in "${HOST_ROOT}${sub}"/usr/lib64/libnvidia-ml.so.1 "${HOST_ROOT}${sub}"/usr/lib/*/libnvidia-ml.so.1; do
+            if [[ -e "${f}" ]]; then
+                echo "${sub}"
+                return 0
+            fi
+        done
+    done
+    echo ""
+}
+
 configure_podman_nvidia_runtime() {
     log "Configuring podman to use the NVIDIA container runtime"
     local cfg=/etc/nvidia-container-runtime/config.toml
+    local driver_subpath
+    driver_subpath="$(detect_host_driver_subpath)"
+    echo "NVIDIA driver userspace found at: '${HOST_ROOT}${driver_subpath}'"
 
     mkdir -p "$(dirname "${cfg}")"
     cat >"${cfg}" <<EOF
@@ -244,7 +290,7 @@ accept-nvidia-visible-devices-as-volume-mounts = true
 
 [nvidia-container-cli]
 # The driver userspace libraries live on the node, not in this container.
-root = "${HOST_ROOT}"
+root = "${HOST_ROOT}${driver_subpath}"
 # We are already inside a privileged pod; do not touch device cgroups.
 no-cgroups = true
 
@@ -264,13 +310,34 @@ EOF
 
     tee "${ARTIFACTS}/preflight/nvidia-container-runtime-config.toml" <"${cfg}"
 
+    # The last run showed the kind node container using crun, i.e. the drop-in
+    # above did not take effect (something with higher precedence wins). Force it
+    # via CONTAINERS_CONF_OVERRIDE, which is read last, and verify what podman
+    # will really use by default (kind and kubevirtci call plain "podman").
+    export CONTAINERS_CONF_OVERRIDE=/etc/containers/containers.conf.d/98-nvidia.conf
+    {
+        echo "default OCI runtime: $(podman info --format '{{.Host.OCIRuntime.Name}}' 2>&1)"
+        echo "CONTAINERS_CONF=${CONTAINERS_CONF:-<unset>} CONTAINERS_CONF_OVERRIDE=${CONTAINERS_CONF_OVERRIDE}"
+        ls -la /etc/containers/containers.conf.d/ "${HOME}/.config/containers/" 2>&1 || true
+    } | tee "${ARTIFACTS}/preflight/podman-runtime.txt"
+
     # Smoke test: does a plain container get the GPU?
     log "Smoke test: GPU visible inside a podman container?"
-    run_logged "${ARTIFACTS}/preflight/podman-gpu-smoke.txt" \
-        podman run --rm --runtime nvidia \
+    local smoke="${ARTIFACTS}/preflight/podman-gpu-smoke.txt"
+    echo "+ podman run --rm --runtime nvidia ... (smoke test)"
+    if ! podman run --rm --runtime nvidia \
         -v /dev/null:/var/run/nvidia-container-devices/all \
         registry.fedoraproject.org/fedora-minimal:latest \
-        sh -c 'ls -la /dev/nvidia* ; ls /usr/lib64/libnvidia-ml* 2>&1 || true'
+        sh -c 'ls -la /dev/nvidia* ; ls /usr/lib64/libnvidia-ml* 2>&1 || true' 2>&1 | tee -a "${smoke}"; then
+        # With a failing hook every "podman run" would fail, including the kind
+        # node (seen as "container create failed (no logs from conmon)"). The DRA
+        # kubelet plugin does not need the injection: the kind node is
+        # privileged (all /dev/nvidia*) and gets the host root at /host.
+        echo "WARN: the NVIDIA runtime does not work here; keeping the default OCI runtime for the kind node"
+        rm -f /etc/containers/containers.conf.d/98-nvidia.conf
+        unset CONTAINERS_CONF_OVERRIDE
+        echo "default OCI runtime now: $(podman info --format '{{.Host.OCIRuntime.Name}}' 2>&1)" | tee -a "${ARTIFACTS}/preflight/podman-runtime.txt"
+    fi
 }
 
 ensure_kubevirtci() {
@@ -302,9 +369,16 @@ function _add_nvidia_mount() {
     cat <<EOT >>"${KUBEVIRTCI_CONFIG_PATH}/${KUBEVIRT_PROVIDER}/kind.yaml"
   - containerPath: /var/run/nvidia-container-devices/all
     hostPath: /dev/null
+  - containerPath: /host
+    hostPath: __HOST_ROOT__
+    readOnly: true
 EOT
 }
 EOF
+    # The heredoc above is quoted (the provider expands its own variables); fill
+    # in our host root, i.e. the node root fs as mounted into this job pod.
+    sed "s#__HOST_ROOT__#${HOST_ROOT}#" "${provider}" >"${provider}.new" &&
+        mv "${provider}.new" "${provider}" || return 1
 
     # Expect exactly two lines mentioning it: the call in up() and the definition.
     if [[ "$(grep -c '_add_nvidia_mount' "${provider}")" -ne 2 ]]; then
@@ -423,6 +497,31 @@ gpu_resources_override_args() {
     esac
 }
 
+# Where, as seen from the kind node, is the NVIDIA driver userspace (NVML)?
+# DRA_DRIVER_ROOT overrides. Otherwise (LOCAL_CLUSTER only) look at the node's
+# own root and at the host root mounted at /host, and use the first that has
+# libnvidia-ml; default to "/".
+detect_driver_root() {
+    if [[ -n "${DRA_DRIVER_ROOT:-}" ]]; then
+        echo "${DRA_DRIVER_ROOT}"
+        return 0
+    fi
+    if [[ "${LOCAL_CLUSTER}" != "true" ]]; then
+        echo "/"
+        return 0
+    fi
+    local root
+    for root in "" /host /host/run/nvidia/driver; do
+        # Succeeds if any of the globs matches an existing file.
+        if podman exec "${NODE}" sh -c "for f in ${root}/usr/lib64/libnvidia-ml.so.1 ${root}/usr/lib/*/libnvidia-ml.so.1 ${root}/usr/local/nvidia/lib64/libnvidia-ml.so.1; do [ -e \"\$f\" ] && echo \"found \$f\" >&2 && exit 0; done; exit 1"; then
+            echo "${root:-/}"
+            return 0
+        fi
+        echo "no libnvidia-ml under '${root:-/}' in ${NODE}" >&2
+    done
+    echo "/"
+}
+
 install_driver() {
     log "Installing nvidia-dra-driver-gpu"
 
@@ -431,18 +530,24 @@ install_driver() {
         return 0
     fi
 
-    helm repo add nvidia "${DRA_DRIVER_REPO_URL}" || return 1
-    helm repo update
+    # OCI charts need no repo; a classic chart reference like nvidia/<chart> does.
+    if [[ "${DRA_DRIVER_CHART}" != oci://* && -n "${DRA_DRIVER_REPO_URL}" ]]; then
+        helm repo add "${DRA_DRIVER_CHART%%/*}" "${DRA_DRIVER_REPO_URL}" || return 1
+        helm repo update
+    fi
 
     local version_flag=()
     [[ -n "${DRA_DRIVER_VERSION}" ]] && version_flag=(--version "${DRA_DRIVER_VERSION}")
 
-    local override_args
+    local override_args driver_root
     override_args="$(gpu_resources_override_args)"
+    driver_root="$(detect_driver_root)"
+    echo "Using nvidiaDriverRoot=${driver_root}"
 
     INSTALLED_BY_US=true
-    # nvidiaDriverRoot=/ : with LOCAL_CLUSTER the driver libraries are injected
-    # into the kind node's root filesystem by the NVIDIA runtime.
+    # nvidiaDriverRoot is a path as seen from the kind node. "/" works when the
+    # NVIDIA runtime injected the driver libraries into the node's root fs;
+    # "/host" is the node's own root fs, mounted in by patch_kind_provider.
     # DRA_DRIVER_HELM_ARGS and override_args are split on whitespace on purpose;
     # keep the shell from also globbing things like `tolerations[0]`.
     set -f
@@ -450,7 +555,7 @@ install_driver() {
     helm upgrade --install "${DRA_DRIVER_RELEASE}" "${DRA_DRIVER_CHART}" \
         "${version_flag[@]}" \
         --namespace "${DRA_DRIVER_NAMESPACE}" --create-namespace \
-        --set nvidiaDriverRoot=/ \
+        --set "nvidiaDriverRoot=${driver_root}" \
         --set resources.gpus.enabled=true \
         ${override_args} \
         ${DRA_DRIVER_HELM_ARGS} \
@@ -550,6 +655,10 @@ main() {
 
     if [[ "${LOCAL_CLUSTER}" == "true" ]]; then
         host_preflight
+        if [[ "${PREFLIGHT_ONLY}" == "true" ]]; then
+            echo "PREFLIGHT_ONLY=true: node inspection done, see ${ARTIFACTS}/preflight/host.txt"
+            exit 0
+        fi
         install_nvidia_container_toolkit || { echo "ERROR: nvidia-container-toolkit install failed"; exit 1; }
         configure_podman_nvidia_runtime || echo "WARN: runtime configuration reported errors"
         ensure_kubevirtci || { echo "ERROR: could not get kubevirtci"; exit 1; }
