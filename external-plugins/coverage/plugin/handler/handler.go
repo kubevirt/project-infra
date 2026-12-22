@@ -359,11 +359,6 @@ func (h *GitHubEventsHandler) generateCoverageJob(
 	return pjutil.NewPresubmit(*pr, pr.Base.SHA, presubmit, eventGUID, nil)
 }
 
-//go:fix inline
-func pStr(s string) *string {
-	return new(s)
-}
-
 // getPullRequestChanges returns the files changed in the given pull request.
 func (h *GitHubEventsHandler) getPullRequestChanges(pr *github.PullRequest) ([]github.PullRequestChange, error) {
 	return h.githubClient.GetPullRequestChanges(pr.Base.Repo.Owner.Login, pr.Base.Repo.Name, pr.Number)
