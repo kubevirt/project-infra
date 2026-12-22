@@ -14,6 +14,9 @@ automatic (always_run or path conditions) or manual-only (optional, explicit
 `/test` only). The rendered output is deterministic, so a page that is
 up to date produces an empty diff.
 
+The page layout lives in [cmd/page.tmpl](cmd/page.tmpl): `renderDoc` executes
+the template with the evaluated lane model.
+
 ## Subcommands
 
 - **`update`** - render the page and write it to disk
