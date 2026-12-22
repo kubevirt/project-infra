@@ -163,7 +163,7 @@ func TestRenderMermaidEscapesLabels(t *testing.T) {
 	if err != nil {
 		t.Fatalf("renderMermaid() failed: %v", err)
 	}
-	for _, want := range []string{"&quot;", "&lt;", "&gt;", "&amp;", "(optional)", "<br/>"} {
+	for _, want := range []string{"&quot;", "&lt;", "&gt;", "&amp;", "(optional)", subgraphDirection} {
 		if !strings.Contains(chart, want) {
 			t.Errorf("chart %q does not contain %q", chart, want)
 		}
@@ -174,7 +174,10 @@ func TestValidateMermaid(t *testing.T) {
 	validChart := flowchartKind + "\n" +
 		"pr_opened[\"PR opened\"]\n" +
 		"pr_opened --> phase_0\n" +
-		"phase_0[\"Phase 0 - started by Prow<br/><br/>build\"]\n" +
+		"subgraph phase_0[\"Phase 0 - started by Prow\"]\n" +
+		"    " + subgraphDirection + "\n" +
+		"    p0_0[\"build\"]\n" +
+		"end\n" +
 		"phase_0 -->|\"all phase 0 statuses are success\"| phase_1\n" +
 		"phase_1[\"Phase 1 - requested by the plugin\"]\n"
 	tests := []struct {
@@ -183,6 +186,11 @@ func TestValidateMermaid(t *testing.T) {
 		wantErr bool
 	}{
 		{name: "valid chart", chart: validChart, wantErr: false},
+		{
+			name:    "missing end",
+			chart:   strings.Replace(validChart, "end", "", 1),
+			wantErr: true,
+		},
 		{
 			name:    "edge to an undefined node",
 			chart:   flowchartKind + "\npr_opened[\"a\"]\npr_opened --> missing\n",
