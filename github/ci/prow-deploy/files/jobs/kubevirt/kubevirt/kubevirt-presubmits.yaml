@@ -1447,7 +1447,7 @@ presubmits:
       containers:
       - command:
         - /usr/local/bin/runner.sh
-        - /bin/sh
+        - /bin/bash
         - -ce
         - |
 
@@ -1465,6 +1465,47 @@ presubmits:
             /pids_limit=/d
             /^\[containers\]/a pids_limit=-1
           }' /etc/containers/containers.conf
+
+          # Run from the kubevirt/ checkout root. Idempotent: skips a patch that is already applied.
+          ap() { local p; p=$(cat); if git apply -R --check <<<"$p" 2>/dev/null; then echo "already applied, skipping"; else git apply <<<"$p"; fi; }
+
+          # The first patch sets a specific named CPU model as the default for the cluster
+          # and skips tests involving host-model CPU
+          ap <<'EOF'
+          --- a/automation/test.sh
+          +++ b/automation/test.sh
+          @@ -871,6 +871,13 @@ if [[ $TARGET =~ sig-storage ]]; then
+             kubectl wait -n ${namespace} kv kubevirt --for condition=Available --timeout 5m
+           fi
+          
+          +if [[ -n "${KUBEVIRT_CPU_MODEL:-}" ]]; then
+          +  kubectl patch -n ${namespace} kv kubevirt --type merge \
+          +    -p "{\"spec\":{\"configuration\":{\"cpuModel\":\"${KUBEVIRT_CPU_MODEL}\"}}}"
+          +  kubectl wait -n ${namespace} kv kubevirt --for condition=Available --timeout 5m
+          +  ginkgo_params="$ginkgo_params --skip=host-model"
+          +fi
+          +
+          
+           # Run functional tests
+           FUNC_TEST_ARGS=$ginkgo_params FUNC_TEST_LABEL_FILTER="--label-filter=(!flake-check)&&(${label_filter})" make functest
+          EOF
+
+          # Second patch configures Proxy ARP on KinD cluster nodes
+          ap <<'EOF'
+          --- a/kubevirtci/cluster-up/cluster/kind/common.sh
+          +++ b/kubevirtci/cluster-up/cluster/kind/common.sh
+          @@ -166,6 +166,10 @@ function _configure_network() {
+               for knob in arp ip ip6; do
+                   ${NODE_CMD} $1 sysctl -w sys.net.bridge.bridge-nf-call-${knob}tables=1
+               done
+          +    ${CRI_BIN} exec "$1" sysctl -w net.ipv4.conf.all.proxy_arp=1 || {
+          +        echo "[$1] Failed to enable IPv4 proxy ARP" >&2
+          +        return 1
+          +    }
+           }
+          
+           function _get_nodes() {
+          EOF
 
           export KUBEVIRT_LABEL_FILTER="(sig-compute && !(Serial,GPU,VGPU,sig-compute-migrations,sig-storage,storage-req) && !(SEV, SEVES, secure-execution))&&(!PERIODIC)&&(!Windows)&&(!Sysprep)&&(!requires-s390x)&&(!requires-arm64)&&(!RequiresVolumeExpansion)"
 
