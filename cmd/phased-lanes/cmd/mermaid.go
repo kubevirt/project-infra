@@ -21,6 +21,7 @@ package cmd
 
 import (
 	"fmt"
+	"path"
 	"strings"
 
 	"sigs.k8s.io/prow/pkg/config"
@@ -32,50 +33,38 @@ const (
 	prNodeID      = "pr_opened"
 	reviewNodeID  = "review_labels"
 	manualNodeID  = "manual_required"
-	flowchartKind = "flowchart TD"
+	flowchartKind = "flowchart LR"
 )
 
 func phaseNodeID(index int) string {
 	return fmt.Sprintf("phase_%d", index)
 }
 
-func phaseLaneNodeID(index, lane int) string {
-	return fmt.Sprintf("p%d_%d", index, lane)
-}
-
-func manualLaneNodeID(lane int) string {
-	return fmt.Sprintf("m_%d", lane)
-}
-
 // renderMermaid renders the lane-order flowchart (without the surrounding
-// code fence) and validates its structure before returning it.
+// code fence) and validates its structure before returning it. Each lane
+// group is a single node listing its lanes as label lines, so the chart
+// stays readable at GitHub preview size; the tables in the page carry the
+// per-lane details.
 func renderMermaid(doc laneDoc) (string, error) {
 	lines := []string{flowchartKind}
 	line := func(format string, args ...any) {
 		lines = append(lines, fmt.Sprintf(format, args...))
 	}
+	namePrefix := repoNamePrefix(doc.Repo)
 
 	line("%s[%s]", prNodeID, mermaidLabel("PR opened or updated (main or master)"))
-	if len(doc.Phases) > 0 {
-		line("%s --> %s", prNodeID, phaseNodeID(0))
-	}
 	for i, group := range doc.Phases {
-		line("subgraph %s[%s]", phaseNodeID(i), mermaidLabel(phaseTitle(doc, i)))
-		for j, job := range group.Jobs {
-			line("    %s[%s]", phaseLaneNodeID(i, j), mermaidLabel(laneLabel(job)))
-		}
-		line("end")
-		if i+1 < len(doc.Phases) {
-			line("%s -->|%s| %s", phaseNodeID(i), mermaidLabel(allSuccessLabel(group.Phase)), phaseNodeID(i+1))
+		id := phaseNodeID(i)
+		line("%s[%s]", id, groupNodeLabel(phaseNodeTitle(i, group), group.Jobs, namePrefix))
+		if i == 0 {
+			line("%s --> %s", prNodeID, id)
+		} else {
+			line("%s -->|%s| %s", phaseNodeID(i-1), mermaidLabel(allSuccessLabel(doc.Phases[i-1].Phase)), id)
 		}
 	}
 	if len(doc.ManualRequired) > 0 {
-		line("%s[%s]", reviewNodeID, mermaidLabel("lgtm + approved, or skip-review label"))
-		line("subgraph %s[%s]", manualNodeID, mermaidLabel("Manual-required jobs - requested on review labels (main)"))
-		for j, job := range doc.ManualRequired {
-			line("    %s[%s]", manualLaneNodeID(j), mermaidLabel(laneLabel(job)))
-		}
-		line("end")
+		line("%s[%s]", reviewNodeID, mermaidMultilineLabel([]string{"lgtm + approved", "or skip-review"}))
+		line("%s[%s]", manualNodeID, groupNodeLabel("Manual-required jobs (review labels)", doc.ManualRequired, namePrefix))
 		line("%s --> %s", reviewNodeID, manualNodeID)
 	}
 
@@ -86,48 +75,86 @@ func renderMermaid(doc laneDoc) (string, error) {
 	return chart, nil
 }
 
-// phaseTitle returns the subgraph title of the phase group at index i.
-func phaseTitle(doc laneDoc, i int) string {
-	if i == 0 {
-		return fmt.Sprintf("Phase %d - started outside the phased plugin (typically Prow always_run)", doc.Phases[i].Phase)
+// phaseNodeTitle returns the title line of the phase-group node at index i.
+func phaseNodeTitle(index int, group phaseGroup) string {
+	if index == 0 {
+		return fmt.Sprintf("Phase %d - started by Prow", group.Phase)
 	}
-	return fmt.Sprintf("Phase %d - requested by the phased plugin once phase %d is fully green",
-		doc.Phases[i].Phase, doc.Phases[i-1].Phase)
+	return fmt.Sprintf("Phase %d - requested by the plugin", group.Phase)
 }
 
 func allSuccessLabel(phase int) string {
 	return fmt.Sprintf("all phase %d statuses are success", phase)
 }
 
-// laneLabel renders a lane's node label, marking optional lanes so the
-// diagram shows they still count toward phase success.
-func laneLabel(job config.Presubmit) string {
+// repoNamePrefix returns the presubmit name prefix Prow derives from the
+// repo key (pull-<repo>-), which the diagram strips for readability.
+func repoNamePrefix(repo string) string {
+	return "pull-" + path.Base(repo) + "-"
+}
+
+// diagramLaneName renders a lane's diagram line: the job name without the
+// repo's pull-<repo>- prefix, marked when the lane is optional.
+func diagramLaneName(job config.Presubmit, namePrefix string) string {
+	name := strings.TrimPrefix(job.Name, namePrefix)
 	if job.Optional {
-		return job.Name + " (optional)"
+		name += " (optional)"
 	}
-	return job.Name
+	return name
+}
+
+// anyLaneNameHasPrefix reports whether any job name carries the prefix.
+func anyLaneNameHasPrefix(jobs []config.Presubmit, namePrefix string) bool {
+	for _, job := range jobs {
+		if strings.HasPrefix(job.Name, namePrefix) {
+			return true
+		}
+	}
+	return false
+}
+
+// groupNodeLabel builds the quoted multi-line label of a lane-group node:
+// the title, a blank line, then one line per lane.
+func groupNodeLabel(title string, jobs []config.Presubmit, namePrefix string) string {
+	labelLines := []string{title, ""}
+	for _, job := range jobs {
+		labelLines = append(labelLines, diagramLaneName(job, namePrefix))
+	}
+	return mermaidMultilineLabel(labelLines)
 }
 
 // mermaidLabel escapes s for use inside a double-quoted Mermaid label and
 // returns the quoted label.
 func mermaidLabel(s string) string {
-	escaped := strings.NewReplacer(
+	return mermaidMultilineLabel([]string{s})
+}
+
+// mermaidMultilineLabel builds a quoted Mermaid label from lines that are
+// escaped individually and joined with <br/> line breaks.
+func mermaidMultilineLabel(labelLines []string) string {
+	escaped := make([]string, 0, len(labelLines))
+	for _, text := range labelLines {
+		escaped = append(escaped, escapeMermaidText(text))
+	}
+	return `"` + strings.Join(escaped, "<br/>") + `"`
+}
+
+// escapeMermaidText escapes text for use inside a double-quoted Mermaid label.
+func escapeMermaidText(s string) string {
+	return strings.NewReplacer(
 		"&", "&amp;",
 		"<", "&lt;",
 		">", "&gt;",
 		`"`, "&quot;",
 	).Replace(s)
-	return `"` + escaped + `"`
 }
 
 // validateMermaid performs structural checks on a generated flowchart
-// definition: balanced quotes per line, subgraph/end pairing, and edges that
-// only reference declared nodes or subgraphs. It is a lint, not a full
-// Mermaid parser.
+// definition: balanced quotes per line, only node and edge lines, and edges
+// that reference declared nodes. It is a lint, not a full Mermaid parser.
 func validateMermaid(chart string) error {
 	lines := strings.Split(chart, "\n")
 	defined := make(map[string]bool)
-	subgraphs, ends := 0, 0
 	for _, ln := range lines {
 		if strings.Count(ln, `"`)%2 != 0 {
 			return fmt.Errorf("unbalanced quotes in mermaid line %q", ln)
@@ -136,15 +163,6 @@ func validateMermaid(chart string) error {
 		switch {
 		case trimmed == "" || trimmed == flowchartKind:
 			continue
-		case trimmed == "end":
-			ends++
-		case strings.HasPrefix(trimmed, "subgraph "):
-			subgraphs++
-			id, ok := mermaidNodeID(trimmed[len("subgraph "):])
-			if !ok {
-				return fmt.Errorf("cannot parse subgraph definition %q", trimmed)
-			}
-			defined[id] = true
 		case strings.Contains(trimmed, "-->"):
 			// Edges are validated in the pass below.
 		default:
@@ -154,9 +172,6 @@ func validateMermaid(chart string) error {
 			}
 			defined[id] = true
 		}
-	}
-	if subgraphs != ends {
-		return fmt.Errorf("%d subgraphs but %d end statements", subgraphs, ends)
 	}
 	for _, ln := range lines {
 		trimmed := strings.TrimSpace(ln)
@@ -174,8 +189,8 @@ func validateMermaid(chart string) error {
 	return nil
 }
 
-// mermaidNodeID extracts the identifier from a node or subgraph definition
-// such as `phase_0["Phase 0"]`.
+// mermaidNodeID extracts the identifier from a node definition such as
+// `phase_0["Phase 0<br/>lane"]`.
 func mermaidNodeID(def string) (string, bool) {
 	idx := strings.IndexByte(def, '[')
 	if idx <= 0 {

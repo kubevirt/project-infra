@@ -30,53 +30,18 @@ list them as started by Prow itself, requested on review labels, or runnable onl
 ## Lane order
 
 ```mermaid
-flowchart TD
+flowchart LR
 pr_opened["PR opened or updated (main or master)"]
+phase_0["Phase 0 - started by Prow<br/><br/>generate<br/>verify-go-mod<br/>unit-test-s390x<br/>unit-test-arm64<br/>build<br/>build-arm64<br/>build-s390x<br/>unit-test<br/>apidocs<br/>client-python<br/>manifests<br/>check-unassigned-tests<br/>code-lint"]
 pr_opened --> phase_0
-subgraph phase_0["Phase 0 - started outside the phased plugin (typically Prow always_run)"]
-    p0_0["pull-kubevirt-generate"]
-    p0_1["pull-kubevirt-verify-go-mod"]
-    p0_2["pull-kubevirt-unit-test-s390x"]
-    p0_3["pull-kubevirt-unit-test-arm64"]
-    p0_4["pull-kubevirt-build"]
-    p0_5["pull-kubevirt-build-arm64"]
-    p0_6["pull-kubevirt-build-s390x"]
-    p0_7["pull-kubevirt-unit-test"]
-    p0_8["pull-kubevirt-apidocs"]
-    p0_9["pull-kubevirt-client-python"]
-    p0_10["pull-kubevirt-manifests"]
-    p0_11["pull-kubevirt-check-unassigned-tests"]
-    p0_12["pull-kubevirt-code-lint"]
-end
+phase_1["Phase 1 - requested by the plugin<br/><br/>check-tests-for-flakes<br/>e2e-k8s-1.37-sig-compute-serial<br/>e2e-k8s-1.37-sig-compute<br/>e2e-k8s-1.38-sig-compute (optional)<br/>e2e-kind-1.37-sig-compute-arm64<br/>e2e-k8s-1.37-sig-compute-migrations<br/>e2e-k8s-1.37-sig-monitoring<br/>e2e-k8s-1.38-sig-network (optional)<br/>e2e-k8s-1.37-sig-network-smoke<br/>e2e-k8s-1.37-sig-operator<br/>e2e-k8s-1.38-sig-operator (optional)<br/>e2e-k8s-1.37-sig-storage<br/>e2e-k8s-1.38-sig-storage (optional)"]
 phase_0 -->|"all phase 0 statuses are success"| phase_1
-subgraph phase_1["Phase 1 - requested by the phased plugin once phase 0 is fully green"]
-    p1_0["pull-kubevirt-check-tests-for-flakes"]
-    p1_1["pull-kubevirt-e2e-k8s-1.37-sig-compute-serial"]
-    p1_2["pull-kubevirt-e2e-k8s-1.37-sig-compute"]
-    p1_3["pull-kubevirt-e2e-k8s-1.38-sig-compute (optional)"]
-    p1_4["pull-kubevirt-e2e-kind-1.37-sig-compute-arm64"]
-    p1_5["pull-kubevirt-e2e-k8s-1.37-sig-compute-migrations"]
-    p1_6["pull-kubevirt-e2e-k8s-1.37-sig-monitoring"]
-    p1_7["pull-kubevirt-e2e-k8s-1.38-sig-network (optional)"]
-    p1_8["pull-kubevirt-e2e-k8s-1.37-sig-network-smoke"]
-    p1_9["pull-kubevirt-e2e-k8s-1.37-sig-operator"]
-    p1_10["pull-kubevirt-e2e-k8s-1.38-sig-operator (optional)"]
-    p1_11["pull-kubevirt-e2e-k8s-1.37-sig-storage"]
-    p1_12["pull-kubevirt-e2e-k8s-1.38-sig-storage (optional)"]
-end
-review_labels["lgtm + approved, or skip-review label"]
-subgraph manual_required["Manual-required jobs - requested on review labels (main)"]
-    m_0["pull-kubevirt-e2e-k8s-1.36-windows2016"]
-    m_1["pull-kubevirt-e2e-k8s-1.37-ipv6-sig-network"]
-    m_2["pull-kubevirt-e2e-k8s-1.36-sig-network"]
-    m_3["pull-kubevirt-e2e-k8s-1.36-sig-storage"]
-    m_4["pull-kubevirt-e2e-k8s-1.36-sig-compute"]
-    m_5["pull-kubevirt-e2e-k8s-1.36-sig-operator"]
-    m_6["pull-kubevirt-e2e-k8s-1.37-sig-network"]
-    m_7["pull-kubevirt-e2e-kind-1.37-sev"]
-end
+review_labels["lgtm + approved<br/>or skip-review"]
+manual_required["Manual-required jobs (review labels)<br/><br/>e2e-k8s-1.36-windows2016<br/>e2e-k8s-1.37-ipv6-sig-network<br/>e2e-k8s-1.36-sig-network<br/>e2e-k8s-1.36-sig-storage<br/>e2e-k8s-1.36-sig-compute<br/>e2e-k8s-1.36-sig-operator<br/>e2e-k8s-1.37-sig-network<br/>e2e-kind-1.37-sev"]
 review_labels --> manual_required
 ```
+
+Lane names in the diagram drop the `pull-kubevirt-` prefix; the tables below list the full names.
 
 ## Phase 0
 

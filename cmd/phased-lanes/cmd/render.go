@@ -41,7 +41,7 @@ func renderDoc(doc laneDoc, outputPath string) ([]byte, error) {
 	var b strings.Builder
 	writeHeader(&b, doc, outputPath)
 	writeExplanation(&b)
-	writeLaneOrder(&b, chart)
+	writeLaneOrder(&b, chart, doc)
 	writePhaseSections(&b, doc)
 	writeAutomaticSection(&b, doc)
 	writeManualSection(&b, doc)
@@ -80,11 +80,19 @@ func writeExplanation(b *strings.Builder) {
 	b.WriteString("list them as started by Prow itself, requested on review labels, or runnable only via explicit `/test`.\n\n")
 }
 
-func writeLaneOrder(b *strings.Builder, chart string) {
+func writeLaneOrder(b *strings.Builder, chart string, doc laneDoc) {
 	b.WriteString("## Lane order\n\n")
 	b.WriteString("```mermaid\n")
 	b.WriteString(chart)
 	b.WriteString("\n```\n\n")
+	namePrefix := repoNamePrefix(doc.Repo)
+	trimmed := anyLaneNameHasPrefix(doc.ManualRequired, namePrefix)
+	for _, group := range doc.Phases {
+		trimmed = trimmed || anyLaneNameHasPrefix(group.Jobs, namePrefix)
+	}
+	if trimmed {
+		fmt.Fprintf(b, "Lane names in the diagram drop the `%s` prefix; the tables below list the full names.\n\n", namePrefix)
+	}
 }
 
 func writePhaseSections(b *strings.Builder, doc laneDoc) {

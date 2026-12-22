@@ -30,28 +30,20 @@ list them as started by Prow itself, requested on review labels, or runnable onl
 ## Lane order
 
 ```mermaid
-flowchart TD
+flowchart LR
 pr_opened["PR opened or updated (main or master)"]
+phase_0["Phase 0 - started by Prow<br/><br/>build<br/>generate"]
 pr_opened --> phase_0
-subgraph phase_0["Phase 0 - started outside the phased plugin (typically Prow always_run)"]
-    p0_0["pull-kubevirt-build"]
-    p0_1["pull-kubevirt-generate"]
-end
+phase_1["Phase 1 - requested by the plugin<br/><br/>e2e-k8s-1.37-sig-compute<br/>e2e-k8s-1.38-sig-network (optional)"]
 phase_0 -->|"all phase 0 statuses are success"| phase_1
-subgraph phase_1["Phase 1 - requested by the phased plugin once phase 0 is fully green"]
-    p1_0["pull-kubevirt-e2e-k8s-1.37-sig-compute"]
-    p1_1["pull-kubevirt-e2e-k8s-1.38-sig-network (optional)"]
-end
+phase_2["Phase 3 - requested by the plugin<br/><br/>e2e-explicit-context"]
 phase_1 -->|"all phase 1 statuses are success"| phase_2
-subgraph phase_2["Phase 3 - requested by the phased plugin once phase 1 is fully green"]
-    p2_0["pull-kubevirt-e2e-explicit-context"]
-end
-review_labels["lgtm + approved, or skip-review label"]
-subgraph manual_required["Manual-required jobs - requested on review labels (main)"]
-    m_0["pull-kubevirt-manual-required"]
-end
+review_labels["lgtm + approved<br/>or skip-review"]
+manual_required["Manual-required jobs (review labels)<br/><br/>manual-required"]
 review_labels --> manual_required
 ```
+
+Lane names in the diagram drop the `pull-kubevirt-` prefix; the tables below list the full names.
 
 ## Phase 0
 
