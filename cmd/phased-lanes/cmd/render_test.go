@@ -128,12 +128,6 @@ func TestRenderDocOmitsEmptyLaneSections(t *testing.T) {
 			t.Errorf("page contains %q although no such lanes exist", header)
 		}
 	}
-	if strings.Contains(string(content), reviewNodeID) {
-		t.Errorf("mermaid chart contains the review-label trigger although no manual jobs exist")
-	}
-	if !strings.Contains(string(content), "```mermaid") {
-		t.Errorf("page lost its mermaid chart")
-	}
 }
 
 func TestRenderDocWarnsAboutNegativePhases(t *testing.T) {
@@ -148,76 +142,5 @@ func TestRenderDocWarnsAboutNegativePhases(t *testing.T) {
 	}
 	if !strings.Contains(string(content), "negative phase values") {
 		t.Errorf("page does not warn about negative phases:\n%s", content)
-	}
-}
-
-func TestRenderMermaidEscapesLabels(t *testing.T) {
-	weird := namedLane(`we"ird<na&me>`)
-	weird.Optional = true
-	doc := laneDoc{
-		Repo:      "kubevirt/kubevirt",
-		InputPath: "presubmits.yaml",
-		Phases:    []phaseGroup{{Phase: 0, Jobs: []config.Presubmit{weird}}},
-	}
-	chart, err := renderMermaid(doc)
-	if err != nil {
-		t.Fatalf("renderMermaid() failed: %v", err)
-	}
-	for _, want := range []string{"&quot;", "&lt;", "&gt;", "&amp;", "(optional)", subgraphDirection} {
-		if !strings.Contains(chart, want) {
-			t.Errorf("chart %q does not contain %q", chart, want)
-		}
-	}
-}
-
-func TestValidateMermaid(t *testing.T) {
-	validChart := flowchartKind + "\n" +
-		"pr_opened[\"PR opened\"]\n" +
-		"pr_opened --> phase_0\n" +
-		"subgraph phase_0[\"Phase 0 - started by Prow\"]\n" +
-		"    " + subgraphDirection + "\n" +
-		"    p0_0[\"build\"]\n" +
-		"end\n" +
-		"phase_0 -->|\"all phase 0 statuses are success\"| phase_1\n" +
-		"phase_1[\"Phase 1 - requested by the plugin\"]\n"
-	tests := []struct {
-		name    string
-		chart   string
-		wantErr bool
-	}{
-		{name: "valid chart", chart: validChart, wantErr: false},
-		{
-			name:    "missing end",
-			chart:   strings.Replace(validChart, "end", "", 1),
-			wantErr: true,
-		},
-		{
-			name:    "edge to an undefined node",
-			chart:   flowchartKind + "\npr_opened[\"a\"]\npr_opened --> missing\n",
-			wantErr: true,
-		},
-		{
-			name:    "unbalanced quotes",
-			chart:   flowchartKind + "\npr_opened[\"a]\n",
-			wantErr: true,
-		},
-		{
-			name:    "line without a node definition",
-			chart:   flowchartKind + "\nsome garbage\n",
-			wantErr: true,
-		},
-		{
-			name:    "empty chart",
-			chart:   flowchartKind + "\n",
-			wantErr: false,
-		},
-	}
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			err := validateMermaid(tc.chart)
-			if (err != nil) != tc.wantErr {
-				t.Errorf("validateMermaid() error = %v, wantErr %t", err, tc.wantErr)
-			}
-		})
 	}
 }

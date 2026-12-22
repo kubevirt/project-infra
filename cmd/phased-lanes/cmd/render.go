@@ -33,15 +33,9 @@ import (
 // The output is deterministic: the same model and paths always render to
 // byte-identical content, without timestamps or other volatile data.
 func renderDoc(doc laneDoc, outputPath string) ([]byte, error) {
-	chart, err := renderMermaid(doc)
-	if err != nil {
-		return nil, err
-	}
-
 	var b strings.Builder
 	writeHeader(&b, doc, outputPath)
 	writeExplanation(&b)
-	writeLaneOrder(&b, chart, doc)
 	writePhaseSections(&b, doc)
 	writeAutomaticSection(&b, doc)
 	writeManualSection(&b, doc)
@@ -76,23 +70,8 @@ func writeExplanation(b *strings.Builder) {
 	b.WriteString("  phase completes.\n\n")
 	b.WriteString("Both paths only act on `kubevirt/kubevirt` PRs against `main` or `master` and skip draft, closed, merged,\n")
 	b.WriteString("unmergeable and `needs-rebase` PRs. Recovery scans re-evaluate open PRs every 10 minutes with the same rules.\n\n")
-	b.WriteString("Lanes without a phase annotation never appear in the plugin's requests. The sections below the diagram\n")
-	b.WriteString("list them as started by Prow itself, requested on review labels, or runnable only via explicit `/test`.\n\n")
-}
-
-func writeLaneOrder(b *strings.Builder, chart string, doc laneDoc) {
-	b.WriteString("## Lane order\n\n")
-	b.WriteString("```mermaid\n")
-	b.WriteString(chart)
-	b.WriteString("\n```\n\n")
-	namePrefix := repoNamePrefix(doc.Repo)
-	trimmed := anyLaneNameHasPrefix(doc.ManualRequired, namePrefix)
-	for _, group := range doc.Phases {
-		trimmed = trimmed || anyLaneNameHasPrefix(group.Jobs, namePrefix)
-	}
-	if trimmed {
-		fmt.Fprintf(b, "Lane names in the diagram drop the `%s` prefix; the tables below list the full names.\n\n", namePrefix)
-	}
+	b.WriteString("Lanes without a phase annotation never appear in the plugin's requests. The sections below list them as\n")
+	b.WriteString("started by Prow itself, requested on review labels, or runnable only via explicit `/test`.\n\n")
 }
 
 func writePhaseSections(b *strings.Builder, doc laneDoc) {
