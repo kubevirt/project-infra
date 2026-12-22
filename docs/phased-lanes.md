@@ -24,64 +24,8 @@ The plugin has two independent paths:
 Both paths only act on `kubevirt/kubevirt` PRs against `main` or `master` and skip draft, closed, merged,
 unmergeable and `needs-rebase` PRs. Recovery scans re-evaluate open PRs every 10 minutes with the same rules.
 
-Lanes without a phase annotation never appear in the plugin's requests. The sections below the diagram
-list them as started by Prow itself, requested on review labels, or runnable only via explicit `/test`.
-
-## Lane order
-
-```mermaid
-flowchart TD
-pr_opened["PR opened or updated (main or master)"]
-pr_opened --> phase_0
-subgraph phase_0["Phase 0 - started by Prow"]
-    direction TB
-    p0_0["generate"]
-    p0_1["verify-go-mod"]
-    p0_2["unit-test-s390x"]
-    p0_3["unit-test-arm64"]
-    p0_4["build"]
-    p0_5["build-arm64"]
-    p0_6["build-s390x"]
-    p0_7["unit-test"]
-    p0_8["apidocs"]
-    p0_9["client-python"]
-    p0_10["manifests"]
-    p0_11["check-unassigned-tests"]
-    p0_12["code-lint"]
-end
-phase_0 -->|"all phase 0 statuses are success"| phase_1
-subgraph phase_1["Phase 1 - requested by the plugin"]
-    direction TB
-    p1_0["check-tests-for-flakes"]
-    p1_1["e2e-k8s-1.37-sig-compute-serial"]
-    p1_2["e2e-k8s-1.37-sig-compute"]
-    p1_3["e2e-k8s-1.38-sig-compute (optional)"]
-    p1_4["e2e-kind-1.37-sig-compute-arm64"]
-    p1_5["e2e-k8s-1.37-sig-compute-migrations"]
-    p1_6["e2e-k8s-1.37-sig-monitoring"]
-    p1_7["e2e-k8s-1.38-sig-network (optional)"]
-    p1_8["e2e-k8s-1.37-sig-network-smoke"]
-    p1_9["e2e-k8s-1.37-sig-operator"]
-    p1_10["e2e-k8s-1.38-sig-operator (optional)"]
-    p1_11["e2e-k8s-1.37-sig-storage"]
-    p1_12["e2e-k8s-1.38-sig-storage (optional)"]
-end
-review_labels["lgtm + approved or skip-review"]
-subgraph manual_required["Manual-required jobs (review labels)"]
-    direction TB
-    m_0["e2e-k8s-1.36-windows2016"]
-    m_1["e2e-k8s-1.37-ipv6-sig-network"]
-    m_2["e2e-k8s-1.36-sig-network"]
-    m_3["e2e-k8s-1.36-sig-storage"]
-    m_4["e2e-k8s-1.36-sig-compute"]
-    m_5["e2e-k8s-1.36-sig-operator"]
-    m_6["e2e-k8s-1.37-sig-network"]
-    m_7["e2e-kind-1.37-sev"]
-end
-review_labels --> manual_required
-```
-
-Lane names in the diagram drop the `pull-kubevirt-` prefix; the tables below list the full names.
+Lanes without a phase annotation never appear in the plugin's requests. The sections below list them as
+started by Prow itself, requested on review labels, or runnable only via explicit `/test`.
 
 ## Phase 0
 

@@ -24,40 +24,8 @@ The plugin has two independent paths:
 Both paths only act on `kubevirt/kubevirt` PRs against `main` or `master` and skip draft, closed, merged,
 unmergeable and `needs-rebase` PRs. Recovery scans re-evaluate open PRs every 10 minutes with the same rules.
 
-Lanes without a phase annotation never appear in the plugin's requests. The sections below the diagram
-list them as started by Prow itself, requested on review labels, or runnable only via explicit `/test`.
-
-## Lane order
-
-```mermaid
-flowchart TD
-pr_opened["PR opened or updated (main or master)"]
-pr_opened --> phase_0
-subgraph phase_0["Phase 0 - started by Prow"]
-    direction TB
-    p0_0["build"]
-    p0_1["generate"]
-end
-phase_0 -->|"all phase 0 statuses are success"| phase_1
-subgraph phase_1["Phase 1 - requested by the plugin"]
-    direction TB
-    p1_0["e2e-k8s-1.37-sig-compute"]
-    p1_1["e2e-k8s-1.38-sig-network (optional)"]
-end
-phase_1 -->|"all phase 1 statuses are success"| phase_2
-subgraph phase_2["Phase 3 - requested by the plugin"]
-    direction TB
-    p2_0["e2e-explicit-context"]
-end
-review_labels["lgtm + approved or skip-review"]
-subgraph manual_required["Manual-required jobs (review labels)"]
-    direction TB
-    m_0["manual-required"]
-end
-review_labels --> manual_required
-```
-
-Lane names in the diagram drop the `pull-kubevirt-` prefix; the tables below list the full names.
+Lanes without a phase annotation never appear in the plugin's requests. The sections below list them as
+started by Prow itself, requested on review labels, or runnable only via explicit `/test`.
 
 ## Phase 0
 
