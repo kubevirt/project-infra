@@ -1479,6 +1479,10 @@ presubmits:
           value: kind-1.35-sig-compute-parallel-wg-mshv-amd64
         - name: KUBEVIRT_FUNC_TEST_GINKGO_TIMEOUT
           value: "8h"
+        - name: KUBEVIRT_DEPLOY_NP
+          value: "false"
+        - name: KUBEVIRT_CPU_MODEL
+          value: Nehalem-v1
         image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
         resources:
           requests:
