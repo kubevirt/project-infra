@@ -559,8 +559,3 @@ func panicOnErr(err error) {
 		panic(err)
 	}
 }
-
-//go:fix inline
-func strPointer(input string) *string {
-	return new(input)
-}
