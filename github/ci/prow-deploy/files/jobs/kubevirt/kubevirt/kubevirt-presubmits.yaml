@@ -1439,7 +1439,7 @@ presubmits:
     labels:
       preset-podman-in-container-enabled: "true"
     max_concurrency: 11
-    name: pull-kubevirt-e2e-kind-1.35-sig-compute-parallel-wg-mshv-amd64
+    name: pull-kubevirt-e2e-kind-1.36-sig-compute-parallel-wg-mshv-amd64
     optional: true
     skip_branches:
     - release-\d+\.\d+
@@ -1517,7 +1517,7 @@ presubmits:
           automation/test.sh
         env:
         - name: TARGET
-          value: kind-1.35-sig-compute-parallel-wg-mshv-amd64
+          value: kind-1.36-sig-compute-parallel-wg-mshv-amd64
         - name: KUBEVIRT_FUNC_TEST_GINKGO_TIMEOUT
           value: "8h"
         - name: KUBEVIRT_DEPLOY_NP
