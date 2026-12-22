@@ -217,6 +217,10 @@ if [ -z "${summary}" ]; then
     summary="Run ${command}"
 fi
 
+if [[ "${targetbranch}" = release-* ]]; then
+    summary="[${targetbranch}] $summary"
+fi
+
 cd "${command_path}"
 eval "${command}"
 
