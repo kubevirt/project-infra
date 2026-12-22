@@ -43,9 +43,11 @@ func renderDoc(doc laneDoc, outputPath string) ([]byte, error) {
 	writeExplanation(&b)
 	writeLaneOrder(&b, chart)
 	writePhaseSections(&b, doc)
+	writeAutomaticSection(&b, doc)
 	writeManualSection(&b, doc)
+	writeManualOnlySection(&b, doc)
 	writeWarnings(&b, doc)
-	writeNotes(&b, doc)
+	writeNotes(&b)
 	writeFooter(&b)
 	return []byte(b.String()), nil
 }
@@ -72,8 +74,10 @@ func writeExplanation(b *strings.Builder) {
 	b.WriteString("- **Label-driven jobs:** when `lgtm` and `approved` are both present (or `skip-review` is added),\n")
 	b.WriteString("  the plugin requests required manual jobs without checking statuses; this can happen before any\n")
 	b.WriteString("  phase completes.\n\n")
-	b.WriteString("Both paths only act on PRs against `main` or `master` and skip draft, closed, merged, unmergeable\n")
-	b.WriteString("and `needs-rebase` PRs. Recovery scans re-evaluate open PRs every 10 minutes with the same rules.\n\n")
+	b.WriteString("Both paths only act on `kubevirt/kubevirt` PRs against `main` or `master` and skip draft, closed, merged,\n")
+	b.WriteString("unmergeable and `needs-rebase` PRs. Recovery scans re-evaluate open PRs every 10 minutes with the same rules.\n\n")
+	b.WriteString("Lanes without a phase annotation never appear in the plugin's requests. The sections below the diagram\n")
+	b.WriteString("list them as started by Prow itself, requested on review labels, or runnable only via explicit `/test`.\n\n")
 }
 
 func writeLaneOrder(b *strings.Builder, chart string) {
@@ -87,7 +91,7 @@ func writePhaseSections(b *strings.Builder, doc laneDoc) {
 	for i, group := range doc.Phases {
 		fmt.Fprintf(b, "## Phase %d\n\n", group.Phase)
 		if i == 0 {
-			b.WriteString("Started outside the phased plugin (Prow's `always_run` triggers it; the plugin never\n")
+			b.WriteString("Started outside the phased plugin (typically via Prow's `always_run`; the plugin never\n")
 			b.WriteString("requests the first configured phase).\n\n")
 		} else {
 			fmt.Fprintf(b, "Requested by the phased plugin via `/test` comments once all phase %d lanes report `success`.\n\n",
@@ -118,6 +122,28 @@ func writeManualSection(b *strings.Builder, doc laneDoc) {
 	writeLaneTable(b, doc.ManualRequired)
 }
 
+func writeAutomaticSection(b *strings.Builder, doc laneDoc) {
+	if len(doc.Automatic) == 0 {
+		return
+	}
+	b.WriteString("## Automatic jobs\n\n")
+	b.WriteString("Started by Prow on every PR (`always_run`) or when the changed files match the path conditions\n")
+	b.WriteString("(run_if_changed / skip_if_only_changed). Evaluated for PRs against `main`; lanes whose branch\n")
+	b.WriteString("conditions exclude `main` are not listed. The phased plugin never requests these jobs.\n\n")
+	writeLaneTable(b, doc.Automatic)
+}
+
+func writeManualOnlySection(b *strings.Builder, doc laneDoc) {
+	if len(doc.ManualOnly) == 0 {
+		return
+	}
+	b.WriteString("## Manual-only jobs\n\n")
+	b.WriteString("Optional jobs without an automatic trigger: they only run when explicitly requested with\n")
+	b.WriteString("`/test <lane>` and do not block merging. Evaluated for PRs against `main`; lanes whose branch\n")
+	b.WriteString("conditions exclude `main` are not listed. The phased plugin never requests these jobs.\n\n")
+	writeLaneTable(b, doc.ManualOnly)
+}
+
 func writeWarnings(b *strings.Builder, doc laneDoc) {
 	var warnings []string
 	for _, entry := range doc.Invalid {
@@ -143,9 +169,9 @@ func writeWarnings(b *strings.Builder, doc laneDoc) {
 	b.WriteString("\n")
 }
 
-func writeNotes(b *strings.Builder, doc laneDoc) {
+func writeNotes(b *strings.Builder) {
 	b.WriteString("## Notes\n\n")
-	fmt.Fprintf(b, "- Only `%s` PRs against `main` or `master` are handled; draft, closed, merged, unmergeable and `needs-rebase` PRs are skipped.\n", doc.Repo)
+	b.WriteString("- The phased plugin is hardcoded to `kubevirt/kubevirt`; only its PRs against `main` or `master` are handled, and draft, closed, merged, unmergeable and `needs-rebase` PRs are skipped.\n")
 	b.WriteString("- Phases are ordered numerically and need not be contiguous.\n")
 	b.WriteString("- A lane with any existing status is never requested again by the status-driven path, even if that status is a failure.\n")
 	b.WriteString("- Optional lanes still count toward phase success.\n")

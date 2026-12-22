@@ -89,7 +89,7 @@ func renderMermaid(doc laneDoc) (string, error) {
 // phaseTitle returns the subgraph title of the phase group at index i.
 func phaseTitle(doc laneDoc, i int) string {
 	if i == 0 {
-		return fmt.Sprintf("Phase %d - started outside the phased plugin (Prow always_run)", doc.Phases[i].Phase)
+		return fmt.Sprintf("Phase %d - started outside the phased plugin (typically Prow always_run)", doc.Phases[i].Phase)
 	}
 	return fmt.Sprintf("Phase %d - requested by the phased plugin once phase %d is fully green",
 		doc.Phases[i].Phase, doc.Phases[i-1].Phase)

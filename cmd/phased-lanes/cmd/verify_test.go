@@ -27,15 +27,6 @@ import (
 	"testing"
 )
 
-func writePageForVerify(t *testing.T, content []byte) string {
-	t.Helper()
-	page := filepath.Join(t.TempDir(), "phased-lanes.md")
-	if err := os.WriteFile(page, content, 0644); err != nil {
-		t.Fatalf("writing the page failed: %v", err)
-	}
-	return page
-}
-
 func renderedFixturePage(t *testing.T, outputPath string) []byte {
 	t.Helper()
 	doc, err := loadLaneDoc("testdata/presubmits-basic.yaml", "kubevirt/kubevirt")
@@ -53,9 +44,8 @@ func TestRunVerifyPassesOnAFreshPage(t *testing.T) {
 	defer restoreFlags(t)
 	inputFile = "testdata/presubmits-basic.yaml"
 	repoName = "kubevirt/kubevirt"
-	outputFile = writePageForVerify(t, nil)
-	fresh := renderedFixturePage(t, outputFile)
-	if err := os.WriteFile(outputFile, fresh, 0644); err != nil {
+	outputFile = filepath.Join(t.TempDir(), "phased-lanes.md")
+	if err := os.WriteFile(outputFile, renderedFixturePage(t, outputFile), 0644); err != nil {
 		t.Fatalf("writing the page failed: %v", err)
 	}
 
@@ -72,7 +62,10 @@ func TestRunVerifyFailsOnAStalePage(t *testing.T) {
 	defer restoreFlags(t)
 	inputFile = "testdata/presubmits-basic.yaml"
 	repoName = "kubevirt/kubevirt"
-	outputFile = writePageForVerify(t, []byte("stale content\n"))
+	outputFile = filepath.Join(t.TempDir(), "phased-lanes.md")
+	if err := os.WriteFile(outputFile, []byte("stale content\n"), 0644); err != nil {
+		t.Fatalf("writing the page failed: %v", err)
+	}
 
 	cmd, out := newTestCommand()
 	err := runVerify(cmd, nil)

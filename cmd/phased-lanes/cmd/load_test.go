@@ -70,6 +70,60 @@ func TestLoadLaneDocEvaluatesThePluginLaneModel(t *testing.T) {
 	if got := laneNames(doc.ManualRequired); !reflect.DeepEqual(got, []string{"pull-kubevirt-manual-required"}) {
 		t.Errorf("manual required lanes = %v, want [pull-kubevirt-manual-required]", got)
 	}
+
+	// The remaining unannotated jobs split by trigger: the always_run and
+	// run_if_changed jobs are automatic, the optional one is manual-only.
+	if got := laneNames(doc.Automatic); !reflect.DeepEqual(got, []string{"pull-kubevirt-always-run-unannotated", "pull-kubevirt-run-if-changed"}) {
+		t.Errorf("automatic lanes = %v", got)
+	}
+	if got := laneNames(doc.ManualOnly); !reflect.DeepEqual(got, []string{"pull-kubevirt-optional-manual"}) {
+		t.Errorf("manual-only lanes = %v", got)
+	}
+}
+
+func TestIsAutomatic(t *testing.T) {
+	tests := []struct {
+		name string
+		job  config.Presubmit
+		want bool
+	}{
+		{
+			name: "always run",
+			job:  config.Presubmit{AlwaysRun: true},
+			want: true,
+		},
+		{
+			name: "run if changed",
+			job: config.Presubmit{RegexpChangeMatcher: config.RegexpChangeMatcher{
+				RunIfChanged: "pkg/.*",
+			}},
+			want: true,
+		},
+		{
+			name: "skip if only changed",
+			job: config.Presubmit{RegexpChangeMatcher: config.RegexpChangeMatcher{
+				SkipIfOnlyChanged: "docs/.*",
+			}},
+			want: true,
+		},
+		{
+			name: "required manual job",
+			job:  config.Presubmit{},
+			want: false,
+		},
+		{
+			name: "optional manual job",
+			job:  config.Presubmit{Optional: true},
+			want: false,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := isAutomatic(tc.job); got != tc.want {
+				t.Errorf("isAutomatic() = %t, want %t", got, tc.want)
+			}
+		})
+	}
 }
 
 func TestLoadLaneDocReportsDistinctErrors(t *testing.T) {
