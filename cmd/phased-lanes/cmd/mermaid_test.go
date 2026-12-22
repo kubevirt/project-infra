@@ -91,11 +91,3 @@ func TestAnyLaneNameHasPrefix(t *testing.T) {
 		t.Errorf("anyLaneNameHasPrefix() = true for no jobs, want false")
 	}
 }
-
-func TestMermaidMultilineLabelEscapesAndJoinsLines(t *testing.T) {
-	got := mermaidMultilineLabel([]string{`a"b`, "c"})
-	want := `"a&quot;b<br/>c"`
-	if got != want {
-		t.Errorf("mermaidMultilineLabel() = %s, want %s", got, want)
-	}
-}

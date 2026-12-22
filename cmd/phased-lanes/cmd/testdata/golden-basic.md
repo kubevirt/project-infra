@@ -30,16 +30,30 @@ list them as started by Prow itself, requested on review labels, or runnable onl
 ## Lane order
 
 ```mermaid
-flowchart LR
+flowchart TD
 pr_opened["PR opened or updated (main or master)"]
-phase_0["Phase 0 - started by Prow<br/><br/>build<br/>generate"]
 pr_opened --> phase_0
-phase_1["Phase 1 - requested by the plugin<br/><br/>e2e-k8s-1.37-sig-compute<br/>e2e-k8s-1.38-sig-network (optional)"]
+subgraph phase_0["Phase 0 - started by Prow"]
+    direction TB
+    p0_0["build"]
+    p0_1["generate"]
+end
 phase_0 -->|"all phase 0 statuses are success"| phase_1
-phase_2["Phase 3 - requested by the plugin<br/><br/>e2e-explicit-context"]
+subgraph phase_1["Phase 1 - requested by the plugin"]
+    direction TB
+    p1_0["e2e-k8s-1.37-sig-compute"]
+    p1_1["e2e-k8s-1.38-sig-network (optional)"]
+end
 phase_1 -->|"all phase 1 statuses are success"| phase_2
-review_labels["lgtm + approved<br/>or skip-review"]
-manual_required["Manual-required jobs (review labels)<br/><br/>manual-required"]
+subgraph phase_2["Phase 3 - requested by the plugin"]
+    direction TB
+    p2_0["e2e-explicit-context"]
+end
+review_labels["lgtm + approved or skip-review"]
+subgraph manual_required["Manual-required jobs (review labels)"]
+    direction TB
+    m_0["manual-required"]
+end
 review_labels --> manual_required
 ```
 
