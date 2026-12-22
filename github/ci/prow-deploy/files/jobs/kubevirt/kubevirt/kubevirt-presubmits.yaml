@@ -1457,29 +1457,6 @@ presubmits:
           echo 'firewall_driver = "iptables"' >> /etc/containers/containers.conf
           podman system reset -f
 
-          # Launch a container with the QEMU RPMs repo to serve the RPMs for installation
-          container_id=$(podman run -dit --rm --name qemu-rpms -p 9090:80 $QEMU_RPMS_IMG)
-
-          # Get the IP address of the container to access the RPMs repo
-          prow_container_ip=$(ip route get 1.1.1.1 | awk '{print $7; exit}')
-
-          cat >custom-repo.yaml <<EOF
-          repositories:
-          - arch: x86_64
-            baseurl: http://${prow_container_ip}:9090/x86_64/
-            name: custom-qemu
-            gpgcheck: 0
-            repo_gpgcheck: 0
-          EOF
-
-          # Extract the exact version of QEMU (tolerate missing build-info fields)
-          QEMU_VERSION=$(curl -s "http://${prow_container_ip}:9090/build-info.json" | jq -r '.qemu_version // empty') || true
-          # Return an error if the QEMU version is not found in the build-info.json
-          if [ -z "$QEMU_VERSION" ]; then
-            echo "Error: QEMU version not found in build-info.json"
-            exit 1
-          fi
-
           # Remove Podman's PID limit for build containers.
           # MSHV tests are run on high vCPU (~192) test machines, which allows a very high level of parallelism across compiler, linker, and test actions.
           # Under the default Podman PID limit, the build can exhaust the container's PID cgroup allocation, resulting in fork rejected by pids controller, resource temporarily unavailable, and Go runtime failures such as failed to create new OS thread.
@@ -1489,9 +1466,6 @@ presubmits:
             /^\[containers\]/a pids_limit=-1
           }' /etc/containers/containers.conf
 
-          # Configure KubeVirt to use latest Libvirt version and the custom QEMU version
-          make CUSTOM_REPO=custom-repo.yaml QEMU_VERSION="$QEMU_VERSION" SINGLE_ARCH="x86_64" rpm-deps
-
           export KUBEVIRT_LABEL_FILTER="(sig-compute && !(Serial,GPU,VGPU,sig-compute-migrations,sig-storage,storage-req) && !(SEV, SEVES, secure-execution))&&(!PERIODIC)&&(!Windows)&&(!Sysprep)&&(!requires-s390x)&&(!requires-arm64)&&(!RequiresVolumeExpansion)"
 
           # Skipping tests known to be flaky or testing unsupported functionality on MSHV
@@ -1500,14 +1474,9 @@ presubmits:
 
           # Run end-to-end tests
           automation/test.sh
-
-          # After the tests are done, stop the container serving the QEMU RPMs
-          podman stop $container_id
         env:
         - name: TARGET
           value: kind-1.35-sig-compute-parallel-wg-mshv-amd64
-        - name: QEMU_RPMS_IMG
-          value: docker.io/harshitg/qemu-rpms:qemu-10.2.0-w-cpuid # TODO Change this to stable image after testing
         - name: KUBEVIRT_FUNC_TEST_GINKGO_TIMEOUT
           value: "8h"
         image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
