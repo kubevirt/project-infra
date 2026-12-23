@@ -17,7 +17,7 @@
 FROM fedora:45
 
 WORKDIR /workspace
-RUN mkdir -p /workspace
+RUN mkdir -m 1777 -p /workspace
 ENV WORKSPACE=/workspace \
     TERM=xterm
 
@@ -111,8 +111,10 @@ RUN if test "${ARCH}" == s390x; then \
 # BEGIN: PODMAN IN CONTAINER SETUP
 #
 
+# conntrack-tools, ipset, iptables-nft, nftables, pasta and slirp4netns are
+# needed for rootless podman networking (see below); libcap provides setcap.
 RUN dnf -y update; dnf -y reinstall shadow-utils && \
-    dnf -y install crun podman --exclude container-selinux && \
+    dnf -y install conntrack-tools crun ipset iptables-nft libcap nftables pasta podman slirp4netns --exclude container-selinux && \
     dnf -y clean all && \
     ln -s /usr/bin/podman /usr/bin/docker
 
@@ -126,18 +128,52 @@ COPY --chown=root:root podman/ /etc/containers/
 # END: PODMAN IN CONTAINER SETUP
 #
 
+#
+# BEGIN: ROOTLESS USER SETUP
+#
+# The image has no USER directive: rootful jobs (the default) run as root and
+# are served by runner-rootful.sh. Jobs wanting the rootless path set
+# runAsUser/runAsGroup to the kubevirtci user below; runner.sh then dispatches
+# to runner-rootless.sh. See README.md.
+ARG ROOTLESS_USER='kubevirtci'
+ARG ROOTLESS_UID='1000'
+ARG ROOTLESS_GID="${ROOTLESS_UID}"
+
+# Nested-safe subuid/subgid layout mirroring quay.io/podman/stable: the ranges
+# stay below 65536 and skip uid 1000, so a nested user namespace never maps
+# back onto the service account. newuidmap/newgidmap get file capabilities
+# (not the setuid bit) so they can create nested userns from the unprivileged
+# user. The home directory follows the OpenShift pattern (root group + g=u)
+# so arbitrary uids in the root group can use it.
+RUN groupadd "${ROOTLESS_USER}" --gid="${ROOTLESS_GID}" && \
+    useradd "${ROOTLESS_USER}" -m --shell /bin/bash --gid="${ROOTLESS_GID}" --groups wheel --uid="${ROOTLESS_UID}" && \
+    echo "${ROOTLESS_USER}  ALL=(ALL)  NOPASSWD: ALL" >"/etc/sudoers.d/${ROOTLESS_USER}" && \
+    chmod 0440 "/etc/sudoers.d/${ROOTLESS_USER}" && \
+    printf '%s:1:999\n%s:1001:64535\n' "${ROOTLESS_UID}" "${ROOTLESS_UID}" >/etc/subuid && \
+    printf '%s:1:999\n%s:1001:64535\n' "${ROOTLESS_UID}" "${ROOTLESS_UID}" >/etc/subgid && \
+    chmod 0755 /usr/bin/newuidmap /usr/bin/newgidmap && \
+    setcap cap_setuid=ep /usr/bin/newuidmap && \
+    setcap cap_setgid=ep /usr/bin/newgidmap && \
+    cd "/home/${ROOTLESS_USER}" && chgrp -R 0 . && chmod -R g=u .
+#
+# END: ROOTLESS USER SETUP
+#
+
 
 # create mixin directories
 RUN mkdir -p /etc/setup.mixin.d/ && mkdir -p /etc/teardown.mixin.d/
 
-# Trust git repositories used for e2e jobs
-RUN git config --global --add safe.directory '*'
+# Trust git repositories used for e2e jobs (system-wide so the rootless user
+# inherits it as well)
+RUN git config --system --add safe.directory '*'
 
 # note the runner is also responsible for making podman in container function if
 # env PODMAN_IN_CONTAINER_ENABLED is set and similarly responsible for generating
 
 # .bazelrc files if bazel remote caching is enabled
-COPY ["entrypoint.sh", "gcs_restapi.sh", "runner.sh", "create_bazel_cache_rcs.sh", \
-        "/usr/local/bin/"]
+COPY --chown=root:root entrypoint.sh \
+    runner.sh runner-rootless.sh runner-rootful.sh \
+    create_bazel_cache_rcs.sh gcs_restapi.sh \
+    /usr/local/bin/
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
