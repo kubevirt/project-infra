@@ -1,6 +1,6 @@
-{{define "laneTable"}}| Lane | Status context | always_run | optional |
-| ---- | -------------- | ---------- | -------- |
-{{range .}}| `{{.Name}}` | `{{.Context}}` | {{.AlwaysRun}} | {{.Optional}} |
+{{define "laneTable"}}| Lane | always_run | optional | run_if_changed | skip_if_only_changed |
+| ---- | ---------- | -------- | -------------- | ------------------ |
+{{range .}}| `{{.Name}}` | {{.AlwaysRun}} | {{.Optional}} | {{if .RunIfChanged}}`{{.RunIfChanged}}`{{end}} | {{if .SkipIfOnlyChanged}}`{{.SkipIfOnlyChanged}}`{{end}} |
 {{end -}}
 {{end -}}
 # Phased lane order for {{.Repo}}

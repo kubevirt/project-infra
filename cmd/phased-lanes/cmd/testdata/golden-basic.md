@@ -32,27 +32,27 @@ started by Prow itself, requested on review labels, or runnable only via explici
 Started outside the phased plugin (typically via Prow's `always_run`; the plugin never
 requests the first configured phase).
 
-| Lane | Status context | always_run | optional |
-| ---- | -------------- | ---------- | -------- |
-| `pull-kubevirt-build` | `pull-kubevirt-build` | true | false |
-| `pull-kubevirt-generate` | `pull-kubevirt-generate` | true | false |
+| Lane | always_run | optional | run_if_changed | skip_if_only_changed |
+| ---- | ---------- | -------- | -------------- | ------------------ |
+| `pull-kubevirt-build` | true | false |  |  |
+| `pull-kubevirt-generate` | true | false |  |  |
 
 ## Phase 1
 
 Requested by the phased plugin via `/test` comments once all phase 0 lanes report `success`.
 
-| Lane | Status context | always_run | optional |
-| ---- | -------------- | ---------- | -------- |
-| `pull-kubevirt-e2e-k8s-1.37-sig-compute` | `pull-kubevirt-e2e-k8s-1.37-sig-compute` | false | false |
-| `pull-kubevirt-e2e-k8s-1.38-sig-network` | `pull-kubevirt-e2e-k8s-1.38-sig-network` | false | true |
+| Lane | always_run | optional | run_if_changed | skip_if_only_changed |
+| ---- | ---------- | -------- | -------------- | ------------------ |
+| `pull-kubevirt-e2e-k8s-1.37-sig-compute` | false | false |  |  |
+| `pull-kubevirt-e2e-k8s-1.38-sig-network` | false | true |  |  |
 
 ## Phase 3
 
 Requested by the phased plugin via `/test` comments once all phase 1 lanes report `success`.
 
-| Lane | Status context | always_run | optional |
-| ---- | -------------- | ---------- | -------- |
-| `pull-kubevirt-e2e-explicit-context` | `explicit-context` | false | false |
+| Lane | always_run | optional | run_if_changed | skip_if_only_changed |
+| ---- | ---------- | -------- | -------------- | ------------------ |
+| `pull-kubevirt-e2e-explicit-context` | false | false |  |  |
 
 ## Automatic jobs
 
@@ -60,10 +60,11 @@ Started by Prow on every PR (`always_run`) or when the changed files match the p
 (run_if_changed / skip_if_only_changed). Evaluated for PRs against `main`; lanes whose branch
 conditions exclude `main` are not listed. The phased plugin never requests these jobs.
 
-| Lane | Status context | always_run | optional |
-| ---- | -------------- | ---------- | -------- |
-| `pull-kubevirt-always-run-unannotated` | `pull-kubevirt-always-run-unannotated` | true | false |
-| `pull-kubevirt-run-if-changed` | `pull-kubevirt-run-if-changed` | false | false |
+| Lane | always_run | optional | run_if_changed | skip_if_only_changed |
+| ---- | ---------- | -------- | -------------- | ------------------ |
+| `pull-kubevirt-always-run-unannotated` | true | false |  |  |
+| `pull-kubevirt-run-if-changed` | false | false | `pkg/.*` |  |
+| `pull-kubevirt-skip-if-only-changed` | false | false |  | `docs/.*\|hack/.*` |
 
 ## Jobs requested on review labels
 
@@ -71,9 +72,9 @@ Requested when `lgtm` + `approved` are both present (or `skip-review` is added),
 phase statuses. Evaluated for PRs against `main`; lanes whose branch conditions exclude `main`
 are not listed.
 
-| Lane | Status context | always_run | optional |
-| ---- | -------------- | ---------- | -------- |
-| `pull-kubevirt-manual-required` | `pull-kubevirt-manual-required` | false | false |
+| Lane | always_run | optional | run_if_changed | skip_if_only_changed |
+| ---- | ---------- | -------- | -------------- | ------------------ |
+| `pull-kubevirt-manual-required` | false | false |  |  |
 
 ## Manual-only jobs
 
@@ -81,9 +82,9 @@ Optional jobs without an automatic trigger: they only run when explicitly reques
 `/test <lane>` and do not block merging. Evaluated for PRs against `main`; lanes whose branch
 conditions exclude `main` are not listed. The phased plugin never requests these jobs.
 
-| Lane | Status context | always_run | optional |
-| ---- | -------------- | ---------- | -------- |
-| `pull-kubevirt-optional-manual` | `pull-kubevirt-optional-manual` | false | true |
+| Lane | always_run | optional | run_if_changed | skip_if_only_changed |
+| ---- | ---------- | -------- | -------------- | ------------------ |
+| `pull-kubevirt-optional-manual` | false | true |  |  |
 
 ## Warnings
 

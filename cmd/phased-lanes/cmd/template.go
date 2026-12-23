@@ -24,6 +24,7 @@ import (
 	_ "embed"
 	"fmt"
 	"path/filepath"
+	"strings"
 	"text/template"
 
 	"kubevirt.io/project-infra/pkg/phased"
@@ -42,10 +43,11 @@ var pageTemplate = template.Must(template.New("page").Parse(pageTmpl))
 
 // laneRow is one row of a lane table in the generated page.
 type laneRow struct {
-	Name      string
-	Context   string
-	AlwaysRun bool
-	Optional  bool
+	Name              string
+	AlwaysRun         bool
+	Optional          bool
+	RunIfChanged      string
+	SkipIfOnlyChanged string
 }
 
 // phaseSection is one status-driven phase block of the generated page.
@@ -110,13 +112,19 @@ func laneRows(jobs []config.Presubmit) []laneRow {
 	rows := make([]laneRow, 0, len(jobs))
 	for _, job := range jobs {
 		rows = append(rows, laneRow{
-			Name:      job.Name,
-			Context:   phased.JobContext(job),
-			AlwaysRun: job.AlwaysRun,
-			Optional:  job.Optional,
+			Name:              job.Name,
+			AlwaysRun:         job.AlwaysRun,
+			Optional:          job.Optional,
+			RunIfChanged:      escapeTableCell(job.RegexpChangeMatcher.RunIfChanged),
+			SkipIfOnlyChanged: escapeTableCell(job.RegexpChangeMatcher.SkipIfOnlyChanged),
 		})
 	}
 	return rows
+}
+
+// escapeTableCell escapes pipes so a value cannot break the table layout.
+func escapeTableCell(value string) string {
+	return strings.ReplaceAll(value, "|", `\|`)
 }
 
 // relativeLink returns target as a Markdown link target relative to the
