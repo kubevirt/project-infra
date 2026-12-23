@@ -32,41 +32,41 @@ started by Prow itself, requested on review labels, or runnable only via explici
 Started outside the phased plugin (typically via Prow's `always_run`; the plugin never
 requests the first configured phase).
 
-| Lane | Status context | always_run | optional |
-| ---- | -------------- | ---------- | -------- |
-| `pull-kubevirt-generate` | `pull-kubevirt-generate` | true | false |
-| `pull-kubevirt-verify-go-mod` | `pull-kubevirt-verify-go-mod` | true | false |
-| `pull-kubevirt-unit-test-s390x` | `pull-kubevirt-unit-test-s390x` | true | false |
-| `pull-kubevirt-unit-test-arm64` | `pull-kubevirt-unit-test-arm64` | true | false |
-| `pull-kubevirt-build` | `pull-kubevirt-build` | true | false |
-| `pull-kubevirt-build-arm64` | `pull-kubevirt-build-arm64` | true | false |
-| `pull-kubevirt-build-s390x` | `pull-kubevirt-build-s390x` | true | false |
-| `pull-kubevirt-unit-test` | `pull-kubevirt-unit-test` | true | false |
-| `pull-kubevirt-apidocs` | `pull-kubevirt-apidocs` | true | false |
-| `pull-kubevirt-client-python` | `pull-kubevirt-client-python` | true | false |
-| `pull-kubevirt-manifests` | `pull-kubevirt-manifests` | true | false |
-| `pull-kubevirt-check-unassigned-tests` | `pull-kubevirt-check-unassigned-tests` | true | false |
-| `pull-kubevirt-code-lint` | `pull-kubevirt-code-lint` | true | false |
+| Lane | always_run | optional | run_if_changed | skip_if_only_changed |
+| ---- | ---------- | -------- | -------------- | ------------------ |
+| `pull-kubevirt-generate` | true | false |  |  |
+| `pull-kubevirt-verify-go-mod` | true | false |  |  |
+| `pull-kubevirt-unit-test-s390x` | true | false |  |  |
+| `pull-kubevirt-unit-test-arm64` | true | false |  |  |
+| `pull-kubevirt-build` | true | false |  |  |
+| `pull-kubevirt-build-arm64` | true | false |  |  |
+| `pull-kubevirt-build-s390x` | true | false |  |  |
+| `pull-kubevirt-unit-test` | true | false |  |  |
+| `pull-kubevirt-apidocs` | true | false |  |  |
+| `pull-kubevirt-client-python` | true | false |  |  |
+| `pull-kubevirt-manifests` | true | false |  |  |
+| `pull-kubevirt-check-unassigned-tests` | true | false |  |  |
+| `pull-kubevirt-code-lint` | true | false |  |  |
 
 ## Phase 1
 
 Requested by the phased plugin via `/test` comments once all phase 0 lanes report `success`.
 
-| Lane | Status context | always_run | optional |
-| ---- | -------------- | ---------- | -------- |
-| `pull-kubevirt-check-tests-for-flakes` | `pull-kubevirt-check-tests-for-flakes` | false | false |
-| `pull-kubevirt-e2e-k8s-1.37-sig-compute-serial` | `pull-kubevirt-e2e-k8s-1.37-sig-compute-serial` | false | false |
-| `pull-kubevirt-e2e-k8s-1.37-sig-compute` | `pull-kubevirt-e2e-k8s-1.37-sig-compute` | false | false |
-| `pull-kubevirt-e2e-k8s-1.38-sig-compute` | `pull-kubevirt-e2e-k8s-1.38-sig-compute` | false | true |
-| `pull-kubevirt-e2e-kind-1.37-sig-compute-arm64` | `pull-kubevirt-e2e-kind-1.37-sig-compute-arm64` | false | false |
-| `pull-kubevirt-e2e-k8s-1.37-sig-compute-migrations` | `pull-kubevirt-e2e-k8s-1.37-sig-compute-migrations` | false | false |
-| `pull-kubevirt-e2e-k8s-1.37-sig-monitoring` | `pull-kubevirt-e2e-k8s-1.37-sig-monitoring` | false | false |
-| `pull-kubevirt-e2e-k8s-1.38-sig-network` | `pull-kubevirt-e2e-k8s-1.38-sig-network` | false | true |
-| `pull-kubevirt-e2e-k8s-1.37-sig-network-smoke` | `pull-kubevirt-e2e-k8s-1.37-sig-network-smoke` | false | false |
-| `pull-kubevirt-e2e-k8s-1.37-sig-operator` | `pull-kubevirt-e2e-k8s-1.37-sig-operator` | false | false |
-| `pull-kubevirt-e2e-k8s-1.38-sig-operator` | `pull-kubevirt-e2e-k8s-1.38-sig-operator` | false | true |
-| `pull-kubevirt-e2e-k8s-1.37-sig-storage` | `pull-kubevirt-e2e-k8s-1.37-sig-storage` | false | false |
-| `pull-kubevirt-e2e-k8s-1.38-sig-storage` | `pull-kubevirt-e2e-k8s-1.38-sig-storage` | false | true |
+| Lane | always_run | optional | run_if_changed | skip_if_only_changed |
+| ---- | ---------- | -------- | -------------- | ------------------ |
+| `pull-kubevirt-check-tests-for-flakes` | false | false |  |  |
+| `pull-kubevirt-e2e-k8s-1.37-sig-compute-serial` | false | false |  |  |
+| `pull-kubevirt-e2e-k8s-1.37-sig-compute` | false | false |  |  |
+| `pull-kubevirt-e2e-k8s-1.38-sig-compute` | false | true |  |  |
+| `pull-kubevirt-e2e-kind-1.37-sig-compute-arm64` | false | false |  |  |
+| `pull-kubevirt-e2e-k8s-1.37-sig-compute-migrations` | false | false |  |  |
+| `pull-kubevirt-e2e-k8s-1.37-sig-monitoring` | false | false |  |  |
+| `pull-kubevirt-e2e-k8s-1.38-sig-network` | false | true |  |  |
+| `pull-kubevirt-e2e-k8s-1.37-sig-network-smoke` | false | false |  |  |
+| `pull-kubevirt-e2e-k8s-1.37-sig-operator` | false | false |  |  |
+| `pull-kubevirt-e2e-k8s-1.38-sig-operator` | false | true |  |  |
+| `pull-kubevirt-e2e-k8s-1.37-sig-storage` | false | false |  |  |
+| `pull-kubevirt-e2e-k8s-1.38-sig-storage` | false | true |  |  |
 
 ## Automatic jobs
 
@@ -74,17 +74,17 @@ Started by Prow on every PR (`always_run`) or when the changed files match the p
 (run_if_changed / skip_if_only_changed). Evaluated for PRs against `main`; lanes whose branch
 conditions exclude `main` are not listed. The phased plugin never requests these jobs.
 
-| Lane | Status context | always_run | optional |
-| ---- | -------------- | ---------- | -------- |
-| `pull-kubevirt-verify-rpms` | `pull-kubevirt-verify-rpms` | false | true |
-| `pull-kubevirt-verify-rpms-cs10` | `pull-kubevirt-verify-rpms-cs10` | false | true |
-| `pull-kubevirt-fuzz` | `pull-kubevirt-fuzz` | true | true |
-| `pull-kubevirt-test-integration` | `pull-kubevirt-test-integration` | true | true |
-| `pull-kubevirt-goveralls` | `pull-kubevirt-goveralls` | true | true |
-| `pull-kubevirt-prom-rules-verify` | `pull-kubevirt-prom-rules-verify` | false | false |
-| `pull-kubevirt-e2e-k8s-1.37-vsock-local` | `pull-kubevirt-e2e-k8s-1.37-vsock-local` | false | true |
-| `pull-kubevirt-metrics-lint` | `pull-kubevirt-metrics-lint` | false | true |
-| `pull-kubevirt-e2e-k8s-1.37-sig-performance` | `pull-kubevirt-e2e-k8s-1.37-sig-performance` | false | false |
+| Lane | always_run | optional | run_if_changed | skip_if_only_changed |
+| ---- | ---------- | -------- | -------------- | ------------------ |
+| `pull-kubevirt-verify-rpms` | false | true | `^(WORKSPACE\|MODULE\.bazel\|rpms\.json\|rpm/.*\|hack/verify-rpm-deps\.sh)$` |  |
+| `pull-kubevirt-verify-rpms-cs10` | false | true | `^(WORKSPACE\|MODULE\.bazel\|rpms\.json\|rpm/.*\|hack/verify-rpm-deps\.sh)$` |  |
+| `pull-kubevirt-fuzz` | true | true |  |  |
+| `pull-kubevirt-test-integration` | true | true |  |  |
+| `pull-kubevirt-goveralls` | true | true |  |  |
+| `pull-kubevirt-prom-rules-verify` | false | false | `hack/prom-rule-ci/.*` |  |
+| `pull-kubevirt-e2e-k8s-1.37-vsock-local` | false | true | `^cmd/.*\|^rpm/.*\|^bazel/.*\|^third_party/.*\|^staging/src/.*\|^api/.*\|^pkg/virt-.*\|^pkg/vsock/.*\|^pkg/virtctl/portforward/.*\|^pkg/virtctl/ssh/.*\|^tests/vmi_vsock_test.go\|^tests/virtctl/ssh_scp.go\|^automation/test.sh\|^hack/config-default.sh\|^kubevirtci/.*` |  |
+| `pull-kubevirt-metrics-lint` | false | true | `docs/observability/metrics.md` |  |
+| `pull-kubevirt-e2e-k8s-1.37-sig-performance` | false | false | `^cmd/.*\|^rpm/.*\|^tests/performance/.*\|^hack/perftests.sh\|^tools/perfscale-audit/.*\|^bazel/.*\|^third_party/.*\|^staging/src/.*\|^api/.*\|^pkg/virt-.*\|^pkg/controller/.*\|^pkg/monitoring/.*` |  |
 
 ## Jobs requested on review labels
 
@@ -92,16 +92,16 @@ Requested when `lgtm` + `approved` are both present (or `skip-review` is added),
 phase statuses. Evaluated for PRs against `main`; lanes whose branch conditions exclude `main`
 are not listed.
 
-| Lane | Status context | always_run | optional |
-| ---- | -------------- | ---------- | -------- |
-| `pull-kubevirt-e2e-k8s-1.36-windows2016` | `pull-kubevirt-e2e-k8s-1.36-windows2016` | false | false |
-| `pull-kubevirt-e2e-k8s-1.37-ipv6-sig-network` | `pull-kubevirt-e2e-k8s-1.37-ipv6-sig-network` | false | false |
-| `pull-kubevirt-e2e-k8s-1.36-sig-network` | `pull-kubevirt-e2e-k8s-1.36-sig-network` | false | false |
-| `pull-kubevirt-e2e-k8s-1.36-sig-storage` | `pull-kubevirt-e2e-k8s-1.36-sig-storage` | false | false |
-| `pull-kubevirt-e2e-k8s-1.36-sig-compute` | `pull-kubevirt-e2e-k8s-1.36-sig-compute` | false | false |
-| `pull-kubevirt-e2e-k8s-1.36-sig-operator` | `pull-kubevirt-e2e-k8s-1.36-sig-operator` | false | false |
-| `pull-kubevirt-e2e-k8s-1.37-sig-network` | `pull-kubevirt-e2e-k8s-1.37-sig-network` | false | false |
-| `pull-kubevirt-e2e-kind-1.37-sev` | `pull-kubevirt-e2e-kind-1.37-sev` | false | false |
+| Lane | always_run | optional | run_if_changed | skip_if_only_changed |
+| ---- | ---------- | -------- | -------------- | ------------------ |
+| `pull-kubevirt-e2e-k8s-1.36-windows2016` | false | false |  |  |
+| `pull-kubevirt-e2e-k8s-1.37-ipv6-sig-network` | false | false |  |  |
+| `pull-kubevirt-e2e-k8s-1.36-sig-network` | false | false |  |  |
+| `pull-kubevirt-e2e-k8s-1.36-sig-storage` | false | false |  |  |
+| `pull-kubevirt-e2e-k8s-1.36-sig-compute` | false | false |  |  |
+| `pull-kubevirt-e2e-k8s-1.36-sig-operator` | false | false |  |  |
+| `pull-kubevirt-e2e-k8s-1.37-sig-network` | false | false |  |  |
+| `pull-kubevirt-e2e-kind-1.37-sev` | false | false |  |  |
 
 ## Manual-only jobs
 
@@ -109,29 +109,29 @@ Optional jobs without an automatic trigger: they only run when explicitly reques
 `/test <lane>` and do not block merging. Evaluated for PRs against `main`; lanes whose branch
 conditions exclude `main` are not listed. The phased plugin never requests these jobs.
 
-| Lane | Status context | always_run | optional |
-| ---- | -------------- | ---------- | -------- |
-| `pull-kubevirt-e2e-kind-1.37-vgpu` | `pull-kubevirt-e2e-kind-1.37-vgpu` | false | true |
-| `pull-kubevirt-check-dequarantine-test` | `pull-kubevirt-check-dequarantine-test` | false | true |
-| `pull-kubevirt-gosec` | `pull-kubevirt-gosec` | false | true |
-| `pull-kubevirt-build-cs10` | `pull-kubevirt-build-cs10` | false | true |
-| `pull-kubevirt-build-cs10-arm64` | `pull-kubevirt-build-cs10-arm64` | false | true |
-| `pull-kubevirt-build-cs10-s390x` | `pull-kubevirt-build-cs10-s390x` | false | true |
-| `pull-kubevirt-build-cs10-ppc64le` | `pull-kubevirt-build-cs10-ppc64le` | false | true |
-| `pull-kubevirt-fossa` | `pull-kubevirt-fossa` | false | true |
-| `pull-kubevirt-e2e-k8s-1.37-sig-network-with-dnc` | `pull-kubevirt-e2e-k8s-1.37-sig-network-with-dnc` | false | true |
-| `pull-kubevirt-e2e-k8s-1.37-s390x` | `pull-kubevirt-e2e-k8s-1.37-s390x` | false | true |
-| `build-kubevirt-builder` | `build-kubevirt-builder` | false | true |
-| `build-kubevirt-builder-cs10` | `build-kubevirt-builder-cs10` | false | true |
-| `pull-kubevirt-e2e-kind-1.35-sig-compute-parallel-wg-mshv-amd64` | `pull-kubevirt-e2e-kind-1.35-sig-compute-parallel-wg-mshv-amd64` | false | true |
-| `pull-kubevirt-e2e-k8s-1.37-sig-compute-conformance` | `pull-kubevirt-e2e-k8s-1.37-sig-compute-conformance` | false | true |
-| `pull-kubevirt-e2e-kind-1.37-sig-compute-conformance-arm64` | `pull-kubevirt-e2e-kind-1.37-sig-compute-conformance-arm64` | false | true |
-| `pull-kubevirt-e2e-k8s-1.37-sig-compute-dra-cpu` | `pull-kubevirt-e2e-k8s-1.37-sig-compute-dra-cpu` | false | true |
-| `pull-kubevirt-e2e-k8s-1.37-sig-compute-dra-gpu` | `pull-kubevirt-e2e-k8s-1.37-sig-compute-dra-gpu` | false | true |
-| `pull-kubevirt-e2e-k8s-1.37-sig-compute-root` | `pull-kubevirt-e2e-k8s-1.37-sig-compute-root` | false | true |
-| `pull-kubevirt-e2e-k8s-1.37-sig-performance-kube-burner` | `pull-kubevirt-e2e-k8s-1.37-sig-performance-kube-burner` | false | true |
-| `pull-kubevirt-e2e-k8s-1.37-sig-performance-kwok` | `pull-kubevirt-e2e-k8s-1.37-sig-performance-kwok` | false | true |
-| `pull-kubevirt-e2e-test-cex-dra-driver-s390x` | `pull-kubevirt-e2e-test-cex-dra-driver-s390x` | false | true |
+| Lane | always_run | optional | run_if_changed | skip_if_only_changed |
+| ---- | ---------- | -------- | -------------- | ------------------ |
+| `pull-kubevirt-e2e-kind-1.37-vgpu` | false | true |  |  |
+| `pull-kubevirt-check-dequarantine-test` | false | true |  |  |
+| `pull-kubevirt-gosec` | false | true |  |  |
+| `pull-kubevirt-build-cs10` | false | true |  |  |
+| `pull-kubevirt-build-cs10-arm64` | false | true |  |  |
+| `pull-kubevirt-build-cs10-s390x` | false | true |  |  |
+| `pull-kubevirt-build-cs10-ppc64le` | false | true |  |  |
+| `pull-kubevirt-fossa` | false | true |  |  |
+| `pull-kubevirt-e2e-k8s-1.37-sig-network-with-dnc` | false | true |  |  |
+| `pull-kubevirt-e2e-k8s-1.37-s390x` | false | true |  |  |
+| `build-kubevirt-builder` | false | true |  |  |
+| `build-kubevirt-builder-cs10` | false | true |  |  |
+| `pull-kubevirt-e2e-kind-1.35-sig-compute-parallel-wg-mshv-amd64` | false | true |  |  |
+| `pull-kubevirt-e2e-k8s-1.37-sig-compute-conformance` | false | true |  |  |
+| `pull-kubevirt-e2e-kind-1.37-sig-compute-conformance-arm64` | false | true |  |  |
+| `pull-kubevirt-e2e-k8s-1.37-sig-compute-dra-cpu` | false | true |  |  |
+| `pull-kubevirt-e2e-k8s-1.37-sig-compute-dra-gpu` | false | true |  |  |
+| `pull-kubevirt-e2e-k8s-1.37-sig-compute-root` | false | true |  |  |
+| `pull-kubevirt-e2e-k8s-1.37-sig-performance-kube-burner` | false | true |  |  |
+| `pull-kubevirt-e2e-k8s-1.37-sig-performance-kwok` | false | true |  |  |
+| `pull-kubevirt-e2e-test-cex-dra-driver-s390x` | false | true |  |  |
 
 ## Notes
 

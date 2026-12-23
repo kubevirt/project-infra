@@ -32,3 +32,5 @@ presubmits:
     always_run: true
   - name: pull-kubevirt-run-if-changed
     run_if_changed: pkg/.*
+  - name: pull-kubevirt-skip-if-only-changed
+    skip_if_only_changed: docs/.*|hack/.*

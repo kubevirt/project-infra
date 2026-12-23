@@ -73,7 +73,7 @@ func TestLoadLaneDocEvaluatesThePluginLaneModel(t *testing.T) {
 
 	// The remaining unannotated jobs split by trigger: the always_run and
 	// run_if_changed jobs are automatic, the optional one is manual-only.
-	if got := laneNames(doc.Automatic); !reflect.DeepEqual(got, []string{"pull-kubevirt-always-run-unannotated", "pull-kubevirt-run-if-changed"}) {
+	if got := laneNames(doc.Automatic); !reflect.DeepEqual(got, []string{"pull-kubevirt-always-run-unannotated", "pull-kubevirt-run-if-changed", "pull-kubevirt-skip-if-only-changed"}) {
 		t.Errorf("automatic lanes = %v", got)
 	}
 	if got := laneNames(doc.ManualOnly); !reflect.DeepEqual(got, []string{"pull-kubevirt-optional-manual"}) {

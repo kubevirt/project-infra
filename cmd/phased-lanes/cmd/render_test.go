@@ -144,3 +144,12 @@ func TestRenderDocWarnsAboutNegativePhases(t *testing.T) {
 		t.Errorf("page does not warn about negative phases:\n%s", content)
 	}
 }
+
+func TestEscapeTableCell(t *testing.T) {
+	if got := escapeTableCell("a|b"); got != `a\|b` {
+		t.Errorf("escapeTableCell() = %q, want %q", got, `a\|b`)
+	}
+	if got := escapeTableCell("docs/.*"); got != "docs/.*" {
+		t.Errorf("escapeTableCell() = %q, want %q", got, "docs/.*")
+	}
+}
