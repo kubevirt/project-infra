@@ -99,6 +99,7 @@ func main() {
 	}
 	if len(numRetests) == 0 {
 		log.Infof("no excessive retests found - hooray")
+		return
 	}
 	numRetestsSlice := make([]int, len(numRetests))
 	for numRetest := range numRetests {

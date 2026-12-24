@@ -21,6 +21,7 @@ package server
 
 import (
 	"errors"
+	"time"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -454,6 +455,11 @@ var _ = Describe("", func() {
 				},
 			}
 		}
+		at := func(createdAt time.Time, item ghgraphql.PRTimeLineItem) ghgraphql.PRTimeLineItem {
+			item.Item.IssueCommentFragment.CreatedAt = createdAt
+			return item
+		}
+		now := time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)
 		DescribeTable("reaches the limit of three with commands that have no answer from Prow",
 			func(expectHold bool, prAuthor string, labels []ghgraphql.Label, isMemberErr error, items ...ghgraphql.PRTimeLineItem) {
 				server.MaximumNumberOfAllowedRetestComments = 3
@@ -475,8 +481,9 @@ var _ = Describe("", func() {
 						User:        github.User{Login: prAuthor},
 					},
 					Comment: github.IssueComment{
-						User: github.User{Login: items[len(items)-1].Item.Author.Login},
-						Body: "/retest",
+						User:      github.User{Login: items[len(items)-1].Item.Author.Login},
+						Body:      "/retest",
+						CreatedAt: items[len(items)-1].Item.IssueCommentFragment.CreatedAt,
 					},
 					Repo: github.Repo{Owner: github.User{Login: org}, Name: repo},
 				})).To(Succeed())
@@ -501,6 +508,8 @@ var _ = Describe("", func() {
 				retestBy("User", contributor), retestBy("User", contributor), retestBy("User", contributor)),
 			Entry("hold if the last command is from an app, since Prow may trust it", true, contributor, nil, nil,
 				retestBy("User", member), retestBy("User", member), retestBy("Bot", "some-app")),
+			Entry("hold if Prow accepted earlier commands from users who are no longer trusted", true, contributor, nil, nil,
+				at(now.Add(-time.Hour), retestBy("User", contributor)), at(now.Add(-time.Hour), retestBy("User", contributor)), at(now, retestBy("User", member))),
 			Entry("hold if the lookup fails", true, contributor, nil, errors.New("lookup failed"),
 				retestBy("User", contributor), retestBy("User", contributor), retestBy("User", contributor)),
 		)

@@ -25,6 +25,7 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+	"time"
 
 	"github.com/sirupsen/logrus"
 	"kubevirt.io/project-infra/external-plugins/referee/ghgraphql"
@@ -38,6 +39,9 @@ import (
 
 const PluginName = "referee"
 const DefaultMaximumNumberOfAllowedRetestComments = 5
+
+// maxRefusalDelay is how long Prow may take to refuse a command. Older commands without a refusal were accepted.
+const maxRefusalDelay = 5 * time.Minute
 
 type TooManyRequestsData struct {
 	Author string
@@ -308,7 +312,10 @@ func (s *Server) numberOfCommandsToBeRefused(log *logrus.Entry, ic github.IssueC
 	}
 	result := 0
 	for _, item := range items {
-		if item.ItemType == ghgraphql.RetestComment && !s.mayBeTrusted(log, org, repo, item.Item.Author.Login, item.Item.Author.Typename) {
+		if item.ItemType != ghgraphql.RetestComment || ic.Comment.CreatedAt.Sub(item.Item.IssueCommentFragment.CreatedAt) > maxRefusalDelay {
+			continue
+		}
+		if !s.mayBeTrusted(log, org, repo, item.Item.Author.Login, item.Item.Author.Typename) {
 			result++
 		}
 	}
