@@ -1,0 +1,19 @@
+---
+# KubeVirt Prow Performance cluster does not provide IPv6 connectivity to Pods
+- op: add
+  path: /spec/template/spec/containers/0/env/-
+  value:
+    name: DISABLE_IPV6
+    value: "true"
+
+# Schedule on one of the oversized control-plane node also used as cache node
+- op: add
+  path: /spec/template/spec/nodeSelector
+  value:
+    ci.kubevirt.io/cachenode: "true"
+- op: add
+  path: /spec/template/spec/tolerations
+  value:
+    - key: node-role.kubernetes.io/master
+      operator: Exists
+      effect: NoSchedule
