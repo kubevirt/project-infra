@@ -9,7 +9,7 @@ presubmits:
       preset-gcs-credentials: "true"
     spec:
       containers:
-      - image: us-docker.pkg.dev/k8s-infra-prow/images/checkconfig:v20261214-b8e11f064
+      - image: us-docker.pkg.dev/k8s-infra-prow/images/checkconfig:v20261223-79a7042a4
         command:
         - /ko-app/checkconfig
         args:
@@ -811,7 +811,7 @@ presubmits:
     spec:
       containers:
       - name: peribolos
-        image: us-docker.pkg.dev/k8s-infra-prow/images/peribolos:v20261214-b8e11f064
+        image: us-docker.pkg.dev/k8s-infra-prow/images/peribolos:v20261223-79a7042a4
         command:
         - /ko-app/peribolos
         # when changing the peribolos settings below, please align the peribolos settings from the periodic job!

@@ -15,7 +15,7 @@ autobump() {
     relative_config_path="$1"
     # the below is necessary since running the autobumper inside a pod fails because of a failing git command
     (
-        podman run -v ${PROJECT_INFRA_ROOT}/:/config:z -v ${GITHUB_TOKEN_PATH}:/etc/github:z -it us-docker.pkg.dev/k8s-infra-prow/images/generic-autobumper:v20261214-b8e11f064 --config /config/${relative_config_path} --skip-pullrequest --signoff
+        podman run -v ${PROJECT_INFRA_ROOT}/:/config:z -v ${GITHUB_TOKEN_PATH}:/etc/github:z -it us-docker.pkg.dev/k8s-infra-prow/images/generic-autobumper:v20261223-79a7042a4 --config /config/${relative_config_path} --skip-pullrequest --signoff
     ) || true
 }
 
