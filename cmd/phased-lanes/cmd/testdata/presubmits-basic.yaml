@@ -1,0 +1,36 @@
+presubmits:
+  kubevirt/kubevirt:
+  - name: pull-kubevirt-build
+    always_run: true
+    annotations:
+      phased.kubevirt.io/phase: "0"
+  - name: pull-kubevirt-generate
+    always_run: true
+    annotations:
+      phased.kubevirt.io/phase: "0"
+  - name: pull-kubevirt-e2e-k8s-1.37-sig-compute
+    annotations:
+      phased.kubevirt.io/phase: "1"
+  - name: pull-kubevirt-e2e-k8s-1.38-sig-network
+    optional: true
+    annotations:
+      phased.kubevirt.io/phase: "1"
+  - name: pull-kubevirt-e2e-explicit-context
+    context: explicit-context
+    annotations:
+      phased.kubevirt.io/phase: "3"
+  - name: pull-kubevirt-broken-phase
+    annotations:
+      phased.kubevirt.io/phase: "not-a-number"
+  - name: pull-kubevirt-manual-required
+  - name: pull-kubevirt-manual-release-only
+    branches:
+    - release-\d+\.\d+
+  - name: pull-kubevirt-optional-manual
+    optional: true
+  - name: pull-kubevirt-always-run-unannotated
+    always_run: true
+  - name: pull-kubevirt-run-if-changed
+    run_if_changed: pkg/.*
+  - name: pull-kubevirt-skip-if-only-changed
+    skip_if_only_changed: docs/.*|hack/.*

@@ -8,13 +8,12 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
-	"sort"
-	"strconv"
 	"sync"
 	"time"
 
 	pi_github "kubevirt.io/project-infra/pkg/github"
 	kubeVirtLabels "kubevirt.io/project-infra/pkg/github/labels"
+	"kubevirt.io/project-infra/pkg/phased"
 
 	"github.com/sirupsen/logrus"
 	"golang.org/x/time/rate"
@@ -28,8 +27,12 @@ import (
 var log *logrus.Logger
 
 const (
-	Intro              = "Required labels detected, running phase 2 presubmits:\n"
-	PhaseAnnotationKey = "phased.kubevirt.io/phase"
+	Intro = "Required labels detected, running phase 2 presubmits:\n"
+
+	// PhaseAnnotationKey is the annotation that opts a presubmit into the
+	// status-driven phases. It aliases phased.PhaseAnnotationKey, the shared
+	// source of truth used by the plugin and the phased-lanes tool alike.
+	PhaseAnnotationKey = phased.PhaseAnnotationKey
 )
 
 func init() {
@@ -469,11 +472,7 @@ type manualRequiredFilter struct{}
 
 func (f manualRequiredFilter) ShouldRun(p config.Presubmit) (shouldRun bool, forcedToRun bool, defaultBehavior bool) {
 	// Annotated jobs belong to status-driven progression, not review-label triggers.
-	if _, phased := p.Annotations[PhaseAnnotationKey]; phased {
-		return false, false, false
-	}
-	cond := !p.Optional && !p.AlwaysRun && p.RegexpChangeMatcher.RunIfChanged == "" &&
-		p.RegexpChangeMatcher.SkipIfOnlyChanged == ""
+	cond := phased.IsManualRequired(p)
 	return cond, cond, false
 }
 
@@ -508,26 +507,14 @@ func testRequested(ghClient githubClient, pr github.PullRequest, requestedJobs [
 	return nil
 }
 
+// groupJobsByPhase groups presubmits into their phases via the shared phased
+// package, logging invalid phase annotations exactly as the plugin always did.
 func groupJobsByPhase(presubmits []config.Presubmit) (map[int][]config.Presubmit, []int) {
-	phases := make(map[int][]config.Presubmit)
-	for _, ps := range presubmits {
-		phaseStr, ok := ps.JobBase.Annotations[PhaseAnnotationKey]
-		if !ok {
-			continue
-		}
-		phase, err := strconv.Atoi(phaseStr)
-		if err != nil {
-			log.Warnf("Invalid phase annotation %q on job %s, skipping", phaseStr, ps.Name)
-			continue
-		}
-		phases[phase] = append(phases[phase], ps)
+	jobs, sortedPhases, invalid := phased.GroupJobsByPhase(presubmits)
+	for _, entry := range invalid {
+		log.Warnf("Invalid phase annotation %q on job %s, skipping", entry.Annotation, entry.Job)
 	}
-	sortedPhases := make([]int, 0, len(phases))
-	for p := range phases {
-		sortedPhases = append(sortedPhases, p)
-	}
-	sort.Ints(sortedPhases)
-	return phases, sortedPhases
+	return jobs, sortedPhases
 }
 
 func findNextPhaseToTrigger(phaseJobs map[int][]config.Presubmit, sortedPhases []int, statusMap map[string]string) (completedPhase int, nextPhase int) {
@@ -567,11 +554,10 @@ func hasUntriggeredJobs(jobs []config.Presubmit, statusMap map[string]string) bo
 	return false
 }
 
+// jobContext returns the GitHub status context the plugin matches for a job,
+// delegating to the shared phased package.
 func jobContext(job config.Presubmit) string {
-	if job.Context != "" {
-		return job.Context
-	}
-	return job.Name
+	return phased.JobContext(job)
 }
 
 func loadLocalConfigBytes(h *GitHubEventsHandler, org, repo string) ([]byte, []byte, error) {

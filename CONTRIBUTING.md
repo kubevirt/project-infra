@@ -37,7 +37,10 @@ artifacts, and subsequent builds may need to download modules again.
 - [CI image development and publishing](images/README.md)
 - [Label configuration and synchronization](docs/labels-management.md)
 - [Generated label listing and update procedure](docs/labels.md)
+- [Phased lane order visualization and update procedure](docs/phased-lanes.md)
 
 Do not edit the generated label listing directly; use `make update-labels`
-after changing the label configuration. The [repository overview](README.md)
+after changing the label configuration. Do not edit the generated lane order
+page directly; use `make update-phased-lanes-doc` after changing lane phase
+annotations. The [repository overview](README.md)
 links additional component documentation.

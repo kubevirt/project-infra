@@ -77,6 +77,32 @@ presubmits:
             memory: "4Gi"
           limits:
             memory: "4Gi"
+  - name: pull-project-infra-check-phased-lanes-doc
+    # Regenerate docs/phased-lanes.md and fail when the committed page is not
+    # up to date with the phase annotations in the job config.
+    run_if_changed: "github/ci/prow-deploy/files/jobs/kubevirt/kubevirt/kubevirt-presubmits.yaml|docs/phased-lanes.md|cmd/phased-lanes/.*|pkg/phased/.*|go.mod|go.sum"
+    optional: false
+    cluster: kubevirt-prow-control-plane
+    spec:
+      containers:
+      - image: quay.io/kubevirtci/golang:v20261216-e71e158
+        command:
+        - "/usr/local/bin/runner.sh"
+        - "/bin/sh"
+        - "-ce"
+        - |
+          go test ./cmd/phased-lanes/... ./pkg/phased/...
+          go run ./cmd/phased-lanes verify
+        env:
+        - name: GIMME_GO_VERSION
+          value: "1.26.4"
+        - name: GOFLAGS
+          value: "-mod=vendor"
+        resources:
+          requests:
+            memory: "4Gi"
+          limits:
+            memory: "4Gi"
   - name: pull-project-infra-test-releng
     run_if_changed: "releng/.*|go.mod"
     optional: false
