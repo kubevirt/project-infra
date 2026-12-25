@@ -28,12 +28,22 @@ import (
 
 	"github.com/shurcooL/githubv4"
 	"github.com/sirupsen/logrus"
+	"sigs.k8s.io/prow/pkg/github"
 )
 
 var (
 	cmdHoldRegex   = regexp.MustCompile(`(?mi)^/hold(\s.*)?$`)
 	cmdUnholdRegex = regexp.MustCompile(`(?mi)^/(remove-hold|hold\s+cancel|unhold)\s*$`)
+
+	// prowRefusalRegex matches both replies that Prow's trigger plugin gives to a test command it refuses, and
+	// captures the URL of the refused comment. It is anchored to the start, so that a refusal text that Prow repeats
+	// from a user's comment doesn't match.
+	// See handleGenericComment in https://github.com/kubernetes-sigs/prow/blob/main/pkg/plugins/trigger/generic-comment.go
+	prowRefusalRegex = regexp.MustCompile("\\A@\\S+: (?:PRs from untrusted users cannot be marked as trusted with|Cannot trigger testing until a trusted user reviews the PR and leaves an) `/ok-to-test`[^\n]*\n\n<details>\n\nIn response to \\[this\\]\\(([^)\\s]+)\\):")
 )
+
+// prowAppLogin is the login of the GitHub App that Prow uses, which differs from the account that referee uses.
+const prowAppLogin = "kubevirt-prow"
 
 func (g gitHubGraphQLClient) FetchPRTimeLineForLastCommit(org string, repo string, prNumber int) (PRTimelineForLastCommit, error) {
 	timelineItems, err := g.fetchTimelineItemsFromPR(org, repo, prNumber)
@@ -68,6 +78,7 @@ func fetchPRTimeLineItemsFromGraphQuery(timelineItems TimelineItems) PRTimelineF
 	const phase2Intro = "Required labels detected, running phase 2 presubmits:"
 
 	lastPush := determineLastPush(timelineItems)
+	refusedCommentURLs := determineRefusedCommentURLs(timelineItems)
 
 	result := PRTimelineForLastCommit{}
 	for _, timelineItem := range timelineItems.Nodes {
@@ -76,6 +87,9 @@ func fetchPRTimeLineItemsFromGraphQuery(timelineItems TimelineItems) PRTimelineF
 		}
 		switch {
 		case isRetestCommentAfterLastPush(timelineItem, lastPush):
+			if refusedCommentURLs[timelineItem.URL] {
+				continue
+			}
 			result.NumberOfRetestComments += 1
 			result.PRTimeLineItems = append(result.PRTimeLineItems, PRTimeLineItem{ItemType: RetestComment, Item: timelineItem})
 		case isHoldCommentAfterLastPush(timelineItem, lastPush):
@@ -87,6 +101,22 @@ func fetchPRTimeLineItemsFromGraphQuery(timelineItems TimelineItems) PRTimelineF
 		}
 	}
 	return result
+}
+
+// determineRefusedCommentURLs returns the URLs of the comments with test commands that Prow refused to run.
+func determineRefusedCommentURLs(timelineItems TimelineItems) map[string]bool {
+	refused := map[string]bool{}
+	for _, timelineItem := range timelineItems.Nodes {
+		author := timelineItem.IssueCommentFragment.Author
+		// a user account may have the same login as the app
+		if author.Typename != github.UserTypeBot || author.Login != prowAppLogin {
+			continue
+		}
+		if match := prowRefusalRegex.FindStringSubmatch(timelineItem.Body); match != nil {
+			refused[match[1]] = true
+		}
+	}
+	return refused
 }
 
 func determineLastPush(timelineItems TimelineItems) time.Time {

@@ -4,7 +4,7 @@ Referee is an external plugin for [prow] that helps ci maintainers with enforcin
 
 Currently it does the following:
 
-* place a `/hold` on pull requests that exceed a certain number of retests after the last change
+* place a `/hold` on pull requests that exceed a certain number of retests after the last change; commands that Prow refused to run, because neither the commenter nor the pull request is trusted, are not counted
 
 ## Motivation
 

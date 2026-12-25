@@ -20,6 +20,9 @@
 package server
 
 import (
+	"errors"
+	"time"
+
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	"github.com/sirupsen/logrus"
@@ -41,6 +44,7 @@ const (
 type fakeGitHubClient struct {
 	mock.Mock
 	testutils.FakeClient
+	isMemberErr error
 }
 
 func newFakeGitHubClient() *fakeGitHubClient {
@@ -50,6 +54,13 @@ func newFakeGitHubClient() *fakeGitHubClient {
 func (_m *fakeGitHubClient) CreateComment(org, repo string, number int, comment string) error {
 	arguments := _m.Called(org, repo, number, comment)
 	return arguments.Error(0)
+}
+
+func (_m *fakeGitHubClient) IsMember(org, user string) (bool, error) {
+	if _m.isMemberErr != nil {
+		return false, _m.isMemberErr
+	}
+	return _m.FakeClient.IsMember(org, user)
 }
 
 type fakeGitHubGraphQLClient struct {
@@ -426,5 +437,81 @@ var _ = Describe("", func() {
 			mockGitHubGraphQLClient.AssertExpectations(GinkgoT())
 			mockGitHubClient.AssertExpectations(GinkgoT())
 		})
+
+		// Prow answers a refused command only after referee has seen it, thus the
+		// timeline still contains the command that is being handled.
+		const (
+			member       = "member"
+			collaborator = "collaborator"
+			contributor  = "contributor"
+		)
+		retestBy := func(typename, login string) ghgraphql.PRTimeLineItem {
+			return ghgraphql.PRTimeLineItem{
+				ItemType: ghgraphql.RetestComment,
+				Item: ghgraphql.TimelineItem{
+					IssueCommentFragment: ghgraphql.IssueCommentFragment{
+						Author: ghgraphql.Author{Typename: typename, Login: login},
+					},
+				},
+			}
+		}
+		at := func(createdAt time.Time, item ghgraphql.PRTimeLineItem) ghgraphql.PRTimeLineItem {
+			item.Item.IssueCommentFragment.CreatedAt = createdAt
+			return item
+		}
+		now := time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)
+		DescribeTable("reaches the limit of three with commands that have no answer from Prow",
+			func(expectHold bool, prAuthor string, labels []ghgraphql.Label, isMemberErr error, items ...ghgraphql.PRTimeLineItem) {
+				server.MaximumNumberOfAllowedRetestComments = 3
+				mockGitHubClient.OrgMembers = map[string][]string{org: {member}}
+				mockGitHubClient.Collaborators = []string{collaborator}
+				mockGitHubClient.isMemberErr = isMemberErr
+				mockGitHubGraphQLClient.On("FetchPRTimeLineForLastCommit", org, repo, prNumber).Return(ghgraphql.PRTimelineForLastCommit{
+					NumberOfRetestComments: len(items),
+					PRTimeLineItems:        items,
+				}, nil)
+				mockGitHubGraphQLClient.On("FetchPRLabels", org, repo, prNumber).Return(ghgraphql.PRLabels{Labels: labels}, nil)
+				mockGitHubClient.On("CreateComment", org, repo, prNumber, mock.Anything).Return(nil)
+
+				Expect(server.handlePullRequestComment(github.IssueCommentEvent{
+					Action: github.IssueCommentActionCreated,
+					Issue: github.Issue{
+						Number:      prNumber,
+						PullRequest: &struct{}{},
+						User:        github.User{Login: prAuthor},
+					},
+					Comment: github.IssueComment{
+						User:      github.User{Login: items[len(items)-1].Item.Author.Login},
+						Body:      "/retest",
+						CreatedAt: items[len(items)-1].Item.IssueCommentFragment.CreatedAt,
+					},
+					Repo: github.Repo{Owner: github.User{Login: org}, Name: repo},
+				})).To(Succeed())
+
+				expectedComments := 0
+				if expectHold {
+					expectedComments = 1
+				}
+				mockGitHubClient.AssertNumberOfCalls(GinkgoT(), "CreateComment", expectedComments)
+			},
+			Entry("no hold if Prow will refuse the last command", false, contributor, nil, nil,
+				retestBy("User", member), retestBy("User", member), retestBy("User", contributor)),
+			Entry("no hold if Prow will refuse several commands sent in quick succession", false, contributor, nil, nil,
+				retestBy("User", member), retestBy("User", contributor), retestBy("User", contributor), retestBy("User", member)),
+			Entry("hold if enough other commands remain", true, contributor, nil, nil,
+				retestBy("User", member), retestBy("User", contributor), retestBy("User", member), retestBy("User", member)),
+			Entry("hold if the commenters are org members or collaborators", true, contributor, nil, nil,
+				retestBy("User", member), retestBy("User", member), retestBy("User", collaborator)),
+			Entry("hold if the PR author is trusted", true, member, nil, nil,
+				retestBy("User", member), retestBy("User", member), retestBy("User", contributor)),
+			Entry("hold if the PR is labeled ok-to-test", true, contributor, []ghgraphql.Label{{Name: "ok-to-test"}}, nil,
+				retestBy("User", contributor), retestBy("User", contributor), retestBy("User", contributor)),
+			Entry("hold if the last command is from an app, since Prow may trust it", true, contributor, nil, nil,
+				retestBy("User", member), retestBy("User", member), retestBy("Bot", "some-app")),
+			Entry("hold if Prow accepted earlier commands from users who are no longer trusted", true, contributor, nil, nil,
+				at(now.Add(-time.Hour), retestBy("User", contributor)), at(now.Add(-time.Hour), retestBy("User", contributor)), at(now, retestBy("User", member))),
+			Entry("hold if the lookup fails", true, contributor, nil, errors.New("lookup failed"),
+				retestBy("User", contributor), retestBy("User", contributor), retestBy("User", contributor)),
+		)
 	})
 })
