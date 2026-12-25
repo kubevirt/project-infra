@@ -15,187 +15,73 @@
 package require
 
 import (
-	"reflect"
 	"testing"
 
-	"kubevirt.io/project-infra/pkg/kubevirt/prowjobconfigs"
-	"kubevirt.io/project-infra/pkg/querier"
-
 	"sigs.k8s.io/prow/pkg/config"
+
+	"kubevirt.io/project-infra/pkg/querier"
 )
 
-func TestUpdatePresubmitsAlwaysRunAndOptionalFields(t *testing.T) {
-	type args struct {
-		jobConfig           config.JobConfig
-		latestReleaseSemver *querier.SemVer
+func TestPromotionTargetsRequireTheCompleteCohortAndCorrectTargets(t *testing.T) {
+	jobConfig := withStaged138AndRequired137()
+	targets, err := promotionTargets(&jobConfig, newMinorSemver("1", "38"))
+	if err != nil || len(targets) != 6 {
+		t.Fatalf("complete staged cohort rejected: targets=%v, error=%v", targets, err)
 	}
-	tests := []struct {
-		name             string
-		args             args
-		wantNewJobConfig config.JobConfig
-		wantUpdated      bool
-		wantPhase        phase
+	job := promotionLane(t, &jobConfig, "pull-kubevirt-e2e-k8s-1.38-sig-compute-serial")
+	job.Spec.Containers[0].Env[0].Value = "k8s-1.38-sig-compute-parallel"
+
+	_, err = promotionTargets(&jobConfig, newMinorSemver("1", "38"))
+
+	if err == nil {
+		t.Error("a serial lane with a parallel TARGET was accepted")
+	}
+}
+
+func TestPromotionBranchSelection(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		brancher  config.Brancher
+		wantError bool
 	}{
-		{
-			name: "no job exists",
-			args: args{
-				jobConfig: config.JobConfig{
-					PresubmitsStatic: map[string][]config.Presubmit{
-						prowjobconfigs.OrgAndRepoForJobConfig: {},
-					},
-				},
-				latestReleaseSemver: newMinorSemver("1", "37"),
-			},
-			wantNewJobConfig: config.JobConfig{
-				PresubmitsStatic: map[string][]config.Presubmit{
-					prowjobconfigs.OrgAndRepoForJobConfig: {},
-				},
-			},
-			wantUpdated: false,
-		},
-		{
-			name: "different k8s release job exists",
-			args: args{
-				jobConfig: config.JobConfig{
-					PresubmitsStatic: map[string][]config.Presubmit{
-						prowjobconfigs.OrgAndRepoForJobConfig: {
-							createPresubmitJobForRelease(newMinorSemver("1", "37"), "sig-network", false, true, true),
-						},
-					},
-				},
-				latestReleaseSemver: newMinorSemver("1", "42"),
-			},
-			wantNewJobConfig: config.JobConfig{
-				PresubmitsStatic: map[string][]config.Presubmit{
-					prowjobconfigs.OrgAndRepoForJobConfig: {
-						createPresubmitJobForRelease(newMinorSemver("1", "37"), "sig-network", false, true, true),
-					},
-				},
-			},
-			wantUpdated: false,
-		},
-		{
-			name: "different sig job exists",
-			args: args{
-				jobConfig: config.JobConfig{
-					PresubmitsStatic: map[string][]config.Presubmit{
-						prowjobconfigs.OrgAndRepoForJobConfig: {
-							createPresubmitJobForRelease(newMinorSemver("1", "37"), "sig-other", false, true, true),
-						},
-					},
-				},
-				latestReleaseSemver: newMinorSemver("1", "37"),
-			},
-			wantNewJobConfig: config.JobConfig{
-				PresubmitsStatic: map[string][]config.Presubmit{
-					prowjobconfigs.OrgAndRepoForJobConfig: {
-						createPresubmitJobForRelease(newMinorSemver("1", "37"), "sig-other", false, true, true),
-					},
-				},
-			},
-			wantUpdated: false,
-		},
-		{
-			name: "sig-network job exists, always_run = false",
-			args: args{
-				jobConfig: config.JobConfig{
-					PresubmitsStatic: map[string][]config.Presubmit{
-						prowjobconfigs.OrgAndRepoForJobConfig: {
-							createPresubmitJobForRelease(newMinorSemver("1", "37"), "sig-network", false, true, true),
-						},
-					},
-				},
-				latestReleaseSemver: newMinorSemver("1", "37"),
-			},
-			wantNewJobConfig: config.JobConfig{
-				PresubmitsStatic: map[string][]config.Presubmit{
-					prowjobconfigs.OrgAndRepoForJobConfig: {
-						createPresubmitJobForRelease(newMinorSemver("1", "37"), "sig-network", true, true, false),
-					},
-				},
-			},
-			wantUpdated: true,
-			wantPhase:   phase1,
-		},
-		{
-			name: "sig-network job exists, always_run = true",
-			args: args{
-				jobConfig: config.JobConfig{
-					PresubmitsStatic: map[string][]config.Presubmit{
-						prowjobconfigs.OrgAndRepoForJobConfig: {
-							createPresubmitJobForRelease(newMinorSemver("1", "37"), "sig-network", true, true, false),
-						},
-					},
-				},
-				latestReleaseSemver: newMinorSemver("1", "37"),
-			},
-			wantNewJobConfig: config.JobConfig{
-				PresubmitsStatic: map[string][]config.Presubmit{
-					prowjobconfigs.OrgAndRepoForJobConfig: {
-						createPresubmitJobForRelease(newMinorSemver("1", "37"), "sig-network", true, false, false),
-					},
-				},
-			},
-			wantUpdated: true,
-			wantPhase:   phase2,
-		},
-		{
-			name: "sig-network job exists, always_run = true, optional = false",
-			args: args{
-				jobConfig: config.JobConfig{
-					PresubmitsStatic: map[string][]config.Presubmit{
-						prowjobconfigs.OrgAndRepoForJobConfig: {
-							createPresubmitJobForRelease(newMinorSemver("1", "37"), "sig-network", true, false, false),
-						},
-					},
-				},
-				latestReleaseSemver: newMinorSemver("1", "37"),
-			},
-			wantNewJobConfig: config.JobConfig{
-				PresubmitsStatic: map[string][]config.Presubmit{
-					prowjobconfigs.OrgAndRepoForJobConfig: {
-						createPresubmitJobForRelease(newMinorSemver("1", "37"), "sig-network", true, false, false),
-					},
-				},
-			},
-			wantUpdated: false,
-		},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			updated, phase := updatePresubmitsAlwaysRunAndOptionalFields(&tt.args.jobConfig, tt.args.latestReleaseSemver)
-			if updated != tt.wantUpdated {
-				t.Errorf("updatePresubmitsAlwaysRunAndOptionalFields() updated = %v, want %v", updated, tt.wantUpdated)
-			}
-			if phase != tt.wantPhase {
-				t.Errorf("updatePresubmitsAlwaysRunAndOptionalFields() phase = %v, want %v", phase, tt.wantPhase)
-			}
-			if !reflect.DeepEqual(tt.args.jobConfig, tt.wantNewJobConfig) {
-				presubmit := tt.args.jobConfig.PresubmitsStatic["kubevirt/kubevirt"][0]
-				t.Errorf("updatePresubmitsAlwaysRunAndOptionalFields() tt.args.jobConfig = %v, want %v\n\tAlwaysRun: %v, Optional: %v, SkipReport: %v, ", tt.args.jobConfig, tt.wantNewJobConfig, presubmit.AlwaysRun, presubmit.Optional, presubmit.SkipReport)
+		{name: "unrestricted job"},
+		{name: "release branches excluded", brancher: config.Brancher{SkipBranches: []string{`release-\d+\.\d+`}}},
+		{name: "main explicitly included", brancher: config.Brancher{Branches: []string{"^main$"}}},
+		{name: "main excluded", brancher: config.Brancher{SkipBranches: []string{"^main$"}}, wantError: true},
+		{name: "release-only job", brancher: config.Brancher{Branches: []string{`release-\d+\.\d+`}}, wantError: true},
+		{name: "invalid branch expression", brancher: config.Brancher{Branches: []string{"["}}, wantError: true},
+		{name: "invalid skipped branch expression", brancher: config.Brancher{SkipBranches: []string{"["}}, wantError: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			err := validatePromotionBranches(config.Presubmit{Brancher: tc.brancher})
+
+			if (err != nil) != tc.wantError {
+				t.Errorf("branch selection error = %v, want error: %v", err, tc.wantError)
 			}
 		})
 	}
 }
 
-func newMinorSemver(major, minor string) *querier.SemVer {
-	return &querier.SemVer{
-		Major: major,
-		Minor: minor,
-		Patch: "0",
+func TestApplyPromotionStageUsesPhasedComputeAndReviewGatedFullNetwork(t *testing.T) {
+	jobConfig := withStaged138AndRequired137()
+	compute := promotionLane(t, &jobConfig, "pull-kubevirt-e2e-k8s-1.38-sig-compute")
+	compute.AlwaysRun, compute.SkipReport = true, true
+
+	applyPromotionStage(compute, "sig-compute", "trial")
+
+	if compute.AlwaysRun || compute.SkipReport || !compute.Optional || compute.RunBeforeMerge || compute.Annotations[phaseAnnotation] != "1" {
+		t.Errorf("compute trial has incorrect scheduling: %+v", compute)
+	}
+	network := promotionLane(t, &jobConfig, "pull-kubevirt-e2e-k8s-1.38-sig-network")
+	network.Annotations = map[string]string{phaseAnnotation: "1"}
+
+	applyPromotionStage(network, "sig-network", "required")
+
+	if network.AlwaysRun || network.Optional || !network.RunBeforeMerge || network.Annotations[phaseAnnotation] != "" {
+		t.Errorf("full network must remain required and review-gated: %+v", network)
 	}
 }
 
-func createPresubmitJobForRelease(semver *querier.SemVer, sigName string, alwaysRun, optional, skipReport bool) config.Presubmit {
-	res := config.Presubmit{
-		AlwaysRun: alwaysRun,
-		Optional:  optional,
-		JobBase: config.JobBase{
-			Name: prowjobconfigs.CreatePresubmitJobName(semver, sigName),
-		},
-		Reporter: config.Reporter{
-			SkipReport: skipReport,
-		},
-	}
-	return res
+func newMinorSemver(major, minor string) *querier.SemVer {
+	return &querier.SemVer{Major: major, Minor: minor, Patch: "0"}
 }
