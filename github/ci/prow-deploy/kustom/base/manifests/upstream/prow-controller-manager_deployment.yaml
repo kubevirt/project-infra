@@ -33,7 +33,7 @@ spec:
                 secretKeyRef:
                   name: github-token
                   key: appid
-          image: us-docker.pkg.dev/k8s-infra-prow/images/prow-controller-manager:v20261214-b8e11f064
+          image: us-docker.pkg.dev/k8s-infra-prow/images/prow-controller-manager:v20261223-6bd4a074d
           volumeMounts:
             - name: github-token
               mountPath: /etc/github
