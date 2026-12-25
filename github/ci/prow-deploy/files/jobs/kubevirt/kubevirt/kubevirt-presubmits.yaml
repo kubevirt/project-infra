@@ -1763,7 +1763,17 @@ presubmits:
       preset-shared-images: "true"
     max_concurrency: 11
     name: pull-kubevirt-e2e-k8s-1.37-sig-compute-dra-cpu
-    optional: true
+    optional: false
+    run_if_changed: "^(pkg/(dra/|util/hardware/|virt-config/(feature-gates[.]go$|featuregate/))|\
+      pkg/virt-api/webhooks/(mutating-webhook/mutators/vmi?-mutator|validating-webhook/admitters/(vms|vmi-(create|update))-admitter)[.]go$|\
+      pkg/virt-controller/(services/(renderresources|template)[.]go$|watch/(migration/|vm/vm[.]go$|vmi/(lifecycle|vmi)[.]go$))|\
+      pkg/virt-handler/(cgroup/|node-labeller/|vm[.]go$)|\
+      pkg/virt-launcher/virtwrap/(converter/(vcpu/|compute/cpu[.]go$)|(live-migration-(source|target)|manager|util/cpu_utils)[.]go$)|\
+      pkg/virt-operator/resource/generate/rbac/(controller|handler)[.]go$|\
+      staging/src/kubevirt[.]io/api/core/v1/(schema|types)[.]go$|\
+      tests/(compute/(cpu|dra[^/]*)|decorators/decorators)[.]go$|\
+      automation/(repeated_test|test)[.]sh$|\
+      kubevirtci/(cluster-up-sha[.]txt$|cluster-up/cluster/(dra-cpu/|k8s-1[.]37/|k8s-provider-common[.]sh$)))"
     skip_branches:
     - release-\d+\.\d+
     spec:
