@@ -117,13 +117,13 @@ func (o *prowOptions) validate() error {
 		switch jobType {
 		case presubmits:
 			var jobDataPathes []string
-			for _, presubmit := range strings.Split(o.presubmits, ",") {
+			for presubmit := range strings.SplitSeq(o.presubmits, ",") {
 				jobDataPathes = append(jobDataPathes, fmt.Sprintf(argsToEvaluate[jobDataPath], presubmit))
 			}
 			o.jobDataPathes = jobDataPathes
 		case periodics:
 			var jobDataPathes []string
-			for _, periodic := range strings.Split(o.periodics, ",") {
+			for periodic := range strings.SplitSeq(o.periodics, ",") {
 				jobDataPathes = append(jobDataPathes, argsToEvaluate[jobDataPath]+periodic)
 			}
 			o.jobDataPathes = jobDataPathes

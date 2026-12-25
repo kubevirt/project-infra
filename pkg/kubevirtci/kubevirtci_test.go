@@ -402,13 +402,13 @@ func TestDropUnsupportedProviders(t *testing.T) {
 				clusterUpDir: "cluster-up/cluster",
 				supportedReleases: []*github.RepositoryRelease{
 					{
-						TagName: strPointer("v1.19.3"),
+						TagName: new("v1.19.3"),
 					},
 					{
-						TagName: strPointer("v1.20.2"),
+						TagName: new("v1.20.2"),
 					},
 					{
-						TagName: strPointer("v1.21.1"),
+						TagName: new("v1.21.1"),
 					},
 				},
 			},
@@ -439,10 +439,10 @@ func TestDropUnsupportedProviders(t *testing.T) {
 				clusterUpDir: "cluster-up/cluster",
 				supportedReleases: []*github.RepositoryRelease{
 					{
-						TagName: strPointer("v1.20.2"),
+						TagName: new("v1.20.2"),
 					},
 					{
-						TagName: strPointer("v1.21.1"),
+						TagName: new("v1.21.1"),
 					},
 				},
 			},
@@ -475,10 +475,10 @@ func TestDropUnsupportedProviders(t *testing.T) {
 				clusterUpDir: "cluster-up/cluster",
 				supportedReleases: []*github.RepositoryRelease{
 					{
-						TagName: strPointer("v1.20.2"),
+						TagName: new("v1.20.2"),
 					},
 					{
-						TagName: strPointer("v1.21.1"),
+						TagName: new("v1.21.1"),
 					},
 				},
 			},
@@ -558,8 +558,4 @@ func panicOnErr(err error) {
 	if err != nil {
 		panic(err)
 	}
-}
-
-func strPointer(input string) *string {
-	return &input
 }

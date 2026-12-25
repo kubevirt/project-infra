@@ -42,7 +42,7 @@ func (g gitHubGraphQLClient) fetchLabelsForPR(org string, repo string, prNumber 
 			} `graphql:"pullRequest(number: $prNumber)"`
 		} `graphql:"repository(owner: $org, name: $repo)"`
 	}
-	variables := map[string]interface{}{
+	variables := map[string]any{
 		"prNumber": githubv4.Int(prNumber),
 		"org":      githubv4.String(org),
 		"repo":     githubv4.String(repo),

@@ -56,7 +56,7 @@ func LogCommits(revisionRange string, path string, subDirectory string) ([]*LogC
 	if err != nil {
 		return nil, err
 	}
-	for _, outputLine := range strings.Split(string(output), "\n") {
+	for outputLine := range strings.SplitSeq(string(output), "\n") {
 		switch {
 		case commitHashRegex.MatchString(outputLine):
 			logCommits = append(logCommits, &LogCommit{Hash: outputLine})

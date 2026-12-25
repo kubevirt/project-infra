@@ -4,7 +4,7 @@ ENV GOPROXY=https://proxy.golang.org|direct \
     CGO_ENABLED=0 \
     GOOS=linux \
     GOARCH=amd64
-ENV GIMME_GO_VERSION=1.23.4
+ENV GIMME_GO_VERSION=1.27.5
 RUN mkdir -p kubernetes/test-infra && \
     cd kubernetes/test-infra && \
     git init && \

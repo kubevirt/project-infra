@@ -239,24 +239,25 @@ func (h *GitHubEventsHandler) reconcilePR(ctx context.Context, observed github.P
 	if len(requested) > 1 {
 		jobNoun, subject, verb = "jobs", "These", "have"
 	}
-	comment := fmt.Sprintf("**CI phase %d: requesting %d missing %s**\n\n"+
+	var comment strings.Builder
+	comment.WriteString(fmt.Sprintf("**CI phase %d: requesting %d missing %s**\n\n"+
 		"Phase %d checks passed for commit `%s`.\n"+
 		"%s phase-%d %s %s not reported a status yet.\n\n",
-		next, len(requested), jobNoun, completed, pr.Head.SHA, subject, next, jobNoun, verb)
+		next, len(requested), jobNoun, completed, pr.Head.SHA, subject, next, jobNoun, verb))
 	if paced {
-		comment += "Requested automatically by a recovery scan.\n\n"
+		comment.WriteString("Requested automatically by a recovery scan.\n\n")
 	} else {
-		comment += "Requested automatically after a successful status update.\n\n"
+		comment.WriteString("Requested automatically after a successful status update.\n\n")
 	}
-	comment += fmt.Sprintf("<details>\n<summary>Show requested %s (%d)</summary>\n\n", jobNoun, len(requested))
+	comment.WriteString(fmt.Sprintf("<details>\n<summary>Show requested %s (%d)</summary>\n\n", jobNoun, len(requested)))
 	for _, job := range requested {
-		comment += "/test " + job.Name + "\n"
+		comment.WriteString("/test " + job.Name + "\n")
 	}
-	comment += "\n</details>\n\n"
+	comment.WriteString("\n</details>\n\n")
 	for _, job := range requested {
-		comment += phaseRequestMarker(pr.Head.SHA, next, job.Name) + "\n"
+		comment.WriteString(phaseRequestMarker(pr.Head.SHA, next, job.Name) + "\n")
 	}
-	if err := h.ghClient.CreateCommentWithContext(ctx, "kubevirt", "kubevirt", pr.Number, comment); err != nil {
+	if err := h.ghClient.CreateCommentWithContext(ctx, "kubevirt", "kubevirt", pr.Number, comment.String()); err != nil {
 		return false, fmt.Errorf("requesting phase %d: %w", next, err)
 	}
 	h.requestsMu.Lock()
@@ -267,7 +268,7 @@ func (h *GitHubEventsHandler) reconcilePR(ctx context.Context, observed github.P
 	for _, job := range requested {
 		h.requests[fmt.Sprint(pr.Number)+phaseRequestMarker(pr.Head.SHA, next, job.Name)] = time.Now()
 	}
-	h.logger.WithFields(map[string]interface{}{"pr": pr.Number, "sha": pr.Head.SHA, "phase": next, "jobs": len(requested)}).Info("Requested missing phase jobs")
+	h.logger.WithFields(map[string]any{"pr": pr.Number, "sha": pr.Head.SHA, "phase": next, "jobs": len(requested)}).Info("Requested missing phase jobs")
 	return true, nil
 }
 

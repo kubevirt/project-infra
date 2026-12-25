@@ -338,7 +338,7 @@ func writeReportToFile(startOfReport time.Time, endOfReport time.Time, reports [
 	writeJSONToOutputFile(strings.TrimSuffix(outputFile, ".html")+".json", parameters)
 }
 
-func writeHTMLReportToOutputFile(outputFile string, reportTemplate string, params interface{}) {
+func writeHTMLReportToOutputFile(outputFile string, reportTemplate string, params any) {
 	reportOutputWriter := createReportOutputWriter(outputFile)
 	defer func() { _ = reportOutputWriter.Close() }()
 
@@ -354,7 +354,7 @@ func writeJSONToOutputFile(jsonOutputFile string, parameters flakefinder.Params)
 
 	encoder := json.NewEncoder(reportOutputWriter)
 	err := encoder.Encode(
-		map[string]interface{}{
+		map[string]any{
 			"data":            parameters.Data,
 			"failuresForJobs": parameters.FailuresForJobs,
 		},

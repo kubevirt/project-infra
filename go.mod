@@ -232,6 +232,6 @@ replace (
 	k8s.io/client-go => k8s.io/client-go v0.33.11
 )
 
-go 1.26.0
+go 1.27.0
 
-toolchain go1.26.4
+toolchain go1.27.5

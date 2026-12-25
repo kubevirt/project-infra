@@ -1003,7 +1003,7 @@ presets:
     preset-project-infra-image-build-linux: "true"
   env:
     - name: GIMME_GO_VERSION
-      value: "1.25.1"
+      value: "1.27.5"
     - name: GOFLAGS
       value: "-mod=vendor -ldflags=-extldflags=\"-static\""
     - name: CGO_ENABLED

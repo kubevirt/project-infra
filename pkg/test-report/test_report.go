@@ -23,6 +23,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net/http"
 	"regexp"
 	"sort"
@@ -61,10 +62,10 @@ type Data struct {
 	TestNames []string `json:"testNames"`
 
 	// FilteredTestNames contains the names of all tests that have been filtered on all lanes
-	FilteredTestNames map[string]interface{} `json:"filteredTestNames"`
+	FilteredTestNames map[string]any `json:"filteredTestNames"`
 
 	// SkippedTests contains the test names for all tests that have been skipped on all lanes, aka not having been run on any lane
-	SkippedTests map[string]interface{} `json:"skippedTests"`
+	SkippedTests map[string]any `json:"skippedTests"`
 
 	// LookedAtJobs contains the names of all test lanes that have been looked at
 	LookedAtJobs []string `json:"lookedAtJobs"`
@@ -114,7 +115,7 @@ func (d *Data) SetReportConfigName(name string) {
 	d.ReportConfigName = name
 }
 
-func NewData(testNames []string, filteredTestNames map[string]interface{}, skippedTests map[string]interface{}, lookedAtJobs []string, testNamesToJobNamesToSkipped map[string]map[string]int) Data {
+func NewData(testNames []string, filteredTestNames map[string]any, skippedTests map[string]any, lookedAtJobs []string, testNamesToJobNamesToSkipped map[string]map[string]int) Data {
 	return Data{
 		TestNames:                    testNames,
 		FilteredTestNames:            filteredTestNames,
@@ -172,9 +173,9 @@ func (r *FilterTestRecord) String() string {
 
 func CreateReportData(jobNamePatternsToTestNameFilterRegexps map[*regexp.Regexp]*regexp.Regexp, testNamesToJobNamesToExecutionStatus map[string]map[string]int) Data {
 	testNames := []string{}
-	skippedTests := map[string]interface{}{}
-	filteredTestNames := map[string]interface{}{}
-	lookedAtJobsMap := map[string]interface{}{}
+	skippedTests := map[string]any{}
+	filteredTestNames := map[string]any{}
+	lookedAtJobsMap := map[string]any{}
 
 	for testName, jobNamesToSkipped := range testNamesToJobNamesToExecutionStatus {
 		testSkipped := true
@@ -238,9 +239,7 @@ func GetTestNamesToJobNamesToTestExecutions(jobs []*gojenkins.Job, startOfReport
 				continue
 			}
 			if _, exists := testNamesToJobNamesToExecutionStatus[testName]; exists {
-				for jobName, executionStatus := range jobNamesToExecutionStatus {
-					testNamesToJobNamesToExecutionStatus[testName][jobName] = executionStatus
-				}
+				maps.Copy(testNamesToJobNamesToExecutionStatus[testName], jobNamesToExecutionStatus)
 			} else {
 				testNamesToJobNamesToExecutionStatus[testName] = jobNamesToExecutionStatus
 			}
