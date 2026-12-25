@@ -1,6 +1,6 @@
 presubmits:
   kubevirt/vdpa-network-binding-plugin:
-    - name: pull-vdpa-network-binding-plugin-e2e-k8s-1.35
+    - name: pull-vdpa-network-binding-plugin-e2e-k8s-1.37
       always_run: true
       decorate: true
       cluster: prow-workloads
@@ -29,7 +29,7 @@ presubmits:
               - name: GO_MOD_PATH
                 value: go.mod
               - name: KUBEVIRT_PROVIDER
-                value: k8s-1.35
+                value: k8s-1.37
               - name: KUBEVIRT_MEMORY_SIZE
                 value: 16G
               - name: KUBEVIRT_NUM_NODES
