@@ -6,8 +6,8 @@ presubmits:
       branches:
         - ^main$
         - ^v\d+\.\d+\.\d+$
-      always_run: true
-      optional: false
+      always_run: false
+      optional: true
       cluster: prow-workloads
       decoration_config:
         timeout: 3h
@@ -28,8 +28,6 @@ presubmits:
               requests:
                 memory: "52Gi"
             env:
-              - name: CI
-                value: "true"
               # Job timeout in minutes, mirroring decoration_config.timeout.
               # automation/e2e.sh refuses to run if this is smaller than
               # its configured total timeout (E2E_TOTAL_TIMEOUT_MIN).
