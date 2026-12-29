@@ -32,9 +32,10 @@ validation blocks the merge regardless of review outcome.
 
 - Name prefix matches the type: `pull-*` (presubmit), `push-*` or
   `post-*` (postsubmit — both conventions exist in this repo),
-  `periodic-*`. Job names must be unique within their repository and
-  branches (Prow checks duplicates per repo and intersecting branches,
-  not instance-wide). kubevirt e2e lanes:
+  `periodic-*`. Presubmit and postsubmit names must be unique within
+  their repository and intersecting branches; periodic names must be
+  unique across the whole Prow instance (Prow validates all periodics
+  together). kubevirt e2e lanes:
   `pull-kubevirt-e2e-{k8s|kind}-<version>-<suffix>` with `<suffix>` a
   SIG or a variant (`sig-compute`, `windows2016`, `1.37-sev`,
   `1.37-vgpu`). An explicit `context` defaults to the job name — set it
@@ -44,8 +45,11 @@ validation blocks the merge regardless of review outcome.
   auto-runs unless only matching files changed. Without any of the
   three, the job runs only on explicit request: `/test`, a custom
   `trigger` comment regexp, `/retest` of failed contexts, or the phased
-  plugin selecting `run_before_merge` jobs. Postsubmits run
-  automatically on matching branches. `run_if_changed` regexes must be
+  plugin selecting `run_before_merge` jobs. Postsubmits also run
+  automatically on matching branches — unless `run_if_changed`,
+  `skip_if_only_changed` or an explicit `always_run: false` limits them
+  (e.g. `post-project-infra-update-testgrid-config` runs only on
+  testgrid input changes). `run_if_changed` regexes must be
   precise — not overly broad (triggering unnecessary runs) or overly
   narrow (missing relevant files).
 - `skip_branches: [release-\d+\.\d+]` keeps main-only jobs off release
@@ -97,10 +101,11 @@ validation blocks the merge regardless of review outcome.
     unrelated job-change PR.
   - `env`: must not redeclare what Prow exports itself — `CI`,
     `JOB_NAME`, `JOB_SPEC`, `JOB_TYPE`, `PROW_JOB_ID`, `BUILD_ID`,
-    `BUILD_NUMBER` on every job; `REPO_*`/`SRC_*` on presubmits and
-    postsubmits; `PULL_NUMBER`/`PULL_PULL_SHA`/`PULL_HEAD_REF`/
-    `PULL_TITLE` on presubmits only. The validator compares exact
-    names; checkconfig rejects reserved ones.
+    `BUILD_NUMBER` on every job; `REPO_OWNER`, `REPO_NAME`, `SRC_BASE`,
+    `SRC_HOST`, `PULL_BASE_REF`, `PULL_BASE_SHA`, `PULL_REFS` on
+    presubmits and postsubmits; `PULL_NUMBER`/`PULL_PULL_SHA`/
+    `PULL_HEAD_REF`/`PULL_TITLE` on presubmits only. The validator
+    compares exact names; checkconfig rejects reserved ones.
   - `resources.requests` in line with sibling lanes.
   - `privileged: true` is normal for e2e lanes (they build clusters);
     question it on jobs that do not need it.
@@ -165,7 +170,9 @@ Merge-blocking; run from the repo root:
   kubevirt e2e periodics — pass `--input <file>` for other periodic
   files, and `--pattern <literal>` (substring for `spread`, prefix for
   `gantt`) when the changed jobs fall outside the default
-  `periodic-kubevirt-e2e-k8s-` selection.
+  `periodic-kubevirt-e2e-k8s-` selection. Both tools read `cron` only:
+  `interval` jobs and richer cron expressions (e.g. `0 */12 * * *`) are
+  skipped — review those schedules manually.
 
 ## Operational traps
 
