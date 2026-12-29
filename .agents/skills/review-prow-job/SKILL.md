@@ -37,10 +37,12 @@ validation blocks the merge regardless of review outcome.
   `periodic-kubevirt-e2e-k8s-<version>-<sig>`. An explicit `context`
   defaults to the job name — set it only when the name is suffixed or
   renamed.
-- Trigger: `always_run: true` or `run_if_changed: <regex>`. With neither,
-  the job only runs when triggered via `/test`. `run_if_changed` regexes
-  must be precise — not overly broad (triggering unnecessary runs) or
-  overly narrow (missing relevant files).
+- Trigger (presubmits): `always_run: true`, `run_if_changed: <regex>`,
+  or `skip_if_only_changed: [<regex>]` (auto-runs unless only matching
+  files changed). With none of the three, the job only runs when
+  triggered via `/test`. Postsubmits run automatically by default.
+  `run_if_changed` regexes must be precise — not overly broad (triggering
+  unnecessary runs) or overly narrow (missing relevant files).
 - `skip_branches: [release-\d+\.\d+]` keeps main-only jobs off release
   branches; release files pin `branches: [release-<x.y>]` instead.
 - Required-status semantics — this is what blocks merges:
@@ -119,8 +121,10 @@ validation blocks the merge regardless of review outcome.
 - No secrets in job YAML — credentials enter exclusively via preset labels
   (mounted from Kubernetes secrets by the preset definition).
 - Credential-bearing presubmits: external PRs run no presubmit until a
-  trusted member triggers one. A privileged auto-trigger lane should carry
-  `ignore_ok_to_test: true`.
+  trusted member triggers one. A privileged auto-trigger lane needs
+  `ignore_ok_to_test: true` under `triggers:` for the repository in
+  `github/ci/prow-deploy/kustom/base/configs/current/plugins/plugins.yaml`
+  — it is a trigger-plugin setting, not a job field.
 - Newly onboarded repos: check the effective `triggers:` setting (repo,
   then org, then Prow's default — no entry means the classic
   `/ok-to-test` flow).
@@ -139,7 +143,9 @@ Merge-blocking; run from the repo root:
   --include-default-warnings --warnings unknown-fields-all`.
 - `yamllint` on the changed YAML files.
 - For periodic changes: `go run ./cmd/periodic-jobs spread --dry-run
-  --verbose` and `go run ./cmd/periodic-jobs gantt`.
+  --verbose` and `go run ./cmd/periodic-jobs gantt`. Both default to the
+  kubevirt e2e periodics — pass `--input <file>` and `--pattern <regex>`
+  for changes to other periodic files.
 
 ## Operational traps
 
