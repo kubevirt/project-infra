@@ -993,4 +993,5 @@ triggers:
   ignore_ok_to_test: true
 - repos:
   - k8snetworkplumbingwg/kubemacpool
+  - k8snetworkplumbingwg/dra-driver-ovsdpdk
   ignore_ok_to_test: true
