@@ -30,43 +30,51 @@ validation blocks the merge regardless of review outcome.
 
 ### Naming and job schema
 
-- Name prefix matches the type: `pull-*` (presubmit), `push-*` or
-  `post-*` (postsubmit — both conventions exist in this repo),
-  `periodic-*`. Presubmit and postsubmit names must be unique within
-  their repository and intersecting branches; periodic names must be
-  unique across the whole Prow instance (Prow validates all periodics
-  together). kubevirt e2e lanes:
-  `pull-kubevirt-e2e-{k8s|kind}-<version>-<suffix>` with `<suffix>` a
-  SIG or a variant (`sig-compute`, `windows2016`, `1.37-sev`,
-  `1.37-vgpu`). An explicit `context` defaults to the job name — set it
-  only when the name is suffixed or renamed.
+- Name prefix usually matches the type: `pull-*` (presubmit), `push-*` or
+  `post-*` (postsubmit), `periodic-*` — exceptions exist
+  (`build-kubevirt-builder` presubmit, `postsubmit-community-…`
+  postsubmit), so treat a mismatch as a question, not a rejection.
+  Presubmit and postsubmit names must be unique within their repository
+  and intersecting branches; periodic names must be unique across the
+  whole Prow instance (Prow validates all periodics together). kubevirt
+  e2e lanes: `pull-kubevirt-e2e-{k8s|kind}-<version>-<suffix>` with
+  `<suffix>` a SIG or a variant (`sig-compute`, `windows2016`,
+  `1.37-sev`, `1.37-vgpu`). An explicit `context` defaults to the job
+  name — set it only when the name is suffixed or renamed.
 - Trigger (presubmits): `always_run: true`, `run_if_changed: <regex>`,
   or `skip_if_only_changed: <regex>` — a single regex string; the job
   auto-runs unless only matching files changed. Without any of the
   three, the job runs only on explicit request: `/test`, a custom
   `trigger` comment regexp, `/retest` of failed contexts, or the phased
-  plugin selecting `run_before_merge` jobs. Postsubmits also run
-  automatically on matching branches — unless `run_if_changed`,
-  `skip_if_only_changed` or an explicit `always_run: false` limits them
-  (e.g. `post-project-infra-update-testgrid-config` runs only on
-  testgrid input changes). `run_if_changed` regexes must be
+  plugin selecting manual required jobs (nonoptional, unannotated jobs
+  with no automatic trigger). Postsubmits run on matching branches by
+  default, with the same precedence: a matching `run_if_changed`/
+  `skip_if_only_changed` selects the job even when `always_run: false`
+  is set (e.g. `postsubmit-community-update-kubevirt-devstats-repo-sql`
+  has both and runs when `sigs.yaml` changes), and `always_run: false`
+  alone only removes the default. `run_if_changed` regexes must be
   precise — not overly broad (triggering unnecessary runs) or overly
   narrow (missing relevant files).
 - `skip_branches: [release-\d+\.\d+]` keeps main-only jobs off release
   branches; release files pin `branches: [release-<x.y>]` instead.
 - Required-status semantics — this is what blocks merges:
   - `optional: true` → job does not block the merge.
-  - `run_before_merge: true` → not triggered on PR push; requested via
-    `/test` or the phased plugin (`external-plugins/phased`) once review
-    labels allow it; on kubevirt/kubevirt `main` it is required for merge
-    (`require_manually_triggered_jobs: true` in branch protection).
-  - Changing these fields on an existing job, renaming or removing a
-    required job triggers the statusreconciler trap — see
-    [Operational traps](#operational-traps).
-- `cluster` must match the job's needs: `prow-workloads` for e2e lanes,
-  `kubevirt-prow-control-plane` for control-plane and lightweight jobs,
-  and hardware/arch clusters (`amd-workloads`, `prow-arm64-workloads`,
-  `prow-s390x-workloads`, `kubevirt-performance`, …), usually with
+  - `run_before_merge: true` → Tide runs the job before merge; it is not
+    itself what suppresses push triggers — a job without `always_run`
+    and change filters is manual (`/test`, a custom `trigger` comment,
+    or the phased plugin once review labels allow it; the phased filter
+    selects nonoptional, unannotated jobs with no automatic trigger,
+    while phase-annotated jobs progress by phase). On kubevirt/kubevirt
+    `main`, branch protection (`require_manually_triggered_jobs: true`)
+    makes nonoptional, reporting manual contexts required for merge.
+  - Renaming a required job (introducing a replacement) triggers the
+    statusreconciler trap — see [Operational traps](#operational-traps).
+- `cluster` should fit the job's needs — `prow-workloads` for most e2e
+  lanes, `kubevirt-prow-control-plane` for control-plane and lightweight
+  jobs (a few e2e lanes run there too, e.g.
+  `pull-kubevirt-e2e-test-cex-dra-driver-s390x`), and hardware/arch
+  clusters (`amd-workloads`, `prow-arm64-workloads`,
+  `prow-s390x-workloads`, `kubevirt-performance`, …) usually with
   matching node selectors — ask for justification when a hardware job
   carries none (counter-examples exist, e.g. the SEV periodic on
   `amd-workloads`). Full list: `docs/prow-clusters.md`.
@@ -86,26 +94,30 @@ validation blocks the merge regardless of review outcome.
     `repo-presubmits-<version>.yaml` files when a release branch is cut —
     main-branch jobs that must also run on release branches need it.
   - `phased.kubevirt.io/phase: "<n>"` enrolls a kubevirt/kubevirt
-    presubmit in phase execution, so expensive e2e runs only after build
-    and unit checks pass.
+    presubmit in phase execution: each phase runs status-driven after
+    the previous one succeeds, separate from the phased plugin's
+    review-label trigger for manual jobs.
 - Labels/presets: every `preset-*` label must exist under `presets:` in
   `github/ci/prow-deploy/kustom/base/configs/current/config/config.yaml`.
   Common: `preset-docker-mirror-proxy`,
   `preset-podman-in-container-enabled`, `preset-shared-images`,
   `preset-bazel-cache`.
 - `spec`:
-  - `image`: a current date-tagged `quay.io/kubevirtci/*` image (e.g.
-    `quay.io/kubevirtci/bootstrap:v20261216-e71e158`). Image bumps are
-    automated (`periodic-project-infra-image-bump` via
-    `robots/image-bumper`); flag manual image bumps mixed into an
-    unrelated job-change PR.
-  - `env`: must not redeclare what Prow exports itself — `CI`,
-    `JOB_NAME`, `JOB_SPEC`, `JOB_TYPE`, `PROW_JOB_ID`, `BUILD_ID`,
-    `BUILD_NUMBER` on every job; `REPO_OWNER`, `REPO_NAME`, `SRC_BASE`,
-    `SRC_HOST`, `PULL_BASE_REF`, `PULL_BASE_SHA`, `PULL_REFS` on
-    presubmits and postsubmits; `PULL_NUMBER`/`PULL_PULL_SHA`/
-    `PULL_HEAD_REF`/`PULL_TITLE` on presubmits only. The validator
-    compares exact names; checkconfig rejects reserved ones.
+  - `image`: usually a current date-tagged `quay.io/kubevirtci/*` image
+    (e.g. `quay.io/kubevirtci/bootstrap:v20261216-e71e158`); some jobs
+    legitimately use other images (e.g. the testgrid configurator in
+    project-infra postsubmits). Image bumps are automated
+    (`periodic-project-infra-image-bump` via `robots/image-bumper`);
+    flag manual image bumps mixed into an unrelated job-change PR.
+  - `env`: must not redeclare names Prow's validator reserves (whether
+    or not Prow exports them on that job type — e.g. `BUILD_NUMBER` is
+    only set for Kubernetes agents): `CI`, `JOB_NAME`, `JOB_SPEC`,
+    `JOB_TYPE`, `PROW_JOB_ID`, `BUILD_ID`, `BUILD_NUMBER` on every job;
+    `REPO_OWNER`, `REPO_NAME`, `SRC_BASE`, `SRC_HOST`, `PULL_BASE_REF`,
+    `PULL_BASE_SHA`, `PULL_REFS` on presubmits and postsubmits;
+    `PULL_NUMBER`/`PULL_PULL_SHA`/`PULL_HEAD_REF`/`PULL_TITLE` on
+    presubmits only. The validator compares exact names; checkconfig
+    rejects reserved ones.
   - `resources.requests` in line with sibling lanes.
   - `privileged: true` is normal for e2e lanes (they build clusters);
     question it on jobs that do not need it.
@@ -113,21 +125,26 @@ validation blocks the merge regardless of review outcome.
     (`cgroup`, `vfio/`) belong on nodes selected for that hardware —
     ask for justification when the matching node selector is missing.
   - Special-hardware lanes usually declare the full set:
-    `nodeSelector` (`type: bare-metal-external`, `hardwareSupport:
-    gpu`, `vgpu: "true"`), `priorityClassName`, and `podAntiAffinity`
-    on the hardware label so exclusive nodes are not double-booked —
-    question a hardware lane that omits part of it.
+    `nodeSelector` (exact keys vary by pool — `type:
+    bare-metal-external` alone for the DRA GPU lane;
+    `hardwareSupport: gpu`, `vgpu: "true"` on others),
+    `priorityClassName`, and `podAntiAffinity` on the hardware label so
+    exclusive nodes are not double-booked — question a hardware lane
+    that omits part of it.
 
 ### Periodics
 
-- `cron` (or `interval`) must be valid, and schedules spread to avoid load
-  clustering — see `cmd/periodic-jobs`.
+- `cron` (or `interval`/`minimum_interval` — mutually exclusive, one
+  required) must be valid, and schedules spread to avoid load clustering
+  — see `cmd/periodic-jobs`.
 - Jobs that need a checkout must declare `extra_refs`.
 - `reporter_config.slack.report: true` where humans should see failures.
 
 ### Release-branch job files (`repo-presubmits-<version>.yaml`)
 
-- `branches` pins the release branch; `always_run: false` is the norm.
+- `branches` pins the release branch; `always_run` varies (kubevirt 1.10
+  has more explicit `true` than `false`) — match the sibling lanes'
+  policy rather than assuming either.
 - `name` carries the release suffix (`…-1.10`), while `context` stays
   unsuffixed so the status matches what branch protection expects. Check
   that `context` is set whenever the name is suffixed.
@@ -140,17 +157,18 @@ validation blocks the merge regardless of review outcome.
   kubevirt periodics) — question a new credential that arrives by
   neither path, and new direct `secretKeyRef` use in particular.
 - Credential-bearing presubmits: PRs from untrusted authors run no
-  presubmit until a trusted member triggers one — `/ok-to-test` grants
-  trust for that PR, and `trusted_apps` in the trigger config can
+  presubmit until a trusted member triggers one — `/ok-to-test` can
+  grant trust for that PR when the repo has the trigger plugin enabled
+  and honoring it, and `trusted_apps` in the trigger config can
   auto-trust named GitHub Apps. `ignore_ok_to_test: true` is a
   repository-wide setting under `triggers:` in
   `github/ci/prow-deploy/kustom/base/configs/current/plugins/plugins.yaml`
   — a trigger-plugin option, never a job field. It disables
   `/ok-to-test` for the repository: a trust decision to weigh per
   repository, not per lane.
-- Newly onboarded repos: check the effective `triggers:` setting (repo,
-  then org, then Prow's default — no entry means the classic
-  `/ok-to-test` flow).
+- Newly onboarded repos: the trigger plugin must be enabled for jobs to
+  run on push; check the effective `triggers:` setting (repo, then org,
+  then Prow's default — no entry means the classic `/ok-to-test` flow).
 - New `hostPath` mounts, `privileged` containers or credential presets —
   on new or existing jobs — deserve a concrete justification in the PR
   description. Check what the declared presets mount:
@@ -163,31 +181,37 @@ validation blocks the merge regardless of review outcome.
 Merge-blocking; run from the repo root:
 
 - `./hack/checkconfig.sh` — Prow `checkconfig --strict
-  --include-default-warnings --warnings unknown-fields-all`.
+  --include-default-warnings --warnings unknown-fields-all`; needs
+  podman and a service-account key in `GOOGLE_APPLICATION_CREDENTIALS`
+  (the wrapper mounts the credential directory).
 - `yamllint` on the changed YAML files.
 - For periodic changes: `go run ./cmd/periodic-jobs spread --dry-run
   --verbose` and `go run ./cmd/periodic-jobs gantt`. Both default to the
   kubevirt e2e periodics — pass `--input <file>` for other periodic
   files, and `--pattern <literal>` (substring for `spread`, prefix for
   `gantt`) when the changed jobs fall outside the default
-  `periodic-kubevirt-e2e-k8s-` selection. Both tools read `cron` only:
-  `interval` jobs and richer cron expressions (e.g. `0 */12 * * *`) are
-  skipped — review those schedules manually.
+  `periodic-kubevirt-e2e-k8s-` selection. The tools understand simple
+  daily crons only: `interval` and `minimum_interval` jobs are omitted,
+  and richer expressions are skipped or misrepresented (e.g.
+  `0 */12 * * *` is skipped; the weekly `25 0 * * 1` plots as daily) —
+  review any non-simple schedule manually.
 
 ## Operational traps
 
-- **statusreconciler storm**: renaming or changing existing required jobs
-  makes statusreconciler trigger the "new" job for every open PR (a first
-  job on a newly onboarded repo has no old statuses to reconcile). Lane
-  bumps and migrations follow `docs/lane-migration-process.md`: `/hold`
-  the PR when approving, scale down the `statusreconciler` deployment,
-  `/unhold`, then retire the old statuses with
-  `hack/migratestatus.sh … --retire '<old-job-name>'` (dry-run first).
-- **New `kubevirt/kubevirt` e2e lanes start as `always_run: false` +
-  `optional: true`**; promotion is automated for `kubevirt/kubevirt` only
-  (`kubevirt require presubmits` phases). Other repos: run a manual
-  (`always_run: false`) or optional pilot lane, then promote to
-  auto-trigger once green-run evidence exists.
+- **statusreconciler fan-out**: introducing a replacement required job
+  (typically a rename) makes statusreconciler trigger the "new" job for
+  every open PR (a first job on a newly onboarded repo has no old
+  statuses to reconcile). Lane bumps and migrations follow
+  `docs/lane-migration-process.md`: `/hold` the PR when approving, scale
+  down the `statusreconciler` deployment, `/unhold`, then retire the old
+  statuses with `hack/migratestatus.sh … --retire '<old-job-name>'`
+  (dry-run first).
+- **New `kubevirt/kubevirt` e2e lanes start without an automatic
+  trigger** (`always_run: false`, no change filters) **and
+  `optional: true`**; promotion is automated for `kubevirt/kubevirt`
+  only (`kubevirt require presubmits` phases). Other repos: run a
+  manual or optional pilot lane, then promote to auto-trigger once
+  green-run evidence exists.
 - **Auto-trigger before the entrypoint exists**: a lane whose script is
   not on a matched branch fails every run whose checkout lacks it. Before
   enabling `always_run`, verify the entrypoint exists on every matched
