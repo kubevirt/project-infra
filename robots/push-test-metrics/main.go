@@ -26,6 +26,7 @@ import (
 	"fmt"
 	"io"
 	"path"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -36,6 +37,7 @@ import (
 	"google.golang.org/api/iterator"
 
 	"github.com/prometheus/client_golang/prometheus/push"
+	"sigs.k8s.io/prow/pkg/config"
 )
 
 type jobNames []string
@@ -43,23 +45,49 @@ type jobNames []string
 func (j jobNames) String() string {
 	return strings.Join(j, ",")
 }
-func (j jobNames) Set(string) error {
+func (j *jobNames) Set(value string) error {
+	*j = append(*j, value)
 	return nil
+}
+
+// defaultJobConfigPath is the path of the kubevirt job config relative to the
+// project-infra repository root, from which the periodic job names get derived
+// when no --job-name flag is given.
+const defaultJobConfigPath = "github/ci/prow-deploy/files/jobs/kubevirt/kubevirt/kubevirt-periodics.yaml"
+
+// periodicJobNameRegexp matches the periodic kubevirt e2e sig lanes which the
+// kubevirt e2e test runtimes grafana dashboard displays, see the panel queries
+// in github/ci/services/grafana/deploy/base/grafana.yaml.
+var periodicJobNameRegexp = regexp.MustCompile(`^periodic-kubevirt-e2e-k8s-.*sig-(compute|storage|network|operator|monitoring|performance)(-migrations)?$`)
+
+// periodicJobNamesFromJobConfig returns the names of all periodic jobs in the
+// job config which match periodicJobNameRegexp.
+func periodicJobNamesFromJobConfig(jobConfig *config.JobConfig) jobNames {
+	names := jobNames{}
+	for _, periodic := range jobConfig.Periodics {
+		if periodicJobNameRegexp.MatchString(periodic.Name) {
+			names = append(names, periodic.Name)
+		}
+	}
+	return names
 }
 
 func main() {
 	var pushgatewayURL string
 	var jobNamesToScan jobNames
 	flag.StringVar(&pushgatewayURL, "pushgateway-url", "http://localhost:8080/", "pushgateway url to push values to")
-	flag.Var(jobNamesToScan, "job-name", "periodic job names to scan for values")
+	flag.Var(&jobNamesToScan, "job-name", "periodic job names to scan for values, defaults to the periodic kubevirt e2e sig lanes from the job config")
 	flag.Parse()
 	if len(jobNamesToScan) == 0 {
-		jobNamesToScan = jobNames{
-			"periodic-kubevirt-e2e-k8s-1.29-sig-compute",
-			"periodic-kubevirt-e2e-k8s-1.29-sig-storage",
-			"periodic-kubevirt-e2e-k8s-1.29-sig-network",
-			"periodic-kubevirt-e2e-k8s-1.29-sig-operator",
+		jobConfig, err := config.ReadJobConfig(defaultJobConfigPath)
+		if err != nil {
+			log.Fatalf("failed to read job config %q: %v", defaultJobConfigPath, err)
 		}
+		jobNamesToScan = periodicJobNamesFromJobConfig(&jobConfig)
+		if len(jobNamesToScan) == 0 {
+			log.Fatalf("no periodic job names matching %s found in job config %s", periodicJobNameRegexp, defaultJobConfigPath)
+		}
+		log.Infof("scanning periodic jobs: %v", jobNamesToScan)
 	}
 
 	ctx := context.Background()
