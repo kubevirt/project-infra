@@ -30,19 +30,24 @@ validation blocks the merge regardless of review outcome.
 
 ### Naming and job schema
 
-- Name prefix matches the type: `pull-*` (presubmit), `push-*`
-  (postsubmit), `periodic-*`. Job names must be unique across the whole
-  Prow instance. kubevirt e2e lanes:
-  `pull-kubevirt-e2e-{k8s|kind}-<version>-<sig>` and
-  `periodic-kubevirt-e2e-k8s-<version>-<sig>`. An explicit `context`
-  defaults to the job name — set it only when the name is suffixed or
-  renamed.
+- Name prefix matches the type: `pull-*` (presubmit), `push-*` or
+  `post-*` (postsubmit — both conventions exist in this repo),
+  `periodic-*`. Job names must be unique within their repository and
+  branches (Prow checks duplicates per repo and intersecting branches,
+  not instance-wide). kubevirt e2e lanes:
+  `pull-kubevirt-e2e-{k8s|kind}-<version>-<suffix>` with `<suffix>` a
+  SIG or a variant (`sig-compute`, `windows2016`, `1.37-sev`,
+  `1.37-vgpu`). An explicit `context` defaults to the job name — set it
+  only when the name is suffixed or renamed.
 - Trigger (presubmits): `always_run: true`, `run_if_changed: <regex>`,
-  or `skip_if_only_changed: [<regex>]` (auto-runs unless only matching
-  files changed). With none of the three, the job only runs when
-  triggered via `/test`. Postsubmits run automatically by default.
-  `run_if_changed` regexes must be precise — not overly broad (triggering
-  unnecessary runs) or overly narrow (missing relevant files).
+  or `skip_if_only_changed: <regex>` — a single regex string; the job
+  auto-runs unless only matching files changed. Without any of the
+  three, the job runs only on explicit request: `/test`, a custom
+  `trigger` comment regexp, `/retest` of failed contexts, or the phased
+  plugin selecting `run_before_merge` jobs. Postsubmits run
+  automatically on matching branches. `run_if_changed` regexes must be
+  precise — not overly broad (triggering unnecessary runs) or overly
+  narrow (missing relevant files).
 - `skip_branches: [release-\d+\.\d+]` keeps main-only jobs off release
   branches; release files pin `branches: [release-<x.y>]` instead.
 - Required-status semantics — this is what blocks merges:
@@ -57,8 +62,10 @@ validation blocks the merge regardless of review outcome.
 - `cluster` must match the job's needs: `prow-workloads` for e2e lanes,
   `kubevirt-prow-control-plane` for control-plane and lightweight jobs,
   and hardware/arch clusters (`amd-workloads`, `prow-arm64-workloads`,
-  `prow-s390x-workloads`, `kubevirt-performance`, …) only together with
-  matching node selectors. Full list: `docs/prow-clusters.md`.
+  `prow-s390x-workloads`, `kubevirt-performance`, …), usually with
+  matching node selectors — ask for justification when a hardware job
+  carries none (counter-examples exist, e.g. the SEV periodic on
+  `amd-workloads`). Full list: `docs/prow-clusters.md`.
 - `decoration_config.timeout` and `grace_period` must be generous and
   comparable to sibling lanes (kubevirt e2e lanes run 2h–7h).
 - `max_concurrency` is a per-job limit, not a node reservation: check
@@ -68,9 +75,9 @@ validation blocks the merge regardless of review outcome.
   hardware.
 - Annotations:
   - `testgrid-dashboards` must reference a dashboard defined in
-    `github/ci/testgrid/gen-config.yaml` — an unknown dashboard breaks
-    testgrid config generation. `testgrid-create-test-group: "false"`
-    opts a job out of testgrid.
+    `github/ci/testgrid/gen-config.yaml` (see
+    `github/ci/testgrid/README.md`). `testgrid-create-test-group:
+    "false"` opts a job out of testgrid.
   - `fork-per-release: "true"` marks jobs that are forked into
     `repo-presubmits-<version>.yaml` files when a release branch is cut —
     main-branch jobs that must also run on release branches need it.
@@ -90,17 +97,21 @@ validation blocks the merge regardless of review outcome.
     unrelated job-change PR.
   - `env`: must not redeclare what Prow exports itself — `CI`,
     `JOB_NAME`, `JOB_SPEC`, `JOB_TYPE`, `PROW_JOB_ID`, `BUILD_ID`,
-    `BUILD_NUMBER`, plus `REPO_*`/`SRC_*`/`PULL_*` on presubmits and
-    postsubmits. checkconfig rejects reserved names.
+    `BUILD_NUMBER` on every job; `REPO_*`/`SRC_*` on presubmits and
+    postsubmits; `PULL_NUMBER`/`PULL_PULL_SHA`/`PULL_HEAD_REF`/
+    `PULL_TITLE` on presubmits only. The validator compares exact
+    names; checkconfig rejects reserved ones.
   - `resources.requests` in line with sibling lanes.
   - `privileged: true` is normal for e2e lanes (they build clusters);
     question it on jobs that do not need it.
   - `volumeMounts` and `volumes` must be consistent; hostPath mounts
-    (`cgroup`, `vfio/`) only together with the matching node selector.
-  - Special-hardware lanes need the full set: `nodeSelector`
-    (`type: bare-metal-external`, `hardwareSupport: gpu`,
-    `vgpu: "true"`), `priorityClassName`, and `podAntiAffinity` on the
-    hardware label so exclusive nodes are not double-booked.
+    (`cgroup`, `vfio/`) belong on nodes selected for that hardware —
+    ask for justification when the matching node selector is missing.
+  - Special-hardware lanes usually declare the full set:
+    `nodeSelector` (`type: bare-metal-external`, `hardwareSupport:
+    gpu`, `vgpu: "true"`), `priorityClassName`, and `podAntiAffinity`
+    on the hardware label so exclusive nodes are not double-booked —
+    question a hardware lane that omits part of it.
 
 ### Periodics
 
@@ -118,13 +129,20 @@ validation blocks the merge regardless of review outcome.
 
 ### Security
 
-- No secrets in job YAML — credentials enter exclusively via preset labels
-  (mounted from Kubernetes secrets by the preset definition).
-- Credential-bearing presubmits: external PRs run no presubmit until a
-  trusted member triggers one. A privileged auto-trigger lane needs
-  `ignore_ok_to_test: true` under `triggers:` for the repository in
+- No secrets in job YAML. Credentials reach jobs via preset labels
+  (mounted from Kubernetes secrets by the preset definition) or, in
+  places, directly via `secretKeyRef` (e.g. `GITHUB_TOKEN` in the
+  kubevirt periodics) — question a new credential that arrives by
+  neither path, and new direct `secretKeyRef` use in particular.
+- Credential-bearing presubmits: PRs from untrusted authors run no
+  presubmit until a trusted member triggers one — `/ok-to-test` grants
+  trust for that PR, and `trusted_apps` in the trigger config can
+  auto-trust named GitHub Apps. `ignore_ok_to_test: true` is a
+  repository-wide setting under `triggers:` in
   `github/ci/prow-deploy/kustom/base/configs/current/plugins/plugins.yaml`
-  — it is a trigger-plugin setting, not a job field.
+  — a trigger-plugin option, never a job field. It disables
+  `/ok-to-test` for the repository: a trust decision to weigh per
+  repository, not per lane.
 - Newly onboarded repos: check the effective `triggers:` setting (repo,
   then org, then Prow's default — no entry means the classic
   `/ok-to-test` flow).
@@ -144,8 +162,10 @@ Merge-blocking; run from the repo root:
 - `yamllint` on the changed YAML files.
 - For periodic changes: `go run ./cmd/periodic-jobs spread --dry-run
   --verbose` and `go run ./cmd/periodic-jobs gantt`. Both default to the
-  kubevirt e2e periodics — pass `--input <file>` and `--pattern <regex>`
-  for changes to other periodic files.
+  kubevirt e2e periodics — pass `--input <file>` for other periodic
+  files, and `--pattern <literal>` (substring for `spread`, prefix for
+  `gantt`) when the changed jobs fall outside the default
+  `periodic-kubevirt-e2e-k8s-` selection.
 
 ## Operational traps
 
