@@ -18,6 +18,20 @@ validation blocks the merge regardless of review outcome.
 - Job configs live under `github/ci/prow-deploy/files/jobs/[org/]repo/` as
   `repo-presubmits.yaml`, `repo-periodics.yaml`, `repo-postsubmits.yaml`;
   release-branch files follow `repo-presubmits-<version>.yaml`.
+- Job placement follows the repository under test, not the repo whose PR
+  triggers the run: a job that executes repo X's code must live in X's job
+  file so it gates X's PRs. Mismatch signals: a command running an
+  entrypoint from another repo (`automation/test.sh`), an `extra_refs`
+  entry with `workdir: true`, a `clone_uri` override, or an e2e lane name
+  in another repo's file (`pull-*-kubevirt-e2e-*` under
+  `project-infra/project-infra-presubmits.yaml`). Misplaced, a lane never
+  auto-triggers on the code it tests and usually cannot run at all — the
+  trigger repo's checkout lacks the entrypoint; bridging that gap with a
+  fork `clone_uri` is unreviewed code execution. Exception: jobs that only
+  *use* another checkout as a tool (e.g. `bump-kubevirt-rpms-weekly` runs
+  `make rpm-deps` in the kubevirt checkout) belong with the trigger repo.
+  A lane parked in another repo's file as a rehearsal vehicle must name
+  its permanent home before it can be approved.
 - File basenames are configmap keys: they must be unique across the whole
   jobs tree.
 - Global configs under `github/ci/prow-deploy/files/` (`config.yaml`,
