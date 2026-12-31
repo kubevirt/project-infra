@@ -1,0 +1,40 @@
+---
+presubmits:
+  k8snetworkplumbingwg/dra-driver-ovsdpdk:
+    - name: pull-e2e-dra-driver-ovsdpdk
+      context: pull-e2e-dra-driver-ovsdpdk
+      branches:
+        - ^main$
+        - ^v\d+\.\d+\.\d+$
+      always_run: false
+      optional: true
+      cluster: prow-workloads
+      decoration_config:
+        timeout: 3h
+        grace_period: 5m
+      max_concurrency: 6
+      labels:
+        preset-podman-in-container-enabled: "true"
+        preset-docker-mirror-proxy: "true"
+        preset-shared-images: "true"
+      spec:
+        nodeSelector:
+          type: bare-metal-external
+        containers:
+          - image: quay.io/kubevirtci/bootstrap:v20261216-e71e158
+            securityContext:
+              privileged: true
+            resources:
+              requests:
+                memory: "52Gi"
+            env:
+              # Job timeout in minutes, mirroring decoration_config.timeout.
+              # automation/e2e.sh refuses to run if this is smaller than
+              # its configured total timeout (E2E_TOTAL_TIMEOUT_MIN).
+              - name: CI_JOB_TIMEOUT_MIN
+                value: "180"
+            command:
+              - "/usr/local/bin/runner.sh"
+              - "/bin/sh"
+              - "-c"
+              - "automation/e2e.sh"

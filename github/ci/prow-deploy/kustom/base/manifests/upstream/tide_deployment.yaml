@@ -21,7 +21,7 @@ spec:
       serviceAccountName: tide
       containers:
         - name: tide
-          image: us-docker.pkg.dev/k8s-infra-prow/images/tide:v20261214-b8e11f064
+          image: us-docker.pkg.dev/k8s-infra-prow/images/tide:v20261223-79a7042a4
           args:
             - --dry-run=false
             - --config-path=/etc/config/config.yaml
