@@ -1,0 +1,13 @@
+presubmits:
+  kubevirt/kubevirt:
+  - name: pull-kubevirt-build
+    always_run: true
+    annotations:
+      phased.kubevirt.io/phase: "0"
+    spec:
+      containers:
+      - image: quay.io/kubevirtci/bootstrap:v20260101-aaaaaaa
+  - name: pull-kubevirt-manual-required
+    spec:
+      containers:
+      - image: quay.io/kubevirtci/bootstrap:v20260101-aaaaaaa
