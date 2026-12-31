@@ -18,7 +18,8 @@ handles the presubmit lanes of `{{.Repo}}`, as configured in
 
 A lane blocks the merge unless it is `optional`: a failing run of any non-optional lane below prevents
 the merge, and a manually triggered non-optional lane must be requested and pass before the merge
-happens. Optional lanes never block a merge - they can only hold back the next phase.
+happens. Optional lanes never block a merge - they can only hold back the next phase. Lanes whose
+branch conditions exclude `main` are marked `n/a` and never block a `main` merge.
 
 {{range .Blockers}}- **{{.Description}} ({{len .Lanes}}):** {{range $i, $lane := .Lanes}}{{if $i}}, {{end}}`{{$lane}}`{{end}}
 {{end}}{{if .OptionalCount}}- **Optional - never block a merge ({{.OptionalCount}}):** all remaining lanes below, marked `optional: true`.

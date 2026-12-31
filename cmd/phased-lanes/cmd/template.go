@@ -129,18 +129,25 @@ type mergeBlocking int
 
 const (
 	blocksNever mergeBlocking = iota
+	blocksNotOnMain
 	blocksEveryPR
 	blocksOnPaths
 	blocksOnceRequested
 	blocksWhenTriggered
 )
 
-// blocksMergeClass classifies the merge-blocking behavior of a lane: optional
-// lanes never block, always_run lanes block every PR, path-conditioned lanes
-// block the PRs they ran on, and manual required lanes block once requested.
-// The plugin never requests the first configured phase, so manual lanes there
-// only block after an explicit trigger.
+// blocksMergeClass classifies the merge-blocking behavior of a lane on main:
+// a lane whose branch conditions exclude main is never required there,
+// optional lanes never block, always_run lanes block every PR,
+// path-conditioned lanes block every PR they ran on (Prow requires their
+// context once present, including forced runs), and manual required lanes
+// always block - branch protection requires manually triggered jobs, so
+// their status must exist and pass. The plugin never requests the first
+// configured phase, so manual lanes there need an explicit trigger.
 func blocksMergeClass(job config.Presubmit, kind laneGroupKind, firstPhase bool) mergeBlocking {
+	if !job.CouldRun(mainBranch) {
+		return blocksNotOnMain
+	}
 	if job.Optional {
 		return blocksNever
 	}
@@ -157,22 +164,28 @@ func blocksMergeClass(job config.Presubmit, kind laneGroupKind, firstPhase bool)
 }
 
 // blocksMergeLabel renders the merge-blocking classification as a lane table
-// cell in plain language.
+// cell in plain language. Every non-optional, main-eligible lane blocks once
+// it has a status; the text after "yes -" only describes how the lane runs.
 func blocksMergeLabel(job config.Presubmit, kind laneGroupKind, firstPhase bool) string {
 	switch blocksMergeClass(job, kind, firstPhase) {
+	case blocksNotOnMain:
+		return "n/a - does not run on main"
 	case blocksNever:
 		return "no (optional)"
 	case blocksEveryPR:
 		return "yes - every PR"
 	case blocksOnPaths:
 		if job.RegexpChangeMatcher.SkipIfOnlyChanged != "" {
-			return "yes - unless only those files change"
+			return "yes - auto-triggered unless only those files change"
 		}
-		return "yes - when files match"
+		return "yes - auto-triggered on matching files"
 	case blocksWhenTriggered:
-		return "yes - only when triggered"
-	default:
-		return "yes - once requested"
+		return "yes - needs an explicit /test"
+	default: // blocksOnceRequested
+		if kind == groupManualRequired {
+			return "yes - requested at lgtm + approved"
+		}
+		return "yes - the plugin requests it"
 	}
 }
 
@@ -184,13 +197,16 @@ type blockerGroup struct {
 }
 
 // blockerSummary groups all non-optional lanes by when a failing run blocks
-// the merge and counts the optional lanes that never block. Empty groups are
-// omitted; jobs with an invalid phase annotation appear in no group because
-// the plugin skips them and they never run.
+// the merge and counts the optional lanes that never block. Lanes whose
+// branch conditions exclude main are skipped entirely, and jobs with an
+// invalid phase annotation are classified by their Prow trigger, which the
+// annotation does not disable. Empty groups are omitted.
 func blockerSummary(doc laneDoc) (groups []blockerGroup, optionalCount int) {
 	var everyPR, onPaths, onceRequested, reviewLabels, whenTriggered []string
 	count := func(job config.Presubmit, kind laneGroupKind, firstPhase bool) {
 		switch blocksMergeClass(job, kind, firstPhase) {
+		case blocksNotOnMain:
+			// never required on main: neither a blocker nor optional here
 		case blocksNever:
 			optionalCount++
 		case blocksEveryPR:
@@ -220,6 +236,9 @@ func blockerSummary(doc laneDoc) (groups []blockerGroup, optionalCount int) {
 	}
 	for _, job := range doc.ManualOnly {
 		count(job, groupManualOnly, false)
+	}
+	for _, job := range doc.InvalidJobs {
+		count(job, groupPhase, true)
 	}
 	for _, group := range []struct {
 		description string

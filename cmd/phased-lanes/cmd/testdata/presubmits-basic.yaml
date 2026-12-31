@@ -8,6 +8,12 @@ presubmits:
     always_run: true
     annotations:
       phased.kubevirt.io/phase: "0"
+  - name: pull-kubevirt-release-only-phase
+    always_run: true
+    branches:
+    - release-\d+\.\d+
+    annotations:
+      phased.kubevirt.io/phase: "0"
   - name: pull-kubevirt-e2e-k8s-1.37-sig-compute
     annotations:
       phased.kubevirt.io/phase: "1"

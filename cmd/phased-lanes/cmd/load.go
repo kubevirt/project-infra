@@ -47,6 +47,10 @@ type laneDoc struct {
 	Phases []phaseGroup
 	// Invalid holds jobs whose phase annotation does not parse as an integer.
 	Invalid []phased.InvalidPhaseAnnotation
+	// InvalidJobs holds the full presubmits behind Invalid: the annotation
+	// only opts a job into the phases, it never disables the job's Prow
+	// trigger or merge requirement.
+	InvalidJobs []config.Presubmit
 	// Automatic holds the unannotated jobs Prow starts by itself (always_run
 	// or path conditions) that run against main, in job config order.
 	Automatic []config.Presubmit
@@ -82,6 +86,18 @@ func loadLaneDoc(inputPath, repo string) (laneDoc, error) {
 	doc.Invalid = invalid
 	for _, phase := range sortedPhases {
 		doc.Phases = append(doc.Phases, phaseGroup{Phase: phase, Jobs: jobs[phase]})
+	}
+	// Jobs with an invalid phase annotation are part of no phase, but their
+	// Prow trigger and merge requirement are unaffected, so keep the full
+	// jobs for the merge-blocking summary next to the warnings.
+	invalidJobs := make(map[string]bool, len(invalid))
+	for _, entry := range invalid {
+		invalidJobs[entry.Job] = true
+	}
+	for _, ps := range presubmits {
+		if invalidJobs[ps.Name] {
+			doc.InvalidJobs = append(doc.InvalidJobs, ps)
+		}
 	}
 	// Annotated jobs are covered by the phase groups, or by the warnings
 	// section when their annotation is invalid; every unannotated job falls

@@ -46,7 +46,7 @@ func TestLoadLaneDocEvaluatesThePluginLaneModel(t *testing.T) {
 		doc.Phases[0].Phase != 0 || doc.Phases[1].Phase != 1 || doc.Phases[2].Phase != 3 {
 		t.Errorf("phases = %+v, want [0 1 3]", doc.Phases)
 	}
-	if got := laneNames(doc.Phases[0].Jobs); !reflect.DeepEqual(got, []string{"pull-kubevirt-build", "pull-kubevirt-generate"}) {
+	if got := laneNames(doc.Phases[0].Jobs); !reflect.DeepEqual(got, []string{"pull-kubevirt-build", "pull-kubevirt-generate", "pull-kubevirt-release-only-phase"}) {
 		t.Errorf("phase 0 lanes = %v", got)
 	}
 	if got := laneNames(doc.Phases[1].Jobs); !reflect.DeepEqual(got, []string{"pull-kubevirt-e2e-k8s-1.37-sig-compute", "pull-kubevirt-e2e-k8s-1.38-sig-network"}) {
@@ -61,6 +61,9 @@ func TestLoadLaneDocEvaluatesThePluginLaneModel(t *testing.T) {
 	}
 	if !reflect.DeepEqual(doc.Invalid, wantInvalid) {
 		t.Errorf("invalid annotations = %v, want %v", doc.Invalid, wantInvalid)
+	}
+	if got := laneNames(doc.InvalidJobs); !reflect.DeepEqual(got, []string{"pull-kubevirt-broken-phase"}) {
+		t.Errorf("invalid jobs = %v, want [pull-kubevirt-broken-phase]", got)
 	}
 
 	// Only pull-kubevirt-manual-required matches the plugin's manual-required

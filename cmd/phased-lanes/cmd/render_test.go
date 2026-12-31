@@ -198,33 +198,33 @@ func TestBlocksMergeLabel(t *testing.T) {
 			job: config.Presubmit{RegexpChangeMatcher: config.RegexpChangeMatcher{
 				RunIfChanged: "pkg/.*",
 			}},
-			want: "yes - when files match",
+			want: "yes - auto-triggered on matching files",
 		},
 		{
 			name: "skip_if_only_changed lane blocks the PRs it ran on",
 			job: config.Presubmit{RegexpChangeMatcher: config.RegexpChangeMatcher{
 				SkipIfOnlyChanged: "docs/.*",
 			}},
-			want: "yes - unless only those files change",
+			want: "yes - auto-triggered unless only those files change",
 		},
 		{
 			name: "manual lane of a later phase blocks once requested",
 			job:  config.Presubmit{},
 			kind: groupPhase,
-			want: "yes - once requested",
+			want: "yes - the plugin requests it",
 		},
 		{
 			name:       "manual lane of the first phase blocks only when triggered",
 			job:        config.Presubmit{},
 			kind:       groupPhase,
 			firstPhase: true,
-			want:       "yes - only when triggered",
+			want:       "yes - needs an explicit /test",
 		},
 		{
 			name: "review label lane blocks once requested",
 			job:  config.Presubmit{},
 			kind: groupManualRequired,
-			want: "yes - once requested",
+			want: "yes - requested at lgtm + approved",
 		},
 	}
 	for _, tc := range tests {
@@ -236,17 +236,32 @@ func TestBlocksMergeLabel(t *testing.T) {
 	}
 }
 
+func TestBlocksMergeLabelMarksBranchRestrictedLanes(t *testing.T) {
+	jobs := []config.Presubmit{{JobBase: config.JobBase{Name: "release-only"}, AlwaysRun: true}}
+	jobs[0].Brancher = config.Brancher{Branches: []string{`release-\d+\.\d+`}}
+	if err := config.SetPresubmitRegexes(jobs); err != nil {
+		t.Fatalf("SetPresubmitRegexes() failed: %v", err)
+	}
+
+	if got := blocksMergeLabel(jobs[0], groupPhase, true); got != "n/a - does not run on main" {
+		t.Errorf("blocksMergeLabel() = %q, want %q", got, "n/a - does not run on main")
+	}
+}
+
 func TestBlockerSummaryGroupsLanesByCondition(t *testing.T) {
+	phaseZero := []config.Presubmit{
+		{JobBase: config.JobBase{Name: "phase-zero-always"}, AlwaysRun: true},
+		{JobBase: config.JobBase{Name: "phase-zero-manual"}},
+		{JobBase: config.JobBase{Name: "phase-zero-optional"}, Optional: true},
+		{JobBase: config.JobBase{Name: "phase-zero-release-only"}, AlwaysRun: true, Brancher: config.Brancher{Branches: []string{`release-\d+\.\d+`}}},
+	}
+	// The classifier evaluates branch eligibility, so the regexes must be compiled.
+	if err := config.SetPresubmitRegexes(phaseZero); err != nil {
+		t.Fatalf("SetPresubmitRegexes() failed: %v", err)
+	}
 	doc := laneDoc{
 		Phases: []phaseGroup{
-			{
-				Phase: 0,
-				Jobs: []config.Presubmit{
-					{JobBase: config.JobBase{Name: "phase-zero-always"}, AlwaysRun: true},
-					{JobBase: config.JobBase{Name: "phase-zero-manual"}},
-					{JobBase: config.JobBase{Name: "phase-zero-optional"}, Optional: true},
-				},
-			},
+			{Phase: 0, Jobs: phaseZero},
 			{
 				Phase: 1,
 				Jobs: []config.Presubmit{
@@ -261,12 +276,15 @@ func TestBlockerSummaryGroupsLanesByCondition(t *testing.T) {
 		},
 		ManualRequired: []config.Presubmit{{JobBase: config.JobBase{Name: "review-label"}}},
 		ManualOnly:     []config.Presubmit{{JobBase: config.JobBase{Name: "optional-manual"}, Optional: true}},
+		// An invalid phase annotation does not disable the Prow trigger: the
+		// job still runs and still blocks.
+		InvalidJobs: []config.Presubmit{{JobBase: config.JobBase{Name: "invalid-always-run"}, AlwaysRun: true}},
 	}
 
 	groups, optionalCount := blockerSummary(doc)
 
 	want := []blockerGroup{
-		{Description: "Runs on every PR - a failure always blocks", Lanes: []string{"phase-zero-always", "automatic-fossa"}},
+		{Description: "Runs on every PR - a failure always blocks", Lanes: []string{"phase-zero-always", "automatic-fossa", "invalid-always-run"}},
 		{Description: "Runs on a path condition - a failure blocks the PRs it ran on", Lanes: []string{"automatic-path"}},
 		{Description: "Requested by the plugin once the previous phase is green - must pass before merge", Lanes: []string{"phase-one-manual"}},
 		{Description: "Requested at `lgtm` + `approved` - must pass before merge", Lanes: []string{"review-label"}},

@@ -13,12 +13,14 @@ handles the presubmit lanes of `kubevirt/kubevirt`, as configured in
 
 A lane blocks the merge unless it is `optional`: a failing run of any non-optional lane below prevents
 the merge, and a manually triggered non-optional lane must be requested and pass before the merge
-happens. Optional lanes never block a merge - they can only hold back the next phase.
+happens. Optional lanes never block a merge - they can only hold back the next phase. Lanes whose
+branch conditions exclude `main` are marked `n/a` and never block a `main` merge.
 
 - **Runs on every PR - a failure always blocks (3):** `pull-kubevirt-build`, `pull-kubevirt-generate`, `pull-kubevirt-always-run-unannotated`
 - **Runs on a path condition - a failure blocks the PRs it ran on (2):** `pull-kubevirt-run-if-changed`, `pull-kubevirt-skip-if-only-changed`
 - **Requested by the plugin once the previous phase is green - must pass before merge (2):** `pull-kubevirt-e2e-k8s-1.37-sig-compute`, `pull-kubevirt-e2e-explicit-context`
 - **Requested at `lgtm` + `approved` - must pass before merge (1):** `pull-kubevirt-manual-required`
+- **Only runs on an explicit `/test` - must pass before merge (1):** `pull-kubevirt-broken-phase`
 - **Optional - never block a merge (2):** all remaining lanes below, marked `optional: true`.
 
 ## How the plugin handles lanes
@@ -50,6 +52,7 @@ requests the first configured phase).
 | ---- | ------------ | ---------- | -------- | -------------- | ------------------ |
 | `pull-kubevirt-build` | yes - every PR | true | false |  |  |
 | `pull-kubevirt-generate` | yes - every PR | true | false |  |  |
+| `pull-kubevirt-release-only-phase` | n/a - does not run on main | true | false |  |  |
 
 ## Phase 1
 
@@ -57,7 +60,7 @@ Requested by the phased plugin via `/test` comments once all phase 0 lanes repor
 
 | Lane | blocks merge | always_run | optional | run_if_changed | skip_if_only_changed |
 | ---- | ------------ | ---------- | -------- | -------------- | ------------------ |
-| `pull-kubevirt-e2e-k8s-1.37-sig-compute` | yes - once requested | false | false |  |  |
+| `pull-kubevirt-e2e-k8s-1.37-sig-compute` | yes - the plugin requests it | false | false |  |  |
 | `pull-kubevirt-e2e-k8s-1.38-sig-network` | no (optional) | false | true |  |  |
 
 ## Phase 3
@@ -66,7 +69,7 @@ Requested by the phased plugin via `/test` comments once all phase 1 lanes repor
 
 | Lane | blocks merge | always_run | optional | run_if_changed | skip_if_only_changed |
 | ---- | ------------ | ---------- | -------- | -------------- | ------------------ |
-| `pull-kubevirt-e2e-explicit-context` | yes - once requested | false | false |  |  |
+| `pull-kubevirt-e2e-explicit-context` | yes - the plugin requests it | false | false |  |  |
 
 ## Automatic jobs
 
@@ -77,8 +80,8 @@ conditions exclude `main` are not listed. The phased plugin never requests these
 | Lane | blocks merge | always_run | optional | run_if_changed | skip_if_only_changed |
 | ---- | ------------ | ---------- | -------- | -------------- | ------------------ |
 | `pull-kubevirt-always-run-unannotated` | yes - every PR | true | false |  |  |
-| `pull-kubevirt-run-if-changed` | yes - when files match | false | false | `pkg/.*` |  |
-| `pull-kubevirt-skip-if-only-changed` | yes - unless only those files change | false | false |  | `docs/.*\|hack/.*` |
+| `pull-kubevirt-run-if-changed` | yes - auto-triggered on matching files | false | false | `pkg/.*` |  |
+| `pull-kubevirt-skip-if-only-changed` | yes - auto-triggered unless only those files change | false | false |  | `docs/.*\|hack/.*` |
 
 ## Jobs requested on review labels
 
@@ -88,7 +91,7 @@ phase statuses; a new commit only triggers them when `skip-review` is present. E
 
 | Lane | blocks merge | always_run | optional | run_if_changed | skip_if_only_changed |
 | ---- | ------------ | ---------- | -------- | -------------- | ------------------ |
-| `pull-kubevirt-manual-required` | yes - once requested | false | false |  |  |
+| `pull-kubevirt-manual-required` | yes - requested at lgtm + approved | false | false |  |  |
 
 ## Manual-only jobs
 
