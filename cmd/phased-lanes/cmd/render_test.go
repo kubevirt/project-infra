@@ -153,3 +153,23 @@ func TestEscapeTableCell(t *testing.T) {
 		t.Errorf("escapeTableCell() = %q, want %q", got, "docs/.*")
 	}
 }
+
+func TestRelativeLinkHandlesMixedAbsoluteAndRelativePaths(t *testing.T) {
+	dir := t.TempDir()
+	t.Chdir(dir)
+
+	// Absolute output path with a repo-relative input: the pre-fix code
+	// failed in filepath.Rel and fell back to the raw target, so the emitted
+	// link resolved below the output directory instead of at the input.
+	from := filepath.Join(t.TempDir(), "docs", "page.md")
+	target := "github/ci/prow-deploy/files/jobs/kubevirt/kubevirt/kubevirt-presubmits.yaml"
+
+	got := relativeLink(from, target)
+
+	resolved := filepath.Join(filepath.Dir(from), got)
+	want := filepath.Join(dir, target)
+	if resolved != want {
+		t.Errorf("relativeLink() = %q, which resolves to %q from the output directory, want %q",
+			got, resolved, want)
+	}
+}

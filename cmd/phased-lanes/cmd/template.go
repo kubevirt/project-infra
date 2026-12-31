@@ -128,9 +128,18 @@ func escapeTableCell(value string) string {
 }
 
 // relativeLink returns target as a Markdown link target relative to the
-// directory of fromFile.
+// directory of fromFile. Both paths are normalized with filepath.Abs first,
+// so mixed absolute and relative inputs also produce a working link.
 func relativeLink(fromFile, target string) string {
-	rel, err := filepath.Rel(filepath.Dir(fromFile), target)
+	from, err := filepath.Abs(fromFile)
+	if err != nil {
+		return target
+	}
+	to, err := filepath.Abs(target)
+	if err != nil {
+		return target
+	}
+	rel, err := filepath.Rel(filepath.Dir(from), to)
 	if err != nil {
 		return target
 	}
