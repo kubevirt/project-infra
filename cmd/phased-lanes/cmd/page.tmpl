@@ -1,6 +1,6 @@
-{{define "laneTable"}}| Lane | always_run | optional | run_if_changed | skip_if_only_changed |
-| ---- | ---------- | -------- | -------------- | ------------------ |
-{{range .}}| `{{.Name}}` | {{.AlwaysRun}} | {{.Optional}} | {{if .RunIfChanged}}`{{.RunIfChanged}}`{{end}} | {{if .SkipIfOnlyChanged}}`{{.SkipIfOnlyChanged}}`{{end}} |
+{{define "laneTable"}}| Lane | blocks merge | always_run | optional | run_if_changed | skip_if_only_changed |
+| ---- | ------------ | ---------- | -------- | -------------- | ------------------ |
+{{range .}}| `{{.Name}}` | {{.BlocksMerge}} | {{.AlwaysRun}} | {{.Optional}} | {{if .RunIfChanged}}`{{.RunIfChanged}}`{{end}} | {{if .SkipIfOnlyChanged}}`{{.SkipIfOnlyChanged}}`{{end}} |
 {{end -}}
 {{end -}}
 # Phased lane order for {{.Repo}}
@@ -14,6 +14,15 @@ This page visualizes the order in which the [phased external plugin]({{.PluginRe
 handles the presubmit lanes of `{{.Repo}}`, as configured in
 [{{.InputName}}]({{.InputLink}}).
 
+## Which lanes block a merge?
+
+A lane blocks the merge unless it is `optional`: a failing run of any non-optional lane below prevents
+the merge, and a manually triggered non-optional lane must be requested and pass before the merge
+happens. Optional lanes never block a merge - they can only hold back the next phase.
+
+{{range .Blockers}}- **{{.Description}} ({{len .Lanes}}):** {{range $i, $lane := .Lanes}}{{if $i}}, {{end}}`{{$lane}}`{{end}}
+{{end}}{{if .OptionalCount}}- **Optional - never block a merge ({{.OptionalCount}}):** all remaining lanes below, marked `optional: true`.
+{{end}}
 ## How the plugin handles lanes
 
 The plugin has two independent paths:

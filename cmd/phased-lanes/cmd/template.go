@@ -44,6 +44,7 @@ var pageTemplate = template.Must(template.New("page").Parse(pageTmpl))
 // laneRow is one row of a lane table in the generated page.
 type laneRow struct {
 	Name              string
+	BlocksMerge       string
 	AlwaysRun         bool
 	Optional          bool
 	RunIfChanged      string
@@ -64,6 +65,9 @@ type pageData struct {
 	InputName        string
 	InputLink        string
 	PluginReadmeLink string
+	// Blockers groups the merge-blocking lanes by when a failing run blocks.
+	Blockers         []blockerGroup
+	OptionalCount    int
 	Phases           []phaseSection
 	Automatic        []laneRow
 	ManualRequired   []laneRow
@@ -84,8 +88,9 @@ func renderDoc(doc laneDoc, outputPath string) ([]byte, error) {
 		PluginReadmeLink: relativeLink(outputPath, "external-plugins/phased/README.md"),
 		Invalid:          doc.Invalid,
 	}
+	data.Blockers, data.OptionalCount = blockerSummary(doc)
 	for i, group := range doc.Phases {
-		section := phaseSection{Phase: group.Phase, Jobs: laneRows(group.Jobs)}
+		section := phaseSection{Phase: group.Phase, Jobs: laneRows(group.Jobs, groupPhase, i == 0)}
 		if i == 0 {
 			section.First = true
 		} else {
@@ -96,9 +101,9 @@ func renderDoc(doc laneDoc, outputPath string) ([]byte, error) {
 		}
 		data.Phases = append(data.Phases, section)
 	}
-	data.Automatic = laneRows(doc.Automatic)
-	data.ManualRequired = laneRows(doc.ManualRequired)
-	data.ManualOnly = laneRows(doc.ManualOnly)
+	data.Automatic = laneRows(doc.Automatic, groupAutomatic, false)
+	data.ManualRequired = laneRows(doc.ManualRequired, groupManualRequired, false)
+	data.ManualOnly = laneRows(doc.ManualOnly, groupManualOnly, false)
 
 	var b bytes.Buffer
 	if err := pageTemplate.Execute(&b, data); err != nil {
@@ -107,12 +112,139 @@ func renderDoc(doc laneDoc, outputPath string) ([]byte, error) {
 	return b.Bytes(), nil
 }
 
+// laneGroupKind identifies which lane group a presubmit is rendered in; it
+// decides the plain-language merge-blocking condition of a manual job.
+type laneGroupKind int
+
+const (
+	groupPhase laneGroupKind = iota
+	groupAutomatic
+	groupManualRequired
+	groupManualOnly
+)
+
+// mergeBlocking classifies when a lane's run blocks a merge of a
+// kubevirt/kubevirt PR.
+type mergeBlocking int
+
+const (
+	blocksNever mergeBlocking = iota
+	blocksEveryPR
+	blocksOnPaths
+	blocksOnceRequested
+	blocksWhenTriggered
+)
+
+// blocksMergeClass classifies the merge-blocking behavior of a lane: optional
+// lanes never block, always_run lanes block every PR, path-conditioned lanes
+// block the PRs they ran on, and manual required lanes block once requested.
+// The plugin never requests the first configured phase, so manual lanes there
+// only block after an explicit trigger.
+func blocksMergeClass(job config.Presubmit, kind laneGroupKind, firstPhase bool) mergeBlocking {
+	if job.Optional {
+		return blocksNever
+	}
+	if job.AlwaysRun {
+		return blocksEveryPR
+	}
+	if job.RegexpChangeMatcher.RunIfChanged != "" || job.RegexpChangeMatcher.SkipIfOnlyChanged != "" {
+		return blocksOnPaths
+	}
+	if kind == groupPhase && firstPhase {
+		return blocksWhenTriggered
+	}
+	return blocksOnceRequested
+}
+
+// blocksMergeLabel renders the merge-blocking classification as a lane table
+// cell in plain language.
+func blocksMergeLabel(job config.Presubmit, kind laneGroupKind, firstPhase bool) string {
+	switch blocksMergeClass(job, kind, firstPhase) {
+	case blocksNever:
+		return "no (optional)"
+	case blocksEveryPR:
+		return "yes - every PR"
+	case blocksOnPaths:
+		if job.RegexpChangeMatcher.SkipIfOnlyChanged != "" {
+			return "yes - unless only those files change"
+		}
+		return "yes - when files match"
+	case blocksWhenTriggered:
+		return "yes - only when triggered"
+	default:
+		return "yes - once requested"
+	}
+}
+
+// blockerGroup is one bullet of the "Which lanes block a merge?" summary: the
+// plain-language condition and the lanes whose failing runs block under it.
+type blockerGroup struct {
+	Description string
+	Lanes       []string
+}
+
+// blockerSummary groups all non-optional lanes by when a failing run blocks
+// the merge and counts the optional lanes that never block. Empty groups are
+// omitted; jobs with an invalid phase annotation appear in no group because
+// the plugin skips them and they never run.
+func blockerSummary(doc laneDoc) (groups []blockerGroup, optionalCount int) {
+	var everyPR, onPaths, onceRequested, reviewLabels, whenTriggered []string
+	count := func(job config.Presubmit, kind laneGroupKind, firstPhase bool) {
+		switch blocksMergeClass(job, kind, firstPhase) {
+		case blocksNever:
+			optionalCount++
+		case blocksEveryPR:
+			everyPR = append(everyPR, job.Name)
+		case blocksOnPaths:
+			onPaths = append(onPaths, job.Name)
+		case blocksOnceRequested:
+			if kind == groupManualRequired {
+				reviewLabels = append(reviewLabels, job.Name)
+			} else {
+				onceRequested = append(onceRequested, job.Name)
+			}
+		case blocksWhenTriggered:
+			whenTriggered = append(whenTriggered, job.Name)
+		}
+	}
+	for i, group := range doc.Phases {
+		for _, job := range group.Jobs {
+			count(job, groupPhase, i == 0)
+		}
+	}
+	for _, job := range doc.Automatic {
+		count(job, groupAutomatic, false)
+	}
+	for _, job := range doc.ManualRequired {
+		count(job, groupManualRequired, false)
+	}
+	for _, job := range doc.ManualOnly {
+		count(job, groupManualOnly, false)
+	}
+	for _, group := range []struct {
+		description string
+		lanes       []string
+	}{
+		{"Runs on every PR - a failure always blocks", everyPR},
+		{"Runs on a path condition - a failure blocks the PRs it ran on", onPaths},
+		{"Requested by the plugin once the previous phase is green - must pass before merge", onceRequested},
+		{"Requested at `lgtm` + `approved` - must pass before merge", reviewLabels},
+		{"Only runs on an explicit `/test` - must pass before merge", whenTriggered},
+	} {
+		if len(group.lanes) > 0 {
+			groups = append(groups, blockerGroup{Description: group.description, Lanes: group.lanes})
+		}
+	}
+	return groups, optionalCount
+}
+
 // laneRows converts presubmits into the table rows of the generated page.
-func laneRows(jobs []config.Presubmit) []laneRow {
+func laneRows(jobs []config.Presubmit, kind laneGroupKind, firstPhase bool) []laneRow {
 	rows := make([]laneRow, 0, len(jobs))
 	for _, job := range jobs {
 		rows = append(rows, laneRow{
 			Name:              job.Name,
+			BlocksMerge:       blocksMergeLabel(job, kind, firstPhase),
 			AlwaysRun:         job.AlwaysRun,
 			Optional:          job.Optional,
 			RunIfChanged:      escapeTableCell(job.RegexpChangeMatcher.RunIfChanged),

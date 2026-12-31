@@ -9,6 +9,18 @@ This page visualizes the order in which the [phased external plugin](../../../..
 handles the presubmit lanes of `kubevirt/kubevirt`, as configured in
 [presubmits-basic.yaml](presubmits-basic.yaml).
 
+## Which lanes block a merge?
+
+A lane blocks the merge unless it is `optional`: a failing run of any non-optional lane below prevents
+the merge, and a manually triggered non-optional lane must be requested and pass before the merge
+happens. Optional lanes never block a merge - they can only hold back the next phase.
+
+- **Runs on every PR - a failure always blocks (3):** `pull-kubevirt-build`, `pull-kubevirt-generate`, `pull-kubevirt-always-run-unannotated`
+- **Runs on a path condition - a failure blocks the PRs it ran on (2):** `pull-kubevirt-run-if-changed`, `pull-kubevirt-skip-if-only-changed`
+- **Requested by the plugin once the previous phase is green - must pass before merge (2):** `pull-kubevirt-e2e-k8s-1.37-sig-compute`, `pull-kubevirt-e2e-explicit-context`
+- **Requested at `lgtm` + `approved` - must pass before merge (1):** `pull-kubevirt-manual-required`
+- **Optional - never block a merge (2):** all remaining lanes below, marked `optional: true`.
+
 ## How the plugin handles lanes
 
 The plugin has two independent paths:
@@ -34,27 +46,27 @@ below list them as started by Prow itself, requested on review labels, or runnab
 Started outside the phased plugin (typically via Prow's `always_run`; the plugin never
 requests the first configured phase).
 
-| Lane | always_run | optional | run_if_changed | skip_if_only_changed |
-| ---- | ---------- | -------- | -------------- | ------------------ |
-| `pull-kubevirt-build` | true | false |  |  |
-| `pull-kubevirt-generate` | true | false |  |  |
+| Lane | blocks merge | always_run | optional | run_if_changed | skip_if_only_changed |
+| ---- | ------------ | ---------- | -------- | -------------- | ------------------ |
+| `pull-kubevirt-build` | yes - every PR | true | false |  |  |
+| `pull-kubevirt-generate` | yes - every PR | true | false |  |  |
 
 ## Phase 1
 
 Requested by the phased plugin via `/test` comments once all phase 0 lanes report `success`.
 
-| Lane | always_run | optional | run_if_changed | skip_if_only_changed |
-| ---- | ---------- | -------- | -------------- | ------------------ |
-| `pull-kubevirt-e2e-k8s-1.37-sig-compute` | false | false |  |  |
-| `pull-kubevirt-e2e-k8s-1.38-sig-network` | false | true |  |  |
+| Lane | blocks merge | always_run | optional | run_if_changed | skip_if_only_changed |
+| ---- | ------------ | ---------- | -------- | -------------- | ------------------ |
+| `pull-kubevirt-e2e-k8s-1.37-sig-compute` | yes - once requested | false | false |  |  |
+| `pull-kubevirt-e2e-k8s-1.38-sig-network` | no (optional) | false | true |  |  |
 
 ## Phase 3
 
 Requested by the phased plugin via `/test` comments once all phase 1 lanes report `success`.
 
-| Lane | always_run | optional | run_if_changed | skip_if_only_changed |
-| ---- | ---------- | -------- | -------------- | ------------------ |
-| `pull-kubevirt-e2e-explicit-context` | false | false |  |  |
+| Lane | blocks merge | always_run | optional | run_if_changed | skip_if_only_changed |
+| ---- | ------------ | ---------- | -------- | -------------- | ------------------ |
+| `pull-kubevirt-e2e-explicit-context` | yes - once requested | false | false |  |  |
 
 ## Automatic jobs
 
@@ -62,11 +74,11 @@ Started by Prow on every PR (`always_run`) or when the changed files match the p
 (run_if_changed / skip_if_only_changed). Evaluated for PRs against `main`; lanes whose branch
 conditions exclude `main` are not listed. The phased plugin never requests these jobs.
 
-| Lane | always_run | optional | run_if_changed | skip_if_only_changed |
-| ---- | ---------- | -------- | -------------- | ------------------ |
-| `pull-kubevirt-always-run-unannotated` | true | false |  |  |
-| `pull-kubevirt-run-if-changed` | false | false | `pkg/.*` |  |
-| `pull-kubevirt-skip-if-only-changed` | false | false |  | `docs/.*\|hack/.*` |
+| Lane | blocks merge | always_run | optional | run_if_changed | skip_if_only_changed |
+| ---- | ------------ | ---------- | -------- | -------------- | ------------------ |
+| `pull-kubevirt-always-run-unannotated` | yes - every PR | true | false |  |  |
+| `pull-kubevirt-run-if-changed` | yes - when files match | false | false | `pkg/.*` |  |
+| `pull-kubevirt-skip-if-only-changed` | yes - unless only those files change | false | false |  | `docs/.*\|hack/.*` |
 
 ## Jobs requested on review labels
 
@@ -74,9 +86,9 @@ Requested when a label event completes the `lgtm` + `approved` pair (or `skip-re
 phase statuses; a new commit only triggers them when `skip-review` is present. Evaluated for PRs against
 `main`; lanes whose branch conditions exclude `main` are not listed.
 
-| Lane | always_run | optional | run_if_changed | skip_if_only_changed |
-| ---- | ---------- | -------- | -------------- | ------------------ |
-| `pull-kubevirt-manual-required` | false | false |  |  |
+| Lane | blocks merge | always_run | optional | run_if_changed | skip_if_only_changed |
+| ---- | ------------ | ---------- | -------- | -------------- | ------------------ |
+| `pull-kubevirt-manual-required` | yes - once requested | false | false |  |  |
 
 ## Manual-only jobs
 
@@ -84,9 +96,9 @@ Optional jobs without an automatic trigger: they only run when explicitly reques
 `/test <lane>` and do not block merging. Evaluated for PRs against `main`; lanes whose branch
 conditions exclude `main` are not listed. The phased plugin never requests these jobs.
 
-| Lane | always_run | optional | run_if_changed | skip_if_only_changed |
-| ---- | ---------- | -------- | -------------- | ------------------ |
-| `pull-kubevirt-optional-manual` | false | true |  |  |
+| Lane | blocks merge | always_run | optional | run_if_changed | skip_if_only_changed |
+| ---- | ------------ | ---------- | -------- | -------------- | ------------------ |
+| `pull-kubevirt-optional-manual` | no (optional) | false | true |  |  |
 
 ## Warnings
 

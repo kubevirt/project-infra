@@ -23,6 +23,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -171,5 +172,110 @@ func TestRelativeLinkHandlesMixedAbsoluteAndRelativePaths(t *testing.T) {
 	if resolved != want {
 		t.Errorf("relativeLink() = %q, which resolves to %q from the output directory, want %q",
 			got, resolved, want)
+	}
+}
+
+func TestBlocksMergeLabel(t *testing.T) {
+	tests := []struct {
+		name       string
+		job        config.Presubmit
+		kind       laneGroupKind
+		firstPhase bool
+		want       string
+	}{
+		{
+			name: "optional lane never blocks",
+			job:  config.Presubmit{Optional: true},
+			want: "no (optional)",
+		},
+		{
+			name: "always run lane blocks every PR",
+			job:  config.Presubmit{AlwaysRun: true},
+			want: "yes - every PR",
+		},
+		{
+			name: "run_if_changed lane blocks the PRs it ran on",
+			job: config.Presubmit{RegexpChangeMatcher: config.RegexpChangeMatcher{
+				RunIfChanged: "pkg/.*",
+			}},
+			want: "yes - when files match",
+		},
+		{
+			name: "skip_if_only_changed lane blocks the PRs it ran on",
+			job: config.Presubmit{RegexpChangeMatcher: config.RegexpChangeMatcher{
+				SkipIfOnlyChanged: "docs/.*",
+			}},
+			want: "yes - unless only those files change",
+		},
+		{
+			name: "manual lane of a later phase blocks once requested",
+			job:  config.Presubmit{},
+			kind: groupPhase,
+			want: "yes - once requested",
+		},
+		{
+			name:       "manual lane of the first phase blocks only when triggered",
+			job:        config.Presubmit{},
+			kind:       groupPhase,
+			firstPhase: true,
+			want:       "yes - only when triggered",
+		},
+		{
+			name: "review label lane blocks once requested",
+			job:  config.Presubmit{},
+			kind: groupManualRequired,
+			want: "yes - once requested",
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := blocksMergeLabel(tc.job, tc.kind, tc.firstPhase); got != tc.want {
+				t.Errorf("blocksMergeLabel() = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestBlockerSummaryGroupsLanesByCondition(t *testing.T) {
+	doc := laneDoc{
+		Phases: []phaseGroup{
+			{
+				Phase: 0,
+				Jobs: []config.Presubmit{
+					{JobBase: config.JobBase{Name: "phase-zero-always"}, AlwaysRun: true},
+					{JobBase: config.JobBase{Name: "phase-zero-manual"}},
+					{JobBase: config.JobBase{Name: "phase-zero-optional"}, Optional: true},
+				},
+			},
+			{
+				Phase: 1,
+				Jobs: []config.Presubmit{
+					{JobBase: config.JobBase{Name: "phase-one-manual"}},
+					{JobBase: config.JobBase{Name: "phase-one-optional"}, Optional: true},
+				},
+			},
+		},
+		Automatic: []config.Presubmit{
+			{JobBase: config.JobBase{Name: "automatic-fossa"}, AlwaysRun: true},
+			{JobBase: config.JobBase{Name: "automatic-path"}, RegexpChangeMatcher: config.RegexpChangeMatcher{RunIfChanged: "pkg/.*"}},
+		},
+		ManualRequired: []config.Presubmit{{JobBase: config.JobBase{Name: "review-label"}}},
+		ManualOnly:     []config.Presubmit{{JobBase: config.JobBase{Name: "optional-manual"}, Optional: true}},
+	}
+
+	groups, optionalCount := blockerSummary(doc)
+
+	want := []blockerGroup{
+		{Description: "Runs on every PR - a failure always blocks", Lanes: []string{"phase-zero-always", "automatic-fossa"}},
+		{Description: "Runs on a path condition - a failure blocks the PRs it ran on", Lanes: []string{"automatic-path"}},
+		{Description: "Requested by the plugin once the previous phase is green - must pass before merge", Lanes: []string{"phase-one-manual"}},
+		{Description: "Requested at `lgtm` + `approved` - must pass before merge", Lanes: []string{"review-label"}},
+		{Description: "Only runs on an explicit `/test` - must pass before merge", Lanes: []string{"phase-zero-manual"}},
+	}
+	if !reflect.DeepEqual(groups, want) {
+		t.Errorf("blockerSummary() groups = %+v, want %+v", groups, want)
+	}
+	if optionalCount != 3 {
+		t.Errorf("blockerSummary() optionalCount = %d, want 3", optionalCount)
 	}
 }
