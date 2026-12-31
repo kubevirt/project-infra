@@ -29,8 +29,9 @@ The plugin has two independent paths:
 Both paths only act on `kubevirt/kubevirt` PRs against `main` or `master` and skip draft, closed, merged,
 unmergeable and `needs-rebase` PRs. Recovery scans re-evaluate open PRs every 10 minutes with the same rules.
 
-Lanes without a phase annotation never appear in the plugin's requests. The sections below list them as
-started by Prow itself, requested on review labels, or runnable only via explicit `/test`.
+Lanes without a phase annotation never appear in the plugin's status-driven phase requests. The sections
+below list them as started by Prow itself, requested on review labels, or runnable only via explicit
+`/test`.
 
 {{range .Phases -}}
 ## Phase {{.Phase}}

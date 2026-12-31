@@ -24,8 +24,9 @@ The plugin has two independent paths:
 Both paths only act on `kubevirt/kubevirt` PRs against `main` or `master` and skip draft, closed, merged,
 unmergeable and `needs-rebase` PRs. Recovery scans re-evaluate open PRs every 10 minutes with the same rules.
 
-Lanes without a phase annotation never appear in the plugin's requests. The sections below list them as
-started by Prow itself, requested on review labels, or runnable only via explicit `/test`.
+Lanes without a phase annotation never appear in the plugin's status-driven phase requests. The sections
+below list them as started by Prow itself, requested on review labels, or runnable only via explicit
+`/test`.
 
 ## Phase 0
 
@@ -55,6 +56,7 @@ Requested by the phased plugin via `/test` comments once all phase 0 lanes repor
 | Lane | always_run | optional | run_if_changed | skip_if_only_changed |
 | ---- | ---------- | -------- | -------------- | ------------------ |
 | `pull-kubevirt-check-tests-for-flakes` | false | false |  |  |
+| `pull-kubevirt-e2e-k8s-1.37-s390x` | false | true |  |  |
 | `pull-kubevirt-e2e-k8s-1.37-sig-compute-serial` | false | false |  |  |
 | `pull-kubevirt-e2e-k8s-1.37-sig-compute` | false | false |  |  |
 | `pull-kubevirt-e2e-k8s-1.38-sig-compute` | false | true |  |  |
@@ -81,6 +83,7 @@ conditions exclude `main` are not listed. The phased plugin never requests these
 | `pull-kubevirt-fuzz` | true | true |  |  |
 | `pull-kubevirt-test-integration` | true | true |  |  |
 | `pull-kubevirt-goveralls` | true | true |  |  |
+| `pull-kubevirt-fossa` | true | false |  |  |
 | `pull-kubevirt-prom-rules-verify` | false | false | `hack/prom-rule-ci/.*` |  |
 | `pull-kubevirt-e2e-k8s-1.37-vsock-local` | false | true | `^cmd/.*\|^rpm/.*\|^bazel/.*\|^third_party/.*\|^staging/src/.*\|^api/.*\|^pkg/virt-.*\|^pkg/vsock/.*\|^pkg/virtctl/portforward/.*\|^pkg/virtctl/ssh/.*\|^tests/vmi_vsock_test.go\|^tests/virtctl/ssh_scp.go\|^automation/test.sh\|^hack/config-default.sh\|^kubevirtci/.*` |  |
 | `pull-kubevirt-metrics-lint` | false | true | `docs/observability/metrics.md` |  |
@@ -118,9 +121,7 @@ conditions exclude `main` are not listed. The phased plugin never requests these
 | `pull-kubevirt-build-cs10-arm64` | false | true |  |  |
 | `pull-kubevirt-build-cs10-s390x` | false | true |  |  |
 | `pull-kubevirt-build-cs10-ppc64le` | false | true |  |  |
-| `pull-kubevirt-fossa` | false | true |  |  |
 | `pull-kubevirt-e2e-k8s-1.37-sig-network-with-dnc` | false | true |  |  |
-| `pull-kubevirt-e2e-k8s-1.37-s390x` | false | true |  |  |
 | `build-kubevirt-builder` | false | true |  |  |
 | `build-kubevirt-builder-cs10` | false | true |  |  |
 | `pull-kubevirt-e2e-kind-1.35-sig-compute-parallel-wg-mshv-amd64` | false | true |  |  |
