@@ -17,12 +17,13 @@ The plugin has two independent paths:
   phases. The first phase is started outside the plugin (Prow's `always_run`); once every lane
   of a phase reports `success`, the plugin requests the next phase's lanes that have no status
   yet, via `/test` comments. Lanes with any existing status are never requested again by this path.
-- **Label-driven jobs:** when `lgtm` and `approved` are both present (or `skip-review` is added),
-  the plugin requests required manual jobs without checking statuses; this can happen before any
-  phase completes.
+- **Label-driven jobs:** when a label event completes the `lgtm` and `approved` pair (or `skip-review` is
+  added), the plugin requests required manual jobs without checking statuses; this can happen before any
+  phase completes. A new commit only triggers this path when `skip-review` is present.
 
 Both paths only act on `kubevirt/kubevirt` PRs against `main` or `master` and skip draft, closed, merged,
-unmergeable and `needs-rebase` PRs. Recovery scans re-evaluate open PRs every 10 minutes with the same rules.
+unmergeable and `needs-rebase` PRs. Recovery scans re-evaluate open PRs every 10 minutes, but only for the
+status-driven phases; the label-driven path runs on label events (and, with `skip-review`, new commits) alone.
 
 Lanes without a phase annotation never appear in the plugin's status-driven phase requests. The sections
 below list them as started by Prow itself, requested on review labels, or runnable only via explicit
@@ -91,9 +92,9 @@ conditions exclude `main` are not listed. The phased plugin never requests these
 
 ## Jobs requested on review labels
 
-Requested when `lgtm` + `approved` are both present (or `skip-review` is added), independent of
-phase statuses. Evaluated for PRs against `main`; lanes whose branch conditions exclude `main`
-are not listed.
+Requested when a label event completes the `lgtm` + `approved` pair (or `skip-review` is added), independent of
+phase statuses; a new commit only triggers them when `skip-review` is present. Evaluated for PRs against
+`main`; lanes whose branch conditions exclude `main` are not listed.
 
 | Lane | always_run | optional | run_if_changed | skip_if_only_changed |
 | ---- | ---------- | -------- | -------------- | ------------------ |
