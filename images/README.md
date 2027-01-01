@@ -3,6 +3,9 @@ project-infra images
 
 Contains configurations for container images that are used by KubeVirt CI Prow jobs. Most of the images have corresponding build jobs that are executed after the configuration of an image in one of the subdirectories is changed. The job then will build and push the image to `quay.io/kubevirtci` image registry.
 
+The [CI-health analyzer PoC](ci-health-analyzer/README.md) provides an on-demand
+PR failure analysis job. Its image is built and published manually.
+
 `publish_image.sh`
 ------------------
 
