@@ -454,6 +454,129 @@ periodics:
         resources:
           requests:
             memory: "200Mi"
+- name: periodic-kubevirt-mirror-uploader-1.10
+  cron: "05 7 * * *"
+  max_concurrency: 1
+  annotations:
+    testgrid-create-test-group: "false"
+  labels:
+    preset-gcs-credentials: "true"
+    preset-github-credentials: "true"
+  decoration_config:
+    timeout: 1h
+    grace_period: 5m
+  extra_refs:
+  - org: kubevirt
+    repo: project-infra
+    base_ref: release-1.10
+    workdir: true
+  - org: kubevirt
+    repo: kubevirt
+    base_ref: main
+  cluster: kubevirt-prow-control-plane
+  spec:
+    securityContext:
+      runAsUser: 0
+    containers:
+      - image: quay.io/kubevirtci/pr-creator:v20261221-3ece769
+        command:
+        - /usr/local/bin/runner.sh
+        - /bin/bash
+        - -ce
+        args:
+        - |
+          git-pr.sh \
+            --command "go run ./robots/uploader -workspace ${PWD}/../kubevirt/WORKSPACE -dry-run=false" \
+            --repo-path ../kubevirt \
+            --repo kubevirt \
+            --labels skip-review \
+            --release-note-none \
+            --target release-1.10
+        resources:
+          requests:
+            memory: "200Mi"
+- name: periodic-kubevirt-mirror-uploader-1.9
+  cron: "05 7 * * *"
+  max_concurrency: 1
+  annotations:
+    testgrid-create-test-group: "false"
+  labels:
+    preset-gcs-credentials: "true"
+    preset-github-credentials: "true"
+  decoration_config:
+    timeout: 1h
+    grace_period: 5m
+  extra_refs:
+  - org: kubevirt
+    repo: project-infra
+    base_ref: main
+    workdir: true
+  - org: kubevirt
+    repo: kubevirt
+    base_ref: release-1.9
+  cluster: kubevirt-prow-control-plane
+  spec:
+    securityContext:
+      runAsUser: 0
+    containers:
+      - image: quay.io/kubevirtci/pr-creator:v20261221-3ece769
+        command:
+        - /usr/local/bin/runner.sh
+        - /bin/bash
+        - -ce
+        args:
+        - |
+          git-pr.sh \
+            --command "go run ./robots/uploader -workspace ${PWD}/../kubevirt/WORKSPACE -dry-run=false" \
+            --repo-path ../kubevirt \
+            --repo kubevirt \
+            --labels skip-review \
+            --release-note-none \
+            --target release-1.9
+        resources:
+          requests:
+            memory: "200Mi"
+- name: periodic-kubevirt-mirror-uploader-1.8
+  cron: "05 7 * * *"
+  max_concurrency: 1
+  annotations:
+    testgrid-create-test-group: "false"
+  labels:
+    preset-gcs-credentials: "true"
+    preset-github-credentials: "true"
+  decoration_config:
+    timeout: 1h
+    grace_period: 5m
+  extra_refs:
+  - org: kubevirt
+    repo: project-infra
+    base_ref: main
+    workdir: true
+  - org: kubevirt
+    repo: kubevirt
+    base_ref: release-1.8
+  cluster: kubevirt-prow-control-plane
+  spec:
+    securityContext:
+      runAsUser: 0
+    containers:
+      - image: quay.io/kubevirtci/pr-creator:v20261221-3ece769
+        command:
+        - /usr/local/bin/runner.sh
+        - /bin/bash
+        - -ce
+        args:
+        - |
+          git-pr.sh \
+            --command "go run ./robots/uploader -workspace ${PWD}/../kubevirt/WORKSPACE -dry-run=false" \
+            --repo-path ../kubevirt \
+            --repo kubevirt \
+            --labels skip-review \
+            --release-note-none \
+            --target release-1.8
+        resources:
+          requests:
+            memory: "200Mi"
 - name: periodic-kubevirtci-cluster-patchversion-updater
   interval: 24h
   max_concurrency: 1
