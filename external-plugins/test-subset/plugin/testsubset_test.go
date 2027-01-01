@@ -47,30 +47,24 @@ var _ = Describe("Test-subset", func() {
 
 			// Generate a base commit with jobs
 			baseConfig, err := json.Marshal(&config.Config{
-				JobConfig: config.JobConfig{
-					PresubmitsStatic: map[string][]config.Presubmit{
-						orgRepo: {
-							{
-								JobBase: config.JobBase{
-									Name: "job1",
-									Spec: &v1.PodSpec{
-										Containers: []v1.Container{
-											{
-												Image: "image1",
-											},
-										},
+				PresubmitsStatic: map[string][]config.Presubmit{
+					orgRepo: {
+						{
+							Name: "job1",
+							Spec: &v1.PodSpec{
+								Containers: []v1.Container{
+									{
+										Image: "image1",
 									},
 								},
 							},
-							{
-								JobBase: config.JobBase{
-									Name: "job2",
-									Spec: &v1.PodSpec{
-										Containers: []v1.Container{
-											{
-												Image: "image2",
-											},
-										},
+						},
+						{
+							Name: "job2",
+							Spec: &v1.PodSpec{
+								Containers: []v1.Container{
+									{
+										Image: "image2",
 									},
 								},
 							},

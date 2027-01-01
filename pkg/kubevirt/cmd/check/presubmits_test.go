@@ -137,13 +137,11 @@ func newSigNetworkJob(version string, smoke bool, skipSmokeEnv string) config.Pr
 	}
 
 	return config.Presubmit{
-		JobBase: config.JobBase{
-			Name: name,
-			Spec: &v1.PodSpec{
-				Containers: []v1.Container{{
-					Env: env,
-				}},
-			},
+		Name: name,
+		Spec: &v1.PodSpec{
+			Containers: []v1.Container{{
+				Env: env,
+			}},
 		},
 	}
 }
@@ -160,16 +158,14 @@ func newSigComputeJob(version string, serial bool, target string) config.Presubm
 	}
 
 	return config.Presubmit{
-		JobBase: config.JobBase{
-			Name: name,
-			Spec: &v1.PodSpec{
-				Containers: []v1.Container{{
-					Env: []v1.EnvVar{{
-						Name:  "TARGET",
-						Value: target,
-					}},
+		Name: name,
+		Spec: &v1.PodSpec{
+			Containers: []v1.Container{{
+				Env: []v1.EnvVar{{
+					Name:  "TARGET",
+					Value: target,
 				}},
-			},
+			}},
 		},
 	}
 }

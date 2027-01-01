@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"fmt"
 	"os"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -82,11 +83,11 @@ func runtimeFor(cfg runtimeConfig, sec string) float64 {
 
 // extractParts splits "1.35-ipv6-sig-network" into version="1.35-ipv6", section="sig-network".
 func extractParts(trimmed string) (version, section string) {
-	idx := strings.Index(trimmed, "-sig-")
-	if idx < 0 {
+	before, after, ok := strings.Cut(trimmed, "-sig-")
+	if !ok {
 		return trimmed, "other"
 	}
-	return trimmed[:idx], "sig-" + trimmed[idx+5:]
+	return before, "sig-" + after
 }
 
 // parseGanttCron returns (hour, minute) pairs from "M H[,H...] * * *".
@@ -101,7 +102,7 @@ func parseGanttCron(cron string) [][2]int {
 		return nil
 	}
 	var starts [][2]int
-	for _, h := range strings.Split(parts[1], ",") {
+	for h := range strings.SplitSeq(parts[1], ",") {
 		hour, err := strconv.Atoi(strings.TrimSpace(h))
 		if err != nil {
 			continue
@@ -189,9 +190,7 @@ func runGantt(cmd *cobra.Command, args []string) error {
 	}
 
 	// Sort sections alphabetically for consistent output.
-	sort.Slice(sectionOrder, func(i, j int) bool {
-		return sectionOrder[i] < sectionOrder[j]
-	})
+	slices.Sort(sectionOrder)
 
 	out := cmd.OutOrStdout()
 	fmt.Fprintln(out, "```mermaid")

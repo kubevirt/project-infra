@@ -188,14 +188,10 @@ func newMinorSemver(major, minor string) *querier.SemVer {
 
 func createPresubmitJobForRelease(semver *querier.SemVer, sigName string, alwaysRun, optional, skipReport bool) config.Presubmit {
 	res := config.Presubmit{
-		AlwaysRun: alwaysRun,
-		Optional:  optional,
-		JobBase: config.JobBase{
-			Name: prowjobconfigs.CreatePresubmitJobName(semver, sigName),
-		},
-		Reporter: config.Reporter{
-			SkipReport: skipReport,
-		},
+		AlwaysRun:  alwaysRun,
+		Optional:   optional,
+		Name:       prowjobconfigs.CreatePresubmitJobName(semver, sigName),
+		SkipReport: skipReport,
 	}
 	return res
 }

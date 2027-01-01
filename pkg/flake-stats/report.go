@@ -25,6 +25,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -267,12 +268,7 @@ func (r FlakeStats) aggregateFailuresPerTestPerLane(currentTopXTest *TopXTest, j
 }
 
 func (r FlakeStats) testIsIgnored(testName string) bool {
-	for _, ignore := range r.reportOpts.TestsToIgnore {
-		if ignore == testName {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(r.reportOpts.TestsToIgnore, testName)
 }
 
 func (r FlakeStats) generateSortedAllTests(testNamesByTopXTests map[string]*TopXTest) TopXTests {

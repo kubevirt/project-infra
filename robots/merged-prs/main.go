@@ -67,7 +67,7 @@ func main() {
 
 func queryMergedPRsForAuthors(authors *string, startDate *string) (query string, searchResults []Item, err error) {
 	var authorQueries []string
-	for _, author := range strings.Split(*authors, ",") {
+	for author := range strings.SplitSeq(*authors, ",") {
 		authorQueries = append(authorQueries, "author:"+strings.TrimSpace(author))
 	}
 
