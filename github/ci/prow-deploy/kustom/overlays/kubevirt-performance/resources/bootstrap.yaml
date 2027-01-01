@@ -1,0 +1,11 @@
+---
+kind: Namespace
+apiVersion: v1
+metadata:
+  name: kubevirt-prow
+
+---
+kind: Namespace
+apiVersion: v1
+metadata:
+  name: kubevirt-prow-jobs

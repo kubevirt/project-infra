@@ -4,8 +4,11 @@
   path: /spec/template/spec/volumes/0
   value:
     name: storage
+    # If SELinux is configured in enforcing mode on the nodes, the context of
+    # the folder must be modified as follow:
+    # > chcon -Rv -t container_file_t /var/data/docker-mirror-proxy
     hostPath:
-      path: "/var/data/docker-mirror-proxy"
+      path: /var/data/docker-mirror-proxy
 - op: add
   path: /spec/template/spec/containers/0/volumeMounts/0
   value:
