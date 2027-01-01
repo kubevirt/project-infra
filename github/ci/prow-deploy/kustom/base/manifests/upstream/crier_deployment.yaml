@@ -20,7 +20,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: crier
-          image: us-docker.pkg.dev/k8s-infra-prow/images/crier:v20261223-79a7042a4
+          image: us-docker.pkg.dev/k8s-infra-prow/images/crier:v20261230-39da4b279
           args:
             - --blob-storage-workers=10
             - --config-path=/etc/config/config.yaml

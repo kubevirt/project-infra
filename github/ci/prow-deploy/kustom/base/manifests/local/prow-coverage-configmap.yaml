@@ -16,10 +16,10 @@ data:
       timeoutMinutes: 120
       gracePeriodSeconds: 15
       utilityImages:
-        cloneRefs: "us-docker.pkg.dev/k8s-infra-prow/images/clonerefs:v20261223-79a7042a4"
-        initUpload: "us-docker.pkg.dev/k8s-infra-prow/images/initupload:v20261223-79a7042a4"
-        entrypoint: "us-docker.pkg.dev/k8s-infra-prow/images/entrypoint:v20261223-79a7042a4"
-        sidecar: "us-docker.pkg.dev/k8s-infra-prow/images/sidecar:v20261223-79a7042a4"
+        cloneRefs: "us-docker.pkg.dev/k8s-infra-prow/images/clonerefs:v20261230-39da4b279"
+        initUpload: "us-docker.pkg.dev/k8s-infra-prow/images/initupload:v20261230-39da4b279"
+        entrypoint: "us-docker.pkg.dev/k8s-infra-prow/images/entrypoint:v20261230-39da4b279"
+        sidecar: "us-docker.pkg.dev/k8s-infra-prow/images/sidecar:v20261230-39da4b279"
       gcs:
         bucket: kubevirt-prow
         pathStrategy: explicit
