@@ -26,7 +26,7 @@ import (
 // PRTimelineForLastCommit represents the specific events a PR has received
 type PRTimelineForLastCommit struct {
 
-	// NumberOfRetestComments is the number of `/(re)test` comments that triggered a testing on the PR
+	// NumberOfRetestComments is the number of `/(re)test` comments on the PR, except those that Prow has refused
 	NumberOfRetestComments int
 
 	// WasHeld determines whether the PR did receive a `/hold` comment
@@ -69,10 +69,14 @@ type PullRequest struct {
 }
 
 type Author struct {
-	Login string
+	// Typename is `Bot` for GitHub Apps and `User` for user accounts
+	Typename string `graphql:"__typename"`
+	Login    string
 }
 type IssueCommentFragment struct {
 	CreatedAt time.Time
+	URL       string
+	Body      string
 	BodyText  string
 	Author    Author
 }

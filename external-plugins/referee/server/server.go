@@ -25,18 +25,23 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+	"time"
 
 	"github.com/sirupsen/logrus"
 	"kubevirt.io/project-infra/external-plugins/referee/ghgraphql"
 	"kubevirt.io/project-infra/external-plugins/referee/metrics"
 	"sigs.k8s.io/prow/pkg/config"
 	"sigs.k8s.io/prow/pkg/github"
+	prowlabels "sigs.k8s.io/prow/pkg/labels"
 	"sigs.k8s.io/prow/pkg/pjutil"
 	"sigs.k8s.io/prow/pkg/pluginhelp"
 )
 
 const PluginName = "referee"
 const DefaultMaximumNumberOfAllowedRetestComments = 5
+
+// maxRefusalDelay is how long Prow may take to refuse a command. Older commands without a refusal were accepted.
+const maxRefusalDelay = 5 * time.Minute
 
 type TooManyRequestsData struct {
 	Author string
@@ -73,6 +78,8 @@ func HelpProvider(_ []config.OrgRepo) (*pluginhelp.PluginHelp, error) {
 type githubClient interface {
 	CreateComment(org, repo string, number int, comment string) error
 	BotUserChecker() (func(candidate string) bool, error)
+	IsMember(org, user string) (bool, error)
+	IsCollaborator(org, repo, user string) (bool, error)
 }
 
 // Server implements http.Handler. It validates incoming GitHub webhooks and
@@ -265,6 +272,13 @@ func (s *Server) handlePullRequestComment(ic github.IssueCommentEvent) error {
 		}
 	}
 
+	// Prow's refusal arrives seconds after the command, thus it can be missing from the timeline
+	numberOfCommandsToBeRefused := s.numberOfCommandsToBeRefused(log, ic, labels, prTimeLineForLastCommit.PRTimeLineItems)
+	if prTimeLineForLastCommit.NumberOfRetestComments-numberOfCommandsToBeRefused < maxNumberOfAllowedRetestComments {
+		log.Infof("skipping since Prow will refuse %d of the %d retest comments", numberOfCommandsToBeRefused, prTimeLineForLastCommit.NumberOfRetestComments)
+		return nil
+	}
+
 	if !s.DryRun {
 		prAuthor := ic.Issue.User.Login
 		var output bytes.Buffer
@@ -281,6 +295,49 @@ func (s *Server) handlePullRequestComment(ic github.IssueCommentEvent) error {
 		}
 	}
 	return nil
+}
+
+// numberOfCommandsToBeRefused returns how many of the retest comments Prow will refuse to act on. As in Prow's trigger
+// plugin, commands are accepted from trusted commenters, or from anyone if the PR author is trusted or the PR is
+// labeled ok-to-test.
+func (s *Server) numberOfCommandsToBeRefused(log *logrus.Entry, ic github.IssueCommentEvent, labels ghgraphql.PRLabels, items []ghgraphql.PRTimeLineItem) int {
+	org, repo := ic.Repo.Owner.Login, ic.Repo.Name
+	for _, label := range labels.Labels {
+		if label.Name == prowlabels.OkToTest {
+			return 0
+		}
+	}
+	if s.mayBeTrusted(log, org, repo, ic.Issue.User.Login, ic.Issue.User.Type) {
+		return 0
+	}
+	result := 0
+	for _, item := range items {
+		if item.ItemType != ghgraphql.RetestComment || ic.Comment.CreatedAt.Sub(item.Item.IssueCommentFragment.CreatedAt) > maxRefusalDelay {
+			continue
+		}
+		if !s.mayBeTrusted(log, org, repo, item.Item.Author.Login, item.Item.Author.Typename) {
+			result++
+		}
+	}
+	return result
+}
+
+// mayBeTrusted returns false only if it is certain that Prow doesn't trust the user, so that a failed lookup doesn't
+// switch off the retest limit.
+func (s *Server) mayBeTrusted(log *logrus.Entry, org, repo, login, userType string) bool {
+	// Prow can be configured to trust apps, which referee can't look up
+	if userType == github.UserTypeBot {
+		return true
+	}
+	trusted, err := s.GithubClient.IsMember(org, login)
+	if err == nil && !trusted {
+		trusted, err = s.GithubClient.IsCollaborator(org, repo, login)
+	}
+	if err != nil {
+		log.WithError(err).Warnf("failed to look up whether %s is trusted, counting their retest comments", login)
+		return true
+	}
+	return trusted
 }
 
 func (s *Server) maxNumberOfAllowedRetestComments() int {

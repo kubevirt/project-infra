@@ -40,7 +40,7 @@ Checklist:
   * quay.io status at [status.redhat.com](https://status.redhat.com/) or
   * [KubeVirt prow status](https://prow.ci.kubevirt.io/)
 
-💬 How we calculate the number of retests: The number of retest comments are the number of `/test` or `/retest` comments _after_ the latest commit only.
+💬 How we calculate the number of retests: The number of retest comments are the number of `/test` or `/retest` comments _after_ the latest commit only, except those that Prow refused to run.
 </details>
 
 👌 After all issues have been resolved, you can remove the hold on this pull request by commenting `/unhold` on it.
